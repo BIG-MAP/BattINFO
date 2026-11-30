@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import json
 import re
 import subprocess
 import sys
@@ -275,6 +276,34 @@ def test_the_package_and_the_citation_share_their_keywords_and_battery_pass_is_n
     citation = _yaml("CITATION.cff")
     assert citation["keywords"] == keywords
     assert not [keyword for keyword in keywords if "battery pass" in keyword.lower()]
+
+
+# The EU grants the Zenodo record of each release names. The record belongs to
+# Zenodo's EU Open Research Repository community, which refuses a new version
+# without an EU grant, and Zenodo reads no funding from CITATION.cff.
+ZENODO_GRANTS = {"957189", "101103997", "101104022"}  # BIG-MAP, DigiBatt, BATTERY 2030+ CSA3
+
+
+def test_the_zenodo_metadata_says_what_the_citation_says_and_names_the_grants() -> None:
+    """Zenodo reads .zenodo.json instead of CITATION.cff when it is there, so the two must agree."""
+    zenodo = json.loads((ROOT / ".zenodo.json").read_text(encoding="utf-8"))
+    citation = _yaml("CITATION.cff")
+    assert zenodo["title"] == citation["title"]
+    assert zenodo["description"] == citation["abstract"].strip()
+    assert zenodo["keywords"] == citation["keywords"]
+    assert zenodo["license"] == citation["license"]
+    assert zenodo["upload_type"] == "software"
+    authors = [
+        {
+            "name": f"{a['family-names']}, {a['given-names']}",
+            **({"orcid": a["orcid"].rsplit("/", 1)[-1]} if a.get("orcid") else {}),
+        }
+        for a in citation["authors"]
+    ]
+    assert zenodo["creators"] == authors
+    assert {grant["id"] for grant in zenodo["grants"]} == ZENODO_GRANTS
+    # Zenodo takes the version and the date from the release, so the file names neither.
+    assert not {"version", "publication_date"} & set(zenodo)
 
 
 def test_typed_is_claimed_only_once_mypy_checks_every_module() -> None:
