@@ -1,0 +1,59 @@
+{
+  "title": "BattINFO: The semantic data layer for battery technology",
+  "upload_type": "software",
+  "description": "BattINFO is the semantic data layer for battery technology. It provides a Python library, CLI, and canonical asset suite (JSON Schemas, ontology mappings, and examples) for creating, validating, and publishing battery metadata as machine-readable Linked Data, typed against the EMMO domain-battery ontology and resolvable through persistent https://w3id.org/battinfo/ identifiers.",
+  "creators": [
+    {
+      "name": "Clark, Simon",
+      "orcid": "0000-0002-8758-6109"
+    },
+    {
+      "name": "Friis, Jesper",
+      "orcid": "0000-0002-1560-809X"
+    },
+    {
+      "name": "Lønstad Bleken, Francesca",
+      "orcid": "0000-0001-8869-3718"
+    },
+    {
+      "name": "Andersen, Casper Welzel",
+      "orcid": "0000-0002-2547-155X"
+    },
+    {
+      "name": "Flores, Eibar",
+      "orcid": "0000-0003-2954-1233"
+    },
+    {
+      "name": "Snijder, Hendrik"
+    },
+    {
+      "name": "Stier, Simon",
+      "orcid": "0009-0008-6968-1998"
+    },
+    {
+      "name": "Battaglia, Corsin",
+      "orcid": "0000-0002-5003-1134"
+    }
+  ],
+  "keywords": [
+    "batteries",
+    "ontology",
+    "EMMO",
+    "linked data",
+    "JSON-LD",
+    "FAIR data",
+    "semantic web"
+  ],
+  "license": "Apache-2.0",
+  "grants": [
+    {
+      "id": "957189"
+    },
+    {
+      "id": "101103997"
+    },
+    {
+      "id": "101104022"
+    }
+  ]
+}

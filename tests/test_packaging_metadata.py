@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import json
 import re
 import subprocess
 import sys
@@ -275,6 +276,37 @@ def test_the_package_and_the_citation_share_their_keywords_and_battery_pass_is_n
     citation = _yaml("CITATION.cff")
     assert citation["keywords"] == keywords
     assert not [keyword for keyword in keywords if "battery pass" in keyword.lower()]
+
+
+# The EU grants the Zenodo record of each release names. The record belongs to
+# the BIG-MAP project community of Zenodo's EU Open Research Repository, which
+# refuses a new version that does not name the BIG-MAP grant, 957189, so that
+# one stays while the record is in the community. Zenodo reads no funding from
+# CITATION.cff.
+ZENODO_GRANTS = {"957189", "101103997", "101104022"}  # BIG-MAP, DigiBatt, BATTERY 2030+ CSA3
+
+
+def test_the_zenodo_metadata_says_what_the_citation_says_and_names_the_grants() -> None:
+    """Zenodo reads .zenodo.json instead of CITATION.cff when it is there, so the two must agree."""
+    zenodo = json.loads((ROOT / ".zenodo.json").read_text(encoding="utf-8"))
+    citation = _yaml("CITATION.cff")
+    assert zenodo["title"] == citation["title"]
+    assert zenodo["description"] == citation["abstract"].strip()
+    assert zenodo["keywords"] == citation["keywords"]
+    assert zenodo["license"] == citation["license"]
+    assert zenodo["upload_type"] == "software"
+    authors = [
+        {
+            "name": f"{a['family-names']}, {a['given-names']}",
+            **({"orcid": a["orcid"].rsplit("/", 1)[-1]} if a.get("orcid") else {}),
+        }
+        for a in citation["authors"]
+    ]
+    assert zenodo["creators"] == authors
+    assert {grant["id"] for grant in zenodo["grants"]} == ZENODO_GRANTS
+    # Exactly these keys: Zenodo sets the version from the tag and the date when it archives the release,
+    # and a malformed key it knows would fail every release.
+    assert set(zenodo) == {"title", "upload_type", "description", "creators", "keywords", "license", "grants"}
 
 
 def test_typed_is_claimed_only_once_mypy_checks_every_module() -> None:

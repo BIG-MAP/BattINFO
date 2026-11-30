@@ -17,6 +17,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Validation flags a dataset file whose `content_url` downloads an archive (zip, tar, 7z or rar, by its file name, a whole-record archive endpoint or its `encoding_format`) or points into another download with a fragment, and a dataset that is not a collection whose `access_url` downloads an archive. The code is `semantic.file_url_is_archive`. It is an error under the publisher policy, so `ws.submit()` refuses such a record, and a warning under the default, strict and ingest policies, so local work, imports and `ws.save()` carry on. Local files are left to the existing submit check. The synthetic dataset example `nns1` now shows `archived_at`.
 - A dataset whose data or raw file is itself an archive (`ws.add("test", data="C01.zip")` or `raw="C01_raw.zip"`), which 0.8.2 deposited and submitted, is now refused by `ws.submit()`. `ws.publish(zenodo=True)` refuses it before anything is uploaded or deposited, so no DOI is minted for records the registry would refuse, and `ws.zenodo()` deposits it with a warning.
 
+### Fixed
+
+- The Zenodo record of each release names the EU grants behind BattINFO, BIG-MAP (957189), DigiBatt (101103997) and BATTERY 2030+ CSA3 (101104022). Zenodo refused to archive v0.8.0, v0.8.1 and v0.8.2 because the record belongs to the BIG-MAP project community of its EU Open Research Repository, which requires the BIG-MAP grant, and Zenodo reads no funding from `CITATION.cff`. `.zenodo.json` now carries the metadata Zenodo takes, and a test keeps it in step with `CITATION.cff`.
+
 ## [0.8.2] - 2026-11-27
 
 0.8.2 lets a parameter set and each of its claims name what they are based on, in version 2 of the parameter-set schema at its own URL, and a registry submission of a cell spec or a parameter set now carries the record's own JSON-LD. The 0.8.0 schemas keep serving unchanged at their URLs, and no published IRI moves.

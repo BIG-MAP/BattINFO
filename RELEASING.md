@@ -21,7 +21,7 @@ Create GitHub environments named `pypi` and `testpypi` in the repository setting
 - On `pypi`, "Allow administrators to bypass configured protection rules" switched off.
 - A tag ruleset for `refs/tags/v*` that lets only maintainers create, update or delete release tags.
 
-Keep the Zenodo integration switched on for the repository. Its webhook archives each published GitHub Release as a new version under the concept DOI [10.5281/zenodo.6304782](https://doi.org/10.5281/zenodo.6304782).
+Keep the Zenodo integration switched on for the repository. Its webhook archives each published GitHub Release as a new version under the concept DOI [10.5281/zenodo.6304782](https://doi.org/10.5281/zenodo.6304782). The record belongs to the BIG-MAP project community of Zenodo's EU Open Research Repository, which refuses a new version that does not name the BIG-MAP grant (957189), and Zenodo reads no funding from `CITATION.cff`. So the metadata Zenodo takes is in `.zenodo.json`, which repeats the title, abstract, authors, keywords and licence of `CITATION.cff` and adds the grants. The BIG-MAP grant stays there for as long as the record is in that community, even after the project has ended. `tests/test_packaging_metadata.py` fails when the two files disagree, so change both together.
 
 ## Cutting a release
 
@@ -75,7 +75,7 @@ Keep the Zenodo integration switched on for the repository. Its webhook archives
 
    Push a pre-release tag only when PyPI already holds a final release of `battinfo`, such as the 0.0.1 placeholder that reserves the name, and when the README, the known limitations and the identity, context and schema rules are final and the registry is deployed with the release's copies. While PyPI holds no final release, a plain `pip install battinfo` installs the newest pre-release, and no upload can be edited afterwards. Until then, rehearse with the TestPyPI run of step 5.
 
-8. Review the draft release and publish it. Zenodo then archives it under the concept DOI and takes the metadata, authors included, from `CITATION.cff`. The README badge and citation use the concept DOI and need no change.
+8. Review the draft release and publish it. Zenodo then archives it under the concept DOI and takes the metadata, authors and grants included, from `.zenodo.json`. Check that the new version appears under the concept DOI. A release Zenodo refuses shows its error on the repository's row in Zenodo's GitHub settings, and Zenodo reads `.zenodo.json` from the tag, so a fix needs a new tag. The README badge and citation use the concept DOI and need no change.
 9. Once the docs workflow has deployed the tag, check that the ontology IRIs serve the release's `battinfo.ttl` (next section), and that the next run of `hosted-files.yml` is green.
 
 Never delete a published tag or a PyPI release, because downstream users and the Zenodo archive refer to them. A bad release is fixed by publishing a patch release.
