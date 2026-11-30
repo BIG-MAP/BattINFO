@@ -7,7 +7,7 @@ from functools import lru_cache
 from importlib import resources
 from typing import Any, Mapping
 
-from battinfo._util import archive_named_by, is_archive_media_type, is_dataset_series
+from battinfo._util import archive_named_by, is_archive_media_type, is_dataset_series, is_local_location
 from battinfo.canonical_aliases import record_to_snake_aliases
 from battinfo.entities import kind_for_doc
 from battinfo.namespace import parse_record_iri, parse_thing_iri, record_iri, same_record
@@ -1348,8 +1348,6 @@ def _validate_dataset_semantics(
             resource_type=resource_type,
         )
 
-    _validate_dataset_file_urls(dataset, issues, resource_type, issue_severity)
-
     distributions = dataset.get("distributions")
     if isinstance(distributions, list):
         for idx, distribution in enumerate(distributions):
@@ -1383,36 +1381,51 @@ def _validate_dataset_file_urls(
     resource_type: str | None,
     issue_severity: str,
 ) -> None:
-    """A dataset file whose URL downloads an archive (zip, tar, 7z) instead of the file itself.
+    """A dataset file whose URL downloads an archive, or points into one, instead of the file itself.
 
-    Every file of a dataset can be downloaded on its own. A file that is also
-    kept inside an archive, as a Zenodo deposit zips files beyond its file
-    limit, states that copy in ``archived_at``. The dataset's ``access_url``
-    is held to the same rule, except on a collection, whose ``access_url`` is
-    its landing page and is frozen into its IRI.
+    Every published file of a dataset downloads on its own. A file that is
+    also kept inside an archive, as a Zenodo deposit zips its files beyond the
+    record's file limit, states that copy in ``archived_at``. A ``content_url``
+    with a fragment names a part of another download, so it counts too. Local
+    files are left to the submit check that refuses them anyway. The dataset's
+    ``access_url`` is held to the same rule, once per archive, except on a
+    collection, which has no file of its own: its ``access_url`` is its
+    landing page.
     """
+    reported: set[str] = set()
     distributions = dataset.get("distributions")
     for idx, distribution in enumerate(distributions if isinstance(distributions, list) else []):
         if not isinstance(distribution, Mapping):
             continue
-        archive = archive_named_by(distribution.get("content_url"))
-        if archive is None and not is_archive_media_type(distribution.get("encoding_format")):
+        url = distribution.get("content_url")
+        if not isinstance(url, str) or is_local_location(url):
             continue
-        what = f"the archive {archive}" if archive else "an archive"
+        archive = archive_named_by(url)
+        fragment = url.partition("#")[2]
+        if archive is not None:
+            what = f"downloads the archive {archive}"
+            reported.add(archive)
+        elif is_archive_media_type(distribution.get("encoding_format")):
+            what = "downloads an archive, as its encoding_format says"
+        elif fragment:
+            what = f"points into another download (#{fragment})"
+        else:
+            continue
         _append_issue(
             issues,
             code="semantic.file_url_is_archive",
             severity=issue_severity,
             path=f"dataset.distributions[{idx}].content_url",
             message=(
-                f"content_url downloads {what}, not the file itself. Give the URL of the file on its own, "
-                "and the copy inside the archive in archived_at (the archive's URL with the file's name "
-                "as the fragment)."
+                f"content_url {what}, not the file itself. Each file of a dataset needs a URL of its own; "
+                "the copy kept inside an archive goes in archived_at, as the archive's URL with the file's "
+                "name in it as the fragment."
             ),
             resource_type=resource_type,
         )
-    archive = archive_named_by(dataset.get("access_url"))
-    if archive is not None and not is_dataset_series(dataset.get("additional_type")):
+    access_url = dataset.get("access_url")
+    archive = None if is_local_location(access_url) else archive_named_by(access_url)
+    if archive is not None and archive not in reported and not is_dataset_series(dataset.get("additional_type")):
         _append_issue(
             issues,
             code="semantic.file_url_is_archive",
@@ -2144,6 +2157,12 @@ def validate_semantic_report(
     dataset = doc.get("dataset")
     if isinstance(dataset, Mapping):
         _validate_dataset_semantics(dataset, issues, resource_type, hard_issue_severity)
+        # What the registry serves must download file by file, but local work,
+        # imports and saves may hold an archive URL for now: an error under the
+        # publisher policy only, as for a parameter file with no source file.
+        _validate_dataset_file_urls(
+            dataset, issues, resource_type, "error" if resolved_policy.name == "publisher" else "warning"
+        )
 
     test = doc.get("test")
     if isinstance(test, Mapping):

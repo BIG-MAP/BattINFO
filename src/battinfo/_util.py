@@ -166,15 +166,35 @@ def url_segment(name: str) -> str:
 # File name endings and media types of archives that bundle files together. A
 # single compressed file (``cycling.csv.gz``) is still the file itself, so
 # ``.gz`` on its own is not among them.
-ARCHIVE_SUFFIXES = (".zip", ".tar", ".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz", ".7z", ".rar")
+ARCHIVE_SUFFIXES = (
+    ".zip",
+    ".tar",
+    ".tar.gz",
+    ".tgz",
+    ".tar.bz2",
+    ".tbz",
+    ".tbz2",
+    ".tar.xz",
+    ".txz",
+    ".tar.zst",
+    ".tzst",
+    ".7z",
+    ".rar",
+)
 ARCHIVE_MEDIA_TYPES = frozenset(
     {
         "application/zip",
         "application/x-zip-compressed",
         "application/x-tar",
+        "application/x-gtar",
         "application/x-7z-compressed",
         "application/vnd.rar",
         "application/x-rar-compressed",
+        # Format labels, which encoding_format also takes.
+        "zip",
+        "tar",
+        "7z",
+        "rar",
     }
 )
 
@@ -184,15 +204,28 @@ def archive_named_by(location: object) -> str | None:
 
     The query and fragment do not count, so ``.../files/data.zip#C01.csv``
     names ``data.zip``. Zenodo's API serves a file at ``.../files/<name>/content``,
-    so a last segment ``content`` gives way to the one before it.
+    so a last segment ``content`` gives way to the one before it. The endpoints
+    that zip a whole record or repository on request count too, under the
+    name of their last segment: Zenodo's ``.../files-archive``, GitHub's
+    ``zipball`` and ``tarball``, and Mendeley Data's ``public-api/zip/...``.
     """
     if not isinstance(location, str) or not location.strip():
         return None
-    segments = urlsplit(location.strip()).path.rstrip("/").split("/")
+    try:
+        path = urlsplit(location.strip()).path
+    except ValueError:
+        return None
+    segments = path.rstrip("/").split("/")
     if len(segments) > 1 and segments[-1] == "content":
         segments.pop()
     name = unquote(segments[-1])
-    return name if name.lower().endswith(ARCHIVE_SUFFIXES) else None
+    if name.lower().endswith(ARCHIVE_SUFFIXES):
+        return name
+    if name == "files-archive" or "zipball" in segments or "tarball" in segments:
+        return name
+    if "public-api" in segments and "zip" in segments:
+        return name
+    return None
 
 
 def is_archive_media_type(media_type: object) -> bool:

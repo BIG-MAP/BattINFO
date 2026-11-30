@@ -1,31 +1,36 @@
-"""A dataset file's archived copy, and the rule that a file URL is never an archive.
+"""A dataset file's archived copy, and the rule that a published file URL is never an archive.
 
-Every file of a dataset can be downloaded on its own. A deposit that zips its
-files, as a Zenodo record of more than its file limit must, keeps a copy of
-each one inside the archive, and the dataset record says where that copy is
-in ``archived_at`` (``schema:archivedAt``): the archive's URL with the file's
-name in the archive as the fragment. ``content_url`` stays the URL of the file
-itself.
+Every published file of a dataset can be downloaded on its own. A deposit that
+zips its files, as a Zenodo record with more files than its default limit
+does, holds each one inside the archive, and the dataset record says where that
+copy is in ``archived_at`` (``schema:archivedAt``): the archive's URL with the
+file's name in the archive as the fragment. ``content_url`` stays the URL of
+the file itself.
 
 The 0.8.0 dataset schema is frozen and does not take ``archived_at``, so the
 field arrives with version 2 of the schema (IDENTIFIER_POLICY 11.1), which
 takes every record the 0.8.0 schema takes. Validation flags a ``content_url``
-that downloads an archive (``semantic.file_url_is_archive``): a warning under
-the default and ingest policies, an error under strict and publisher, so
-``ws.save()`` and ``ws.submit()`` refuse it.
+that downloads an archive or points into one (``semantic.file_url_is_archive``).
+It is an error under the publisher policy, which ``ws.submit()`` applies, and a
+warning under the others, so local work, imports and ``ws.save()`` carry on, as
+for a parameter file with no source file.
 """
 
 from __future__ import annotations
 
 import copy
 import json
+import tempfile
 from pathlib import Path
 from typing import Any
 
 import pytest
 from rdflib import Graph, URIRef
 
+import battinfo
 from battinfo._util import archive_named_by, is_archive_media_type
+from battinfo.api import save_dataset
+from battinfo.api._resolver import _schema_distribution_value
 from battinfo.bundle import Dataset
 from battinfo.canonical_aliases import record_to_snake_aliases
 from battinfo.entities import kind_for_type
@@ -33,14 +38,17 @@ from battinfo.jsonld import dataset_to_jsonld, record_to_jsonld
 from battinfo.publication import _schema_distribution_node
 from battinfo.validate import validate_record_report
 from battinfo.validate.schema import schema_for_rel_path, validate_schema_data
+from battinfo.ws import AuthoringWorkspace
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTEXTS = ROOT / "src" / "battinfo" / "data" / "context"
+EXAMPLES = ROOT / "examples"
 
 CODE = "semantic.file_url_is_archive"
 ARCHIVED_AT = "https://zenodo.org/records/123/files/data.zip#C01.bdf.parquet"
-FILE_URL = "https://data.battery-genome.org/datasets/aaaa-bbbb-cccc-dddd/C01.bdf.parquet"
+FILE_URL = "https://example.org/files/aaaa-bbbb-cccc-dddd/C01.bdf.parquet"
 SCHEMA_ORG_ARCHIVED_AT = URIRef("https://schema.org/archivedAt")
+CSV = "test_time_second,voltage_volt,current_ampere\n0,3.0,0\n60,3.5,0.001\n"
 
 
 def _record(*distributions: dict[str, Any], **body: Any) -> dict[str, Any]:
@@ -91,7 +99,7 @@ def test_version_2_differs_from_the_0_8_0_schema_only_by_archived_at() -> None:
 
     def without_annotations(node: Any) -> Any:
         if isinstance(node, dict):
-            return {k: without_annotations(v) for k, v in node.items() if k not in ("description", "$id")}
+            return {k: without_annotations(v) for k, v in node.items() if k not in ("description", "$id", "$comment")}
         if isinstance(node, list):
             return [without_annotations(v) for v in node]
         return node
@@ -101,6 +109,11 @@ def test_version_2_differs_from_the_0_8_0_schema_only_by_archived_at() -> None:
     added = new["$defs"]["DataDistribution"]["properties"].pop("archived_at")
     assert added == {"type": "string", "format": "uri"}
     assert new == old
+    # content_url stays required: every file a record describes has a URL of its own.
+    assert schema_for_rel_path("v2/dataset.schema.json")["$defs"]["DataDistribution"]["required"] == [
+        "content_url",
+        "encoding_format",
+    ]
 
 
 def test_datasets_validate_against_version_2() -> None:
@@ -115,6 +128,12 @@ def test_datasets_validate_against_version_2() -> None:
 def test_the_dataset_model_keeps_archived_at() -> None:
     record = _record(_file(archived_at=ARCHIVED_AT))
     assert Dataset.from_record(record).to_record()["dataset"]["distributions"] == record["dataset"]["distributions"]
+
+
+def test_a_saved_dataset_keeps_archived_at_on_disk(tmp_path: Path) -> None:
+    save_dataset(_record(_file(archived_at=ARCHIVED_AT)), source_root=tmp_path, resolve_references=False)
+    (saved,) = [json.loads(p.read_text(encoding="utf-8")) for p in tmp_path.rglob("*.json") if "dataset" in p.parts]
+    assert saved["dataset"]["distributions"][0]["archived_at"] == ARCHIVED_AT
 
 
 def test_the_camel_case_spelling_is_read_as_archived_at() -> None:
@@ -143,12 +162,14 @@ def test_both_record_contexts_map_archived_at_to_schema_org(context: str) -> Non
     assert terms["archived_at"] == {"@id": "schema:archivedAt", "@type": "@id"}
 
 
-def test_the_publication_graph_carries_the_archived_copy() -> None:
+def test_the_publication_graph_and_the_resolver_carry_the_archived_copy() -> None:
     node = _schema_distribution_node(_file(archived_at=ARCHIVED_AT), part_of_id="file:///data/")
     assert node is not None and node["schema:archivedAt"] == ARCHIVED_AT
+    resolved = _schema_distribution_value(_file(archived_at=ARCHIVED_AT), part_of_id="https://example.org/d")
+    assert resolved is not None and resolved["schema:archivedAt"] == ARCHIVED_AT
 
 
-# ── A file URL is never an archive ────────────────────────────────────────────
+# ── A published file URL is never an archive ──────────────────────────────────
 
 
 @pytest.mark.parametrize(
@@ -158,14 +179,20 @@ def test_the_publication_graph_carries_the_archived_copy() -> None:
         ("https://zenodo.org/records/1/files/data.zip#C01.csv", "data.zip"),
         ("https://zenodo.org/records/1/files/DATA.ZIP?download=1", "DATA.ZIP"),
         ("https://zenodo.org/api/records/1/files/data.zip/content", "data.zip"),
+        ("https://zenodo.org/api/records/1/files-archive", "files-archive"),
+        ("https://api.github.com/repos/lab/data/zipball/v1.0", "v1.0"),
+        ("https://data.mendeley.com/public-api/zip/abc123/download/1", "1"),
         ("https://example.org/files/run%201.tar.gz", "run 1.tar.gz"),
         ("https://example.org/files/run.tgz", "run.tgz"),
+        ("https://example.org/files/run.tar.zst", "run.tar.zst"),
         ("https://example.org/files/run.7z", "run.7z"),
+        ("https://example.org/files/run.rar", "run.rar"),
         ("https://example.org/files/run.csv", None),
         ("https://example.org/files/run.csv.gz", None),
         ("https://example.org/files/cell.ndax", None),
         ("https://example.org/download?file=data.zip", None),
         ("https://zenodo.org/api/records/1/files/run.parquet/content", None),
+        ("http://[bad/x.zip", None),
         ("", None),
         (None, None),
     ],
@@ -177,6 +204,8 @@ def test_archive_named_by(location: object, archive: str | None) -> None:
 def test_archive_media_types() -> None:
     assert is_archive_media_type("application/zip")
     assert is_archive_media_type("Application/X-7z-Compressed; charset=binary")
+    assert is_archive_media_type("application/x-gtar")
+    assert is_archive_media_type("zip")
     assert not is_archive_media_type("application/gzip")
     assert not is_archive_media_type("application/vnd.apache.parquet")
     assert not is_archive_media_type(None)
@@ -188,23 +217,25 @@ def test_archive_media_types() -> None:
         "https://zenodo.org/records/123/files/data.zip",
         ARCHIVED_AT,
         "https://zenodo.org/api/records/123/files/data.zip/content",
+        "https://doi.org/10.5281/zenodo.123#dir/C01.csv",
     ],
 )
-def test_a_file_url_that_downloads_an_archive_warns_by_default_and_fails_strict_and_publisher(content_url: str) -> None:
+def test_a_file_url_that_downloads_or_points_into_an_archive_fails_only_the_publisher_policy(
+    content_url: str,
+) -> None:
     record = _record(_file(content_url))
-    for policy in ("default", "ingest"):
+    for policy in ("default", "strict", "ingest"):
         report = validate_record_report(record, policy=policy)
         assert report.ok, [issue.render() for issue in report.errors]
         assert _flagged(report) == [("warning", "dataset.distributions[0].content_url")]
-    for policy in ("strict", "publisher"):
-        report = validate_record_report(record, policy=policy)
-        assert not report.ok
-        assert _flagged(report) == [("error", "dataset.distributions[0].content_url")]
+    report = validate_record_report(record, policy="publisher")
+    assert not report.ok
+    assert _flagged(report) == [("error", "dataset.distributions[0].content_url")]
 
 
 def test_a_file_stated_to_be_an_archive_is_flagged_whatever_its_url() -> None:
     record = _record(_file("https://example.org/download?id=7", encoding_format="application/zip"))
-    assert _flagged(validate_record_report(record, policy="strict")) == [
+    assert _flagged(validate_record_report(record, policy="publisher")) == [
         ("error", "dataset.distributions[0].content_url")
     ]
 
@@ -213,31 +244,101 @@ def test_the_message_says_where_the_archived_copy_goes() -> None:
     report = validate_record_report(_record(_file("https://zenodo.org/records/1/files/data.zip")), policy="strict")
     (issue,) = [issue for issue in report.issues if issue.code == CODE]
     assert "data.zip" in issue.message and "archived_at" in issue.message
+    report = validate_record_report(_record(_file("https://doi.org/10.5281/zenodo.1#d/C01.csv")), policy="strict")
+    (issue,) = [issue for issue in report.issues if issue.code == CODE]
+    assert "points into another download (#d/C01.csv)" in issue.message
 
 
 def test_an_archived_copy_in_a_zip_is_fine_beside_a_file_url() -> None:
-    report = validate_record_report(_record(_file(archived_at=ARCHIVED_AT)), policy="strict")
+    report = validate_record_report(_record(_file(archived_at=ARCHIVED_AT)), policy="publisher")
     assert report.ok and _flagged(report) == []
 
 
-def test_a_member_dataset_whose_access_url_downloads_an_archive_is_flagged() -> None:
+@pytest.mark.parametrize("location", ["file:///C:/lab/C01.zip", "C:\\lab\\C01.zip", "data/C01.zip"])
+def test_a_local_archive_is_left_to_the_submit_check(location: str) -> None:
+    record = _record(_file(location), access_url=location)
+    assert _flagged(validate_record_report(record, policy="publisher")) == []
+
+
+def test_a_dataset_whose_access_url_downloads_an_archive_is_flagged() -> None:
     record = _record(_file(), access_url="https://zenodo.org/records/123/files/data.zip")
-    assert _flagged(validate_record_report(record, policy="strict")) == [("error", "dataset.access_url")]
+    assert _flagged(validate_record_report(record, policy="publisher")) == [("error", "dataset.access_url")]
 
 
-def test_a_collection_keeps_its_access_url() -> None:
-    """A collection's access_url is its landing page and is frozen into its IRI, so it is left alone."""
+def test_an_archive_named_by_a_file_and_by_the_access_url_is_reported_once() -> None:
+    zipped = "https://zenodo.org/records/123/files/data.zip"
+    record = _record(_file(f"{zipped}#C01.bdf.parquet"), access_url=zipped)
+    assert _flagged(validate_record_report(record, policy="publisher")) == [
+        ("error", "dataset.distributions[0].content_url")
+    ]
+
+
+def test_a_collection_keeps_its_landing_page_but_not_an_archive_as_a_file() -> None:
+    """A collection has no file of its own, so its access_url is its landing page; a file it lists is held to the rule."""
     record = _record(access_url="https://zenodo.org/records/123/files/data.zip", additional_type=["DatasetSeries"])
     del record["dataset"]["about"]
     del record["dataset"]["distributions"]
-    assert _flagged(validate_record_report(record, policy="strict")) == []
+    assert _flagged(validate_record_report(record, policy="publisher")) == []
+    record["dataset"]["distributions"] = [_file("https://zenodo.org/records/123/files/data.zip")]
+    assert _flagged(validate_record_report(record, policy="publisher")) == [
+        ("error", "dataset.distributions[0].content_url")
+    ]
 
 
-def test_the_packaged_example_with_archived_copies_validates_strictly() -> None:
-    examples = ROOT / "examples"
-    record = json.loads((examples / "dataset/dataset-tfzq-e0gq-f8xd-m6h2.json").read_text(encoding="utf-8"))
-    report = validate_record_report(record, source_root=examples, policy="strict")
+def test_the_synthetic_example_shows_archived_copies_and_validates_for_publishing() -> None:
+    record = json.loads((EXAMPLES / "dataset/dataset-nns1-gh5p-v5n1-td17.json").read_text(encoding="utf-8"))
+    report = validate_record_report(record, source_root=EXAMPLES, policy="publisher")
     assert report.ok, [issue.render() for issue in report.errors]
     distributions = record["dataset"]["distributions"]
     assert all(archive_named_by(d["content_url"]) is None for d in distributions)
-    assert all(archive_named_by(d["archived_at"]) == "Dataset-rocrate.zip" for d in distributions)
+    assert all(archive_named_by(d["archived_at"]) == "files.zip" for d in distributions)
+
+
+# ── Paths BattINFO itself takes ───────────────────────────────────────────────
+
+
+def _workspace(root: Path, serials: tuple[str, ...]) -> AuthoringWorkspace:
+    ws = AuthoringWorkspace(root=root, registry_url=None)
+    ws.license("cc-by-4.0")
+    spec = battinfo.CellSpec(manufacturer="Example Lab", model="R2032", format="coin", chemistry="li-ion")
+    ws.add("cell", spec=spec, serial_numbers=list(serials))
+    return ws
+
+
+def test_a_local_archive_given_as_data_still_saves(tmp_path: Path) -> None:
+    (tmp_path / "C01.zip").write_bytes(b"PK\x05\x06" + b"\0" * 18)
+    ws = _workspace(tmp_path, ("C01",))
+    ws.add("test", type="cycling", cell="C01", data="C01.zip")
+    ws.save()  # strict by default
+    (record_path,) = (tmp_path / ".battinfo" / "records" / "dataset").glob("*.json")
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    assert _flagged(validate_record_report(record, policy="strict")) == []
+
+
+def test_a_zipped_deposit_imported_saves_and_is_refused_only_for_publishing(tmp_path: Path) -> None:
+    """The deposit graph of a zipped deposit points each file at the archive, so the import keeps that URL."""
+    source = tmp_path / "source"
+    for serial in ("C01", "C02"):
+        data = source / serial / "cycling.csv"
+        data.parent.mkdir(parents=True)
+        data.write_text(CSV + f"# {serial}\n", encoding="utf-8")
+    ws = _workspace(source, ("C01", "C02"))
+    for serial in ("C01", "C02"):
+        ws.add("test", type="cycling", cell=serial, data=f"{serial}/cycling.csv")
+    ws.save()
+    preview = ws.preview_jsonld(creators=[{"name": "Doe, Jane"}], bundle="single")
+    published = tmp_path / "published.battinfo.json"
+    published.write_text(Path(preview).read_text(encoding="utf-8").replace("RECORD_ID", "123"), encoding="utf-8")
+
+    target = Path(tempfile.mkdtemp(dir=tmp_path))
+    imported = AuthoringWorkspace(root=target, registry_url=None)
+    imported.import_(str(published))
+    imported.save()  # strict by default: a warning, not a refusal
+    records = [
+        json.loads(p.read_text(encoding="utf-8")) for p in (target / ".battinfo" / "records" / "dataset").glob("*.json")
+    ]
+    assert len(records) == 2
+    for record in records:
+        assert _flagged(validate_record_report(record, policy="strict"))
+        assert all(severity == "warning" for severity, _ in _flagged(validate_record_report(record, policy="strict")))
+        assert all(severity == "error" for severity, _ in _flagged(validate_record_report(record, policy="publisher")))

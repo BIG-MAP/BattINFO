@@ -2,6 +2,7 @@
   "license": "https://www.apache.org/licenses/LICENSE-2.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://w3id.org/battinfo/schema/v2/dataset.schema.json",
+  "$comment": "Version 2 of the dataset schema (IDENTIFIER_POLICY 11.1). It takes every document https://w3id.org/battinfo/schema/dataset.schema.json takes, and archived_at on each distribution. That URL keeps serving the 0.8.0 schema unchanged.",
   "title": "BattINFO Dataset (Schema.org-Aligned)",
   "description": "Canonical BattINFO dataset metadata using schema.org Dataset terms with minimal registry provenance extensions.",
   "type": "object",

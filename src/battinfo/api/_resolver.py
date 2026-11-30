@@ -162,6 +162,9 @@ def _schema_distribution_value(value: Any, *, part_of_id: str) -> dict[str, Any]
         out["schema:description"] = value["description"]
     if isinstance(content_url, str):
         out["schema:contentUrl"] = content_url
+    archived_at = value.get("archived_at") or value.get("archivedAt")
+    if isinstance(archived_at, str) and archived_at:
+        out["schema:archivedAt"] = archived_at
     if isinstance(encoding_format, str):
         out["schema:encodingFormat"] = registered_media_type(encoding_format)
     if isinstance(value.get("contentSize"), str):

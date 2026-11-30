@@ -14,7 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Validation flags a dataset file whose `content_url` downloads an archive (zip, tar or 7z, by its file name or its `encoding_format`) instead of the file itself, and a member dataset whose `access_url` does. The code is `semantic.file_url_is_archive`, a warning under the default and ingest policies and an error under strict and publisher, so `ws.save()` and `ws.submit()` refuse such a record. Records already published that way still import, with a warning. The Empa dataset example now gives each file its own URL, with the copy in the Zenodo zip in `archived_at`.
+- Validation flags a dataset file whose `content_url` downloads an archive (zip, tar, 7z or rar, by its file name, a whole-record archive endpoint or its `encoding_format`) or points into another download with a fragment, and a dataset that is not a collection whose `access_url` downloads an archive. The code is `semantic.file_url_is_archive`. It is an error under the publisher policy, so `ws.submit()` refuses such a record, and a warning under the default, strict and ingest policies, so local work, imports and `ws.save()` carry on. Local files are left to the existing submit check. The synthetic dataset example `nns1` now shows `archived_at`.
 
 ## [0.8.2] - 2026-11-27
 
