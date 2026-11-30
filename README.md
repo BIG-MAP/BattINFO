@@ -265,7 +265,8 @@ each release also gets its own version DOI on Zenodo.
 
 > **Maintainers:** publishing a GitHub Release archives it on Zenodo as a new
 > version under this concept DOI. Zenodo takes the metadata, including the
-> author list, from `CITATION.cff`.
+> author list and the grants, from `.zenodo.json`, which a test keeps in step
+> with `CITATION.cff`.
 
 ## License
 

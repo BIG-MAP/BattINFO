@@ -279,8 +279,10 @@ def test_the_package_and_the_citation_share_their_keywords_and_battery_pass_is_n
 
 
 # The EU grants the Zenodo record of each release names. The record belongs to
-# Zenodo's EU Open Research Repository community, which refuses a new version
-# without an EU grant, and Zenodo reads no funding from CITATION.cff.
+# the BIG-MAP project community of Zenodo's EU Open Research Repository, which
+# refuses a new version that does not name the BIG-MAP grant, 957189, so that
+# one stays while the record is in the community. Zenodo reads no funding from
+# CITATION.cff.
 ZENODO_GRANTS = {"957189", "101103997", "101104022"}  # BIG-MAP, DigiBatt, BATTERY 2030+ CSA3
 
 
@@ -302,8 +304,9 @@ def test_the_zenodo_metadata_says_what_the_citation_says_and_names_the_grants() 
     ]
     assert zenodo["creators"] == authors
     assert {grant["id"] for grant in zenodo["grants"]} == ZENODO_GRANTS
-    # Zenodo takes the version and the date from the release, so the file names neither.
-    assert not {"version", "publication_date"} & set(zenodo)
+    # Exactly these keys: Zenodo sets the version from the tag and the date when it archives the release,
+    # and a malformed key it knows would fail every release.
+    assert set(zenodo) == {"title", "upload_type", "description", "creators", "keywords", "license", "grants"}
 
 
 def test_typed_is_claimed_only_once_mypy_checks_every_module() -> None:

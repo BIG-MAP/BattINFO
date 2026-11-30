@@ -84,7 +84,7 @@ def test_readme_mapping_counts_match_the_curated_maps() -> None:
 
 
 def test_package_and_citation_keywords_leave_out_battery_pass() -> None:
-    """The keywords go into the wheel's metadata and, through CITATION.cff, into the Zenodo record."""
+    """The keywords go into the wheel's metadata and, through .zenodo.json, which repeats CITATION.cff, into the Zenodo record."""
     keywords = {
         "pyproject.toml": tomllib.loads(_read("pyproject.toml"))["project"]["keywords"],
         "CITATION.cff": yaml.safe_load(_read("CITATION.cff"))["keywords"],
