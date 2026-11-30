@@ -206,8 +206,9 @@ def archive_named_by(location: object) -> str | None:
     names ``data.zip``. Zenodo's API serves a file at ``.../files/<name>/content``,
     so a last segment ``content`` gives way to the one before it. The endpoints
     that zip a whole record or repository on request count too, under the
-    name of their last segment: Zenodo's ``.../files-archive``, GitHub's
-    ``zipball`` and ``tarball``, and Mendeley Data's ``public-api/zip/...``.
+    name of the endpoint: Zenodo's ``.../files-archive``, GitHub's
+    ``.../zipball/<ref>`` and ``.../tarball/<ref>``, and Mendeley Data's
+    ``public-api/zip/...``.
     """
     if not isinstance(location, str) or not location.strip():
         return None
@@ -221,10 +222,13 @@ def archive_named_by(location: object) -> str | None:
     name = unquote(segments[-1])
     if name.lower().endswith(ARCHIVE_SUFFIXES):
         return name
-    if name == "files-archive" or "zipball" in segments or "tarball" in segments:
+    if name == "files-archive":
         return name
+    for endpoint in ("zipball", "tarball"):
+        if endpoint in segments[-2:] and "repos" in segments:
+            return endpoint
     if "public-api" in segments and "zip" in segments:
-        return name
+        return "zip"
     return None
 
 

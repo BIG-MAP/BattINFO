@@ -19,8 +19,11 @@ for a parameter file with no source file.
 from __future__ import annotations
 
 import copy
+import hashlib
+import io
 import json
 import tempfile
+import urllib.error
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +31,7 @@ import pytest
 from rdflib import Graph, URIRef
 
 import battinfo
+from battinfo import zenodo as zenodo_module
 from battinfo._util import archive_named_by, is_archive_media_type
 from battinfo.api import save_dataset
 from battinfo.api._resolver import _schema_distribution_value
@@ -36,8 +40,10 @@ from battinfo.canonical_aliases import record_to_snake_aliases
 from battinfo.entities import kind_for_type
 from battinfo.jsonld import dataset_to_jsonld, record_to_jsonld
 from battinfo.publication import _schema_distribution_node
+from battinfo.registry import Registry
 from battinfo.validate import validate_record_report
 from battinfo.validate.schema import schema_for_rel_path, validate_schema_data
+from battinfo.validate.semantic import validate_semantic_report
 from battinfo.ws import AuthoringWorkspace
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -180,8 +186,10 @@ def test_the_publication_graph_and_the_resolver_carry_the_archived_copy() -> Non
         ("https://zenodo.org/records/1/files/DATA.ZIP?download=1", "DATA.ZIP"),
         ("https://zenodo.org/api/records/1/files/data.zip/content", "data.zip"),
         ("https://zenodo.org/api/records/1/files-archive", "files-archive"),
-        ("https://api.github.com/repos/lab/data/zipball/v1.0", "v1.0"),
-        ("https://data.mendeley.com/public-api/zip/abc123/download/1", "1"),
+        ("https://api.github.com/repos/lab/data/zipball/v1.0", "zipball"),
+        ("https://api.github.com/repos/lab/data/tarball", "tarball"),
+        ("https://example.org/tarball/data.csv", None),
+        ("https://data.mendeley.com/public-api/zip/abc123/download/1", "zip"),
         ("https://example.org/files/run%201.tar.gz", "run 1.tar.gz"),
         ("https://example.org/files/run.tgz", "run.tgz"),
         ("https://example.org/files/run.tar.zst", "run.tar.zst"),
@@ -342,3 +350,81 @@ def test_a_zipped_deposit_imported_saves_and_is_refused_only_for_publishing(tmp_
         assert _flagged(validate_record_report(record, policy="strict"))
         assert all(severity == "warning" for severity, _ in _flagged(validate_record_report(record, policy="strict")))
         assert all(severity == "error" for severity, _ in _flagged(validate_record_report(record, policy="publisher")))
+
+
+def test_a_malformed_url_does_not_break_the_rule() -> None:
+    report = validate_semantic_report(_record(_file("http://[bad/x.zip")), policy="publisher")
+    assert [issue.code for issue in report.issues if issue.code == CODE] == []
+
+
+class _FakeZenodo:
+    """Just enough of the Zenodo client for one deposit, recording what reached it."""
+
+    def __init__(self) -> None:
+        self.uploaded: dict[str, bytes] = {}
+        self.published = False
+
+    def client(self, *args: object, **kwargs: object) -> _FakeZenodo:
+        return self
+
+    def create_empty_deposit(self) -> dict:
+        return {"id": 7, "record_id": 7, "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.7"}}}
+
+    def sync_files(self, deposit_id: int, upload_map: dict, *, keep: object = None) -> dict:
+        self.uploaded = {name: Path(path).read_bytes() for path, name in upload_map.items()}
+        return {"uploaded": sorted(self.uploaded), "kept": [], "removed": []}
+
+    def list_files(self, deposit_id: int) -> list[dict]:
+        return [{"filename": n, "checksum": hashlib.md5(d).hexdigest()} for n, d in self.uploaded.items()]
+
+    def update_metadata(self, deposit_id: int, metadata: dict) -> dict:
+        return {}
+
+    def publish_deposit(self, deposit_id: int) -> dict:
+        self.published = True
+        return {"doi": "10.5281/zenodo.7"}
+
+
+@pytest.fixture()
+def fake_zenodo(monkeypatch: pytest.MonkeyPatch) -> _FakeZenodo:
+    fake = _FakeZenodo()
+    monkeypatch.setattr(zenodo_module, "ZenodoClient", fake.client)
+    monkeypatch.setenv("ZENODO_API_TOKEN", "placeholder")
+    monkeypatch.delenv("R2_ENDPOINT", raising=False)
+
+    def not_held(self: Registry, record: object, **kwargs: object) -> None:
+        raise urllib.error.HTTPError(str(record), 404, "Not Found", None, io.BytesIO(b'{"detail": "not found"}'))  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Registry, "get", not_held)
+    return fake
+
+
+def _raw_zip_workspace(root: Path) -> AuthoringWorkspace:
+    (root / "C01.bdf.csv").write_text(CSV, encoding="utf-8")
+    (root / "C01_raw.zip").write_bytes(b"PK\x05\x06" + b"\0" * 19)
+    ws = AuthoringWorkspace(root=root, registry_url="https://registry.example")
+    ws.license("cc-by-4.0")
+    ws.login(api_key="k")
+    spec = battinfo.CellSpec(manufacturer="Example Lab", model="R2032", format="coin", chemistry="li-ion")
+    ws.add("cell", spec=spec, serial_numbers=["C01"])
+    ws.add("test", type="cycling", cell="C01", data="C01.bdf.csv", raw="C01_raw.zip")
+    return ws
+
+
+def test_publishing_refuses_a_data_file_that_is_an_archive_before_anything_is_deposited(
+    tmp_path: Path, fake_zenodo: _FakeZenodo
+) -> None:
+    ws = _raw_zip_workspace(tmp_path)
+    with pytest.raises(ValueError, match="Refusing to publish: C01_raw.zip is an archive"):
+        ws.publish(zenodo=True, creators=[{"name": "Doe, Jane"}], allow_unchecked_iris=True)
+    assert fake_zenodo.uploaded == {} and not fake_zenodo.published
+
+
+def test_a_zenodo_deposit_of_a_data_file_that_is_an_archive_warns_and_goes_ahead(
+    tmp_path: Path, fake_zenodo: _FakeZenodo
+) -> None:
+    ws = _raw_zip_workspace(tmp_path)
+    ws.save()
+    with pytest.warns(UserWarning, match="C01_raw.zip is an archive given as a dataset's data or raw file"):
+        ws.zenodo(creators=[{"name": "Doe, Jane"}], allow_unchecked_iris=True)
+    assert "C01_raw.zip" in fake_zenodo.uploaded

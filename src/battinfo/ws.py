@@ -89,6 +89,7 @@ from battinfo._jsonio import chmod_owner_only as _chmod_owner_only
 from battinfo._jsonio import read_json as _read_json
 from battinfo._jsonio import write_private_text as _write_private_text
 from battinfo._util import (
+    ARCHIVE_SUFFIXES,
     PARQUET_MEDIA_TYPE,
     PARQUET_MEDIA_TYPE_ALIAS,
     _now_iso,
@@ -2030,6 +2031,23 @@ def _unique_keywords(keywords: Iterable[str]) -> list[str]:
             seen.add(key)
             out.append(text)
     return out
+
+
+def _archive_data_files(plan: DepositFilePlan) -> list[str]:
+    """The names of the dataset files this deposit sends that are archives themselves (``C01_raw.zip``).
+
+    Such a file becomes the record's file URL when it is deposited or uploaded
+    as itself, and :meth:`AuthoringWorkspace.submit` refuses a file URL that
+    downloads an archive (``semantic.file_url_is_archive``). Protocol
+    artifacts and extra files are not dataset files and do not count.
+    """
+    return sorted(
+        {
+            entry.name
+            for entry in plan.local_files()
+            if entry.kind not in ("protocol", "extra") and entry.name.lower().endswith(ARCHIVE_SUFFIXES)
+        }
+    )
 
 
 def _warn_zenodo_file_limit(plan: DepositFilePlan, bundle: str, extra_files: Sequence[DepositFile] = ()) -> None:
@@ -5477,7 +5495,9 @@ class AuthoringWorkspace:
             registry cannot yet point at files inside an archive, so without R2
             object storage such a workspace is refused before anything is
             deposited: publish it with ``ws.zenodo(publish=True)`` alone, or
-            split it.
+            split it. A dataset whose data or raw file is itself an archive
+            is refused before anything is uploaded or deposited, since the
+            registry takes only files that download on their own.
         sandbox:
             Use ``sandbox.zenodo.org`` (only relevant with ``zenodo=True``).
             A sandbox deposit is a dry run: it leaves the records pointing at
@@ -5554,6 +5574,9 @@ class AuthoringWorkspace:
                 # Records point at Zenodo's copies of their files; a zipped deposit has
                 # none to point at. Refuse before anything is deposited.
                 self._refuse_a_zipped_deposit(plan)
+            # A data file that is an archive itself would be refused by ws.submit()
+            # once deposited or uploaded; refuse before either, so no DOI is minted.
+            self._refuse_archive_data_files(plan)
             if self._r2_configured():
                 self.upload()
             else:
@@ -8709,6 +8732,16 @@ class AuthoringWorkspace:
             _refuse_extra_file_conflicts(extras, plan)
             if first:
                 _warn_zenodo_file_limit(plan, bundle, extras)
+                archives = _archive_data_files(plan)
+                if archives:
+                    warnings.warn(
+                        f"{_shown_list(archives)} {'is an archive' if len(archives) == 1 else 'are archives'} given "
+                        "as a dataset's data or raw file. Zenodo takes it, but ws.submit() will refuse the record, "
+                        "since the registry takes only files that download on their own; unpack it and add its "
+                        "files instead.",
+                        UserWarning,
+                        stacklevel=2,
+                    )
             kept_files = plan.kept_files()
             # A file ws.upload() put in R2 storage goes into the deposit only when
             # the call asks for it, and one from the private bucket with a warning.
@@ -9844,6 +9877,23 @@ class AuthoringWorkspace:
                 "the DOI was minted. Nothing was deposited or sent. Publish to Zenodo alone with "
                 "ws.zenodo(publish=True), or split the workspace into parts of at most "
                 f"{_ZENODO_ZIP_THRESHOLD} data files."
+            )
+
+    def _refuse_archive_data_files(self, plan: DepositFilePlan) -> None:
+        """Refuse publish(zenodo=True) before any upload or deposit when a dataset file is an archive itself.
+
+        Deposited or uploaded as itself, the archive becomes the record's file
+        URL, and :meth:`submit` refuses a file URL that downloads an archive
+        (``semantic.file_url_is_archive``): the records would be refused only
+        after the DOI was minted.
+        """
+        archives = _archive_data_files(plan)
+        if archives:
+            raise ValueError(
+                f"Refusing to publish: {_shown_list(archives)} "
+                f"{'is an archive' if len(archives) == 1 else 'are archives'} given as a dataset's data or raw "
+                "file, and the registry takes only files that download on their own. Nothing was uploaded, "
+                "deposited or sent. Unpack the archive and add its files instead."
             )
 
     def _refuse_hosted_files(self, plan: DepositFilePlan, *, verb: str, from_publish: bool = False) -> None:

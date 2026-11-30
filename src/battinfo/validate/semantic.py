@@ -1392,13 +1392,20 @@ def _validate_dataset_file_urls(
     collection, which has no file of its own: its ``access_url`` is its
     landing page.
     """
+
+    def local(value: object) -> bool:
+        try:
+            return is_local_location(value)
+        except ValueError:  # a malformed URL; the uri format check reports it
+            return False
+
     reported: set[str] = set()
     distributions = dataset.get("distributions")
     for idx, distribution in enumerate(distributions if isinstance(distributions, list) else []):
         if not isinstance(distribution, Mapping):
             continue
         url = distribution.get("content_url")
-        if not isinstance(url, str) or is_local_location(url):
+        if not isinstance(url, str) or local(url):
             continue
         archive = archive_named_by(url)
         fragment = url.partition("#")[2]
@@ -1424,7 +1431,7 @@ def _validate_dataset_file_urls(
             resource_type=resource_type,
         )
     access_url = dataset.get("access_url")
-    archive = None if is_local_location(access_url) else archive_named_by(access_url)
+    archive = None if local(access_url) else archive_named_by(access_url)
     if archive is not None and archive not in reported and not is_dataset_series(dataset.get("additional_type")):
         _append_issue(
             issues,
