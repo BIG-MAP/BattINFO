@@ -7,6 +7,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Version 2 of the dataset schema, at `https://w3id.org/battinfo/schema/v2/dataset.schema.json`, and datasets now validate against it (IDENTIFIER_POLICY 11.1, v1.4). It takes every record the 0.8.0 schema takes, and `archived_at` on each distribution besides. The 0.8.0 schema keeps serving unchanged at `schema/dataset.schema.json`.
+- A distribution's `archived_at` names the archived copy of the same file, for a file a deposit keeps inside a zip archive. It is the archive's URL with the file's name in the archive as the fragment, for example `https://zenodo.org/records/123/files/data.zip#C01.bdf.parquet`, while `content_url` stays the URL of the file itself. The `Dataset` model carries it, the JSON-LD gives it as `schema:archivedAt` on the distribution, and both record contexts map it. It is the first term the v1 context gains since 0.8.0.
+
+### Changed
+
+- Validation flags a dataset file whose `content_url` downloads an archive (zip, tar, 7z or rar, by its file name, a whole-record archive endpoint or its `encoding_format`) or points into another download with a fragment, and a dataset that is not a collection whose `access_url` downloads an archive. The code is `semantic.file_url_is_archive`. It is an error under the publisher policy, so `ws.submit()` refuses such a record, and a warning under the default, strict and ingest policies, so local work, imports and `ws.save()` carry on. Local files are left to the existing submit check. The synthetic dataset example `nns1` now shows `archived_at`.
+- A dataset whose data or raw file is itself an archive (`ws.add("test", data="C01.zip")` or `raw="C01_raw.zip"`), which 0.8.2 deposited and submitted, is now refused by `ws.submit()`. `ws.publish(zenodo=True)` refuses it before anything is uploaded or deposited, so no DOI is minted for records the registry would refuse, and `ws.zenodo()` deposits it with a warning.
+
 ## [0.8.2] - 2026-11-27
 
 0.8.2 lets a parameter set and each of its claims name what they are based on, in version 2 of the parameter-set schema at its own URL, and a registry submission of a cell spec or a parameter set now carries the record's own JSON-LD. The 0.8.0 schemas keep serving unchanged at their URLs, and no published IRI moves.

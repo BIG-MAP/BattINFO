@@ -21,7 +21,7 @@ PROFILE_TO_SCHEMA = {
     "base": "battinfo.base.schema.json",
     "cell-spec": "cell-spec.schema.json",
     "cell-instance": "cell-instance.schema.json",
-    "dataset": "dataset.schema.json",
+    "dataset": "v2/dataset.schema.json",
     "test-protocol": "test-protocol.schema.json",
     "test": "test.schema.json",
     "material-spec": "material-spec.schema.json",

@@ -66,6 +66,7 @@ _DATA_CATALOG_TO_SNAKE = {"sameAs": "same_as"}
 _VARIABLE_TO_SNAKE = {"sameAs": "same_as"}
 _DISTRIBUTION_TO_SNAKE = {
     "contentUrl": "content_url",
+    "archivedAt": "archived_at",
     "encodingFormat": "encoding_format",
     "contentSize": "content_size",
     "accessLevel": "access_level",

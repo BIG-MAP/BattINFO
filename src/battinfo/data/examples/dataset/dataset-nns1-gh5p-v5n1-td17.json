@@ -15,6 +15,7 @@
         "name": "cell-01.bdf.parquet",
         "description": "Cycling time series in BDF column vocabulary.",
         "content_url": "https://example.org/files/nns1/cell-01.bdf.parquet",
+        "archived_at": "https://example.org/archive/nns1/files.zip#cell-01.bdf.parquet",
         "encoding_format": "application/vnd.apache.parquet",
         "role": "processed",
         "checksum": {
@@ -27,6 +28,7 @@
         "name": "cell-01.ndax",
         "description": "Raw Neware export, exactly as the cycler wrote it.",
         "content_url": "https://example.org/files/nns1/cell-01.ndax",
+        "archived_at": "https://example.org/archive/nns1/files.zip#cell-01.ndax",
         "encoding_format": "application/octet-stream",
         "role": "raw",
         "checksum": {

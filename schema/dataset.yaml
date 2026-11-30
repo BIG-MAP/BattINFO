@@ -49,6 +49,7 @@ classes:
     description: A specific downloadable file distribution of the dataset.
     slots:
       - dd_content_url
+      - dd_archived_at
       - dd_encoding_format
       - dd_byte_size
       - dd_checksum
@@ -224,6 +225,16 @@ slots:
     description: Direct download URL for this distribution file.
     aliases:
       - content_url
+
+  dd_archived_at:
+    slot_uri: schema:archivedAt
+    range: uri
+    description: >-
+      Where the archived copy of this same file is kept. For a file inside a
+      zip archive, the archive's download URL with the file's name in the
+      archive as the fragment.
+    aliases:
+      - archived_at
 
   dd_encoding_format:
     slot_uri: dcat:mediaType

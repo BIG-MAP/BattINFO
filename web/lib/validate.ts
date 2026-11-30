@@ -42,7 +42,7 @@ export const DISCRIMINATORS: Record<string, string> = {
   cell_instance: "cell-instance.schema.json",
   test_spec: "test-protocol.schema.json",
   test: "test.schema.json",
-  dataset: "dataset.schema.json",
+  dataset: "v2/dataset.schema.json",
   material_spec: "material-spec.schema.json",
   material: "material.schema.json",
   electrode_spec: "electrode-spec.schema.json",

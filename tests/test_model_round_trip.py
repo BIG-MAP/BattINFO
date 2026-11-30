@@ -60,6 +60,7 @@ FULL_DISTRIBUTION: dict[str, Any] = {
     "name": "c01_eis_soc50.csv",
     "description": "EIS spectrum at 50 % state of charge.",
     "content_url": "https://example.org/data/c01/c01_eis_soc50.csv",
+    "archived_at": "https://example.org/archive/c01.zip#c01_eis_soc50.csv",
     "encoding_format": "text/csv",
     "content_size": "12.4 MB",
     "checksum": {"algorithm": "sha256", "value": "a" * 64},
@@ -70,7 +71,7 @@ FULL_DISTRIBUTION: dict[str, Any] = {
 
 
 def test_the_distribution_case_names_every_property_of_the_schema() -> None:
-    schema = json.loads((SCHEMAS / "dataset.schema.json").read_text(encoding="utf-8"))
+    schema = json.loads((SCHEMAS / "v2/dataset.schema.json").read_text(encoding="utf-8"))
     assert set(FULL_DISTRIBUTION) == set(schema["$defs"]["DataDistribution"]["properties"])
 
 

@@ -162,6 +162,16 @@ PRE_RELEASE_CORRECTIONS = {
 }
 
 
+# Record-body terms added to v1 after the v0.8.0 tag. v1 is append-only, so a
+# release may add a term here but never change or drop one, and each entry is
+# also in the CHANGELOG of the release that adds it.
+ADDED_RECORD_TERMS = {
+    # A dataset file's archived copy, for a file kept inside a zip archive
+    # (dataset schema v2, IDENTIFIER_POLICY v1.4).
+    "archived_at": {"@id": "schema:archivedAt", "@type": "@id"},
+}
+
+
 class FrozenTermError(ValueError):
     """A build would change or drop a term that the v1 snapshot holds."""
 
@@ -243,6 +253,7 @@ def build(*, enforce_snapshot: bool = True) -> dict:
         TEST_METHOD_CONTEXT_TERMS,
         TEST_PROTOCOL_CONTEXT_TERMS,
         EMITTER_CLASS_TERMS,
+        ADDED_RECORD_TERMS,
     ):
         for term, value in source.items():
             context.setdefault(term, value)
