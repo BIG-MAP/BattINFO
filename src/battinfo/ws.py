@@ -2039,12 +2039,13 @@ def _archive_data_files(plan: DepositFilePlan) -> list[str]:
     Such a file becomes the record's file URL when it is deposited or uploaded
     as itself, and :meth:`AuthoringWorkspace.submit` refuses a file URL that
     downloads an archive (``semantic.file_url_is_archive``). Protocol
-    artifacts and extra files are not dataset files and do not count.
+    artifacts and extra files are not dataset files and do not count. A file
+    a new version keeps from the version before counts as one it sends.
     """
     return sorted(
         {
             entry.name
-            for entry in plan.local_files()
+            for entry in plan.files
             if entry.kind not in ("protocol", "extra") and entry.name.lower().endswith(ARCHIVE_SUFFIXES)
         }
     )
@@ -8736,9 +8737,9 @@ class AuthoringWorkspace:
                 if archives:
                     warnings.warn(
                         f"{_shown_list(archives)} {'is an archive' if len(archives) == 1 else 'are archives'} given "
-                        "as a dataset's data or raw file. Zenodo takes it, but ws.submit() will refuse the record, "
-                        "since the registry takes only files that download on their own; unpack it and add its "
-                        "files instead.",
+                        f"as a dataset's data or raw file. Zenodo takes {'it' if len(archives) == 1 else 'them'}, "
+                        "but ws.submit() will refuse the records, since the registry takes only files that "
+                        "download on their own; unpack the archives and add their files instead.",
                         UserWarning,
                         stacklevel=2,
                     )
@@ -9885,7 +9886,9 @@ class AuthoringWorkspace:
         Deposited or uploaded as itself, the archive becomes the record's file
         URL, and :meth:`submit` refuses a file URL that downloads an archive
         (``semantic.file_url_is_archive``): the records would be refused only
-        after the DOI was minted.
+        after the DOI was minted. A saved dataset record that already gives a
+        remote archive as a file URL is refused here for the same reason, by
+        the publisher check :meth:`submit` would run.
         """
         archives = _archive_data_files(plan)
         if archives:
@@ -9894,6 +9897,25 @@ class AuthoringWorkspace:
                 f"{'is an archive' if len(archives) == 1 else 'are archives'} given as a dataset's data or raw "
                 "file, and the registry takes only files that download on their own. Nothing was uploaded, "
                 "deposited or sent. Unpack the archive and add its files instead."
+            )
+        from battinfo.validate.semantic import validate_semantic_report  # noqa: PLC0415
+
+        refused: builtins.list[str] = []
+        ds_dir = self._ws.source_root / "dataset"
+        for record_path in sorted(ds_dir.glob("*.json")) if ds_dir.is_dir() else []:
+            record = _read_json(record_path)
+            if not isinstance(record, dict) or not isinstance(record.get("dataset"), dict):
+                continue
+            report = validate_semantic_report(record, policy="publisher")
+            if any(issue.code == "semantic.file_url_is_archive" for issue in report.issues):
+                refused.append(str(record["dataset"].get("id") or record_path.name))
+        if refused:
+            raise ValueError(
+                f"Refusing to publish: {_shown_list(refused)} "
+                f"{'gives' if len(refused) == 1 else 'give'} an archive as a file URL "
+                "(semantic.file_url_is_archive), and ws.submit() would refuse "
+                f"{'it' if len(refused) == 1 else 'them'} after the deposit. Nothing was uploaded, deposited "
+                "or sent. Give each file a URL of its own, with the copy inside the archive in archived_at."
             )
 
     def _refuse_hosted_files(self, plan: DepositFilePlan, *, verb: str, from_publish: bool = False) -> None:

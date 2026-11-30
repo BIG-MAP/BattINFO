@@ -428,3 +428,18 @@ def test_a_zenodo_deposit_of_a_data_file_that_is_an_archive_warns_and_goes_ahead
     with pytest.warns(UserWarning, match="C01_raw.zip is an archive given as a dataset's data or raw file"):
         ws.zenodo(creators=[{"name": "Doe, Jane"}], allow_unchecked_iris=True)
     assert "C01_raw.zip" in fake_zenodo.uploaded
+
+
+def test_publishing_refuses_a_saved_record_that_gives_a_remote_archive(tmp_path: Path) -> None:
+    """An imported record can already point at a remote archive; the refusal comes before the deposit, not after."""
+    from battinfo._deposit_files import build_deposit_file_plan
+
+    ws = AuthoringWorkspace(root=tmp_path, registry_url=None)
+    ds_dir = ws._ws.source_root / "dataset"
+    ds_dir.mkdir(parents=True, exist_ok=True)
+    record = _record(_file("https://example.org/archive/data.zip#C01.bdf.parquet"))
+    (ds_dir / "aaaa-bbbb-cccc-dddd.json").write_text(json.dumps(record), encoding="utf-8")
+    with pytest.raises(ValueError, match="gives an archive as a file URL"):
+        ws._refuse_archive_data_files(build_deposit_file_plan([], root=tmp_path))
+    (ds_dir / "aaaa-bbbb-cccc-dddd.json").write_text(json.dumps(_record(_file())), encoding="utf-8")
+    ws._refuse_archive_data_files(build_deposit_file_plan([], root=tmp_path))  # a file URL of its own passes
