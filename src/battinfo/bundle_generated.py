@@ -1930,6 +1930,17 @@ class DataDistribution(ConfiguredBaseModel):
             }
         },
     )
+    dd_archived_at: Optional[str] = Field(
+        default=None,
+        description="""Where the archived copy of this same file is kept. For a file inside a zip archive, the archive's download URL with the file's name in the archive as the fragment.""",
+        json_schema_extra={
+            "linkml_meta": {
+                "aliases": ["archived_at"],
+                "domain_of": ["DataDistribution"],
+                "slot_uri": "schema:archivedAt",
+            }
+        },
+    )
     dd_encoding_format: Optional[str] = Field(
         default=None,
         description="""IANA media type (e.g. \"application/parquet\", \"text/csv\").""",

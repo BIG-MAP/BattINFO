@@ -227,6 +227,7 @@ CANONICAL_RECORD_TERMS: dict[str, object] = {
     "encoding_format": "dcat:mediaType",
     "byte_size": "dcat:byteSize",
     "content_url": {"@id": "dcat:downloadURL", "@type": "@id"},
+    "archived_at": {"@id": "schema:archivedAt", "@type": "@id"},
     "content_size": "schema:contentSize",
     # Checksum nodes: the scoped context restates the cs_* slot curation and
     # keeps the global quantity reading of "value" out of checksum nodes.

@@ -92,11 +92,16 @@ def test_a_description_that_shows_a_record_iri_names_both_forms() -> None:
                 description = node.get("description")
                 if not isinstance(description, str) or "https://w3id.org/battinfo/" not in description:
                     continue
-                own_iris += tree == SCHEMAS and description.startswith("Canonical BattINFO IRI in the ")
+                own_iris += (
+                    tree == SCHEMAS
+                    and not _versioned(path.relative_to(SCHEMAS).as_posix())
+                    and description.startswith("Canonical BattINFO IRI in the ")
+                )
                 if "https://w3id.org/battinfo/id/{prefix}/" not in description:
                     one_form.append(f"{path.relative_to(ROOT).as_posix()}#/{'/'.join(where)}")
     assert not one_form, "These descriptions show the old form alone:\n" + "\n".join(one_form)
-    # The 22 descriptions of a record's own IRI, in 10 schemas, that showed one form until 0.8.0.
+    # The 22 descriptions of a record's own IRI, in 10 schemas of 0.8.0, that showed one form until 0.8.0.
+    # A later version of a schema (v2/<name>) repeats those of the schema it versions.
     assert own_iris == 22
 
 

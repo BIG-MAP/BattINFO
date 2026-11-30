@@ -972,6 +972,8 @@ def _canonical_distribution(value: Any) -> dict[str, Any] | None:
         ("name", ("name", "schema:name")),
         ("description", ("description", "schema:description")),
         ("content_url", ("content_url", "contentUrl", "schema:contentUrl")),
+        # The archived copy of the same file, for one kept inside a zip archive.
+        ("archived_at", ("archived_at", "archivedAt", "schema:archivedAt")),
         ("encoding_format", ("encoding_format", "encodingFormat", "schema:encodingFormat")),
         ("content_size", ("content_size", "contentSize", "schema:contentSize")),
         ("access_level", ("access_level", "accessLevel", "schema:accessLevel")),

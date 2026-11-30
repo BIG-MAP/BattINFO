@@ -234,6 +234,10 @@
       "@id": "dcat:downloadURL",
       "@type": "@id"
     },
+    "archived_at": {
+      "@id": "schema:archivedAt",
+      "@type": "@id"
+    },
     "content_size": "schema:contentSize",
     "checksum": {
       "@id": "spdx:checksum",

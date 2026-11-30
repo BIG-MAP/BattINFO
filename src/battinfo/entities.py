@@ -755,7 +755,9 @@ ENTITY_KINDS: tuple[EntityKind, ...] = (
     ),
     EntityKind("test-protocol", "test_spec", "test-protocol.schema.json", "test-protocol", "spec"),
     EntityKind("test", "test", "test.schema.json", "test", "test"),
-    EntityKind("dataset", "dataset", "dataset.schema.json", "dataset", "dataset"),
+    # Datasets validate against v2 of the schema, which takes every record the
+    # 0.8.0 schema takes and archived_at on each distribution (IDENTIFIER_POLICY 11.1).
+    EntityKind("dataset", "dataset", "v2/dataset.schema.json", "dataset", "dataset"),
     EntityKind("material-spec", "material_spec", "material-spec.schema.json", "material-spec", "spec"),
     EntityKind(
         "material",

@@ -688,7 +688,7 @@ Generated from the packaged JSON Schemas — the same files `battinfo validate` 
 
 ### dataset fields
 
-Schema: [`dataset.schema.json`](https://w3id.org/battinfo/schema/dataset.schema.json) · required at top level: `schema_version`, `dataset`, `provenance`
+Schema: [`v2/dataset.schema.json`](https://w3id.org/battinfo/schema/v2/dataset.schema.json) · required at top level: `schema_version`, `dataset`, `provenance`
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -733,6 +733,8 @@ Schema: [`dataset.schema.json`](https://w3id.org/battinfo/schema/dataset.schema.
 **The record is the semantic layer over the files.** Distributions carry the download URL, media type, byte size, and checksum verbatim from where the data is published — one `distributions[]` entry per file, with `role` separating the processed time series from the raw cycler export; `variable_measured` and the measurement technique say what is inside without moving it.
 
 **The table schema travels with the record.** `main_entity` documents the tabular file itself as a CSVW table: each column's name, datatype, and unit, plus an optional `same_as` linking a column to the property IRI it realizes. It emits as `schema:mainEntity` → `csvw:Table` → `csvw:tableSchema` in both the record JSON-LD and the publication graph, so a consumer can bind columns to semantics before downloading a byte. `variable_measured` stays the discovery-level summary (what was measured); the table schema is the file-level contract (which column holds it).
+
+**Every file downloads on its own.** A distribution's `content_url` is the file itself, never an archive that holds it, so one file of a dataset can be fetched without the rest. A deposit that zips its files, as a Zenodo record must beyond its file limit, keeps a second copy of each file inside the archive, and `archived_at` (`schema:archivedAt`, in version 2 of the dataset schema) names that copy by the archive's URL with the file's name in the archive as the fragment. Both copies hold the same bytes, so one checksum holds for both. A `content_url` that downloads a zip, tar or 7z archive gets `semantic.file_url_is_archive`, a warning under the default policy and an error under strict and publisher.
 
 **Self-reference has exactly three honest slots.** A dataset's own archive DOI belongs in `access_url` (where the file lives), `same_as` (the archived representation of this same dataset), and a citation typed `kind: "dataset"` (how the registry derives the DOI) — never in a plain provenance citation, which means "a paper this record supports" and would make the dataset cite itself as its own literature.
 

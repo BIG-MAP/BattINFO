@@ -163,6 +163,43 @@ def url_segment(name: str) -> str:
     return quote(name, safe=_URL_SEGMENT_SAFE)
 
 
+# File name endings and media types of archives that bundle files together. A
+# single compressed file (``cycling.csv.gz``) is still the file itself, so
+# ``.gz`` on its own is not among them.
+ARCHIVE_SUFFIXES = (".zip", ".tar", ".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz", ".7z", ".rar")
+ARCHIVE_MEDIA_TYPES = frozenset(
+    {
+        "application/zip",
+        "application/x-zip-compressed",
+        "application/x-tar",
+        "application/x-7z-compressed",
+        "application/vnd.rar",
+        "application/x-rar-compressed",
+    }
+)
+
+
+def archive_named_by(location: object) -> str | None:
+    """The name of the archive a URL downloads, or ``None`` when it names no archive.
+
+    The query and fragment do not count, so ``.../files/data.zip#C01.csv``
+    names ``data.zip``. Zenodo's API serves a file at ``.../files/<name>/content``,
+    so a last segment ``content`` gives way to the one before it.
+    """
+    if not isinstance(location, str) or not location.strip():
+        return None
+    segments = urlsplit(location.strip()).path.rstrip("/").split("/")
+    if len(segments) > 1 and segments[-1] == "content":
+        segments.pop()
+    name = unquote(segments[-1])
+    return name if name.lower().endswith(ARCHIVE_SUFFIXES) else None
+
+
+def is_archive_media_type(media_type: object) -> bool:
+    """Whether *media_type* is that of an archive (``application/zip`` and the like), ignoring parameters."""
+    return isinstance(media_type, str) and media_type.split(";", 1)[0].strip().lower() in ARCHIVE_MEDIA_TYPES
+
+
 def local_path(value: object) -> Path | None:
     """The file-system path a local location names, or ``None`` for a remote URL.
 

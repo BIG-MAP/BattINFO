@@ -463,6 +463,9 @@ def _schema_distribution_node(value: Mapping[str, Any], *, part_of_id: str) -> d
         node["schema:description"] = description
     if isinstance(content_url, str):
         node["schema:contentUrl"] = content_url
+    archived_at = value.get("archived_at") or value.get("archivedAt")
+    if isinstance(archived_at, str) and archived_at:
+        node["schema:archivedAt"] = archived_at
     if isinstance(encoding_format, str):
         node["schema:encodingFormat"] = registered_media_type(encoding_format)
     content_size = value.get("content_size") or value.get("contentSize")

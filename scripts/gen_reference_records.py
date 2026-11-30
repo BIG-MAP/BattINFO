@@ -975,7 +975,7 @@ FAMILIES = [
                 ],
             },
         ],
-        "schemas": ["dataset.schema.json"],
+        "schemas": ["v2/dataset.schema.json"],
     },
     {
         "slug": "equipment",

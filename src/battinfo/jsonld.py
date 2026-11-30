@@ -1643,6 +1643,9 @@ def dataset_to_jsonld(record: dict) -> dict:
                 dist["schema:description"] = d["description"]
             if d.get("content_url"):
                 dist["dcat:downloadURL"] = {"@id": d["content_url"]}
+            # The archived copy of the same bytes, for a file kept inside a zip.
+            if isinstance(d.get("archived_at"), str) and d["archived_at"]:
+                dist["schema:archivedAt"] = {"@id": d["archived_at"]}
             if d.get("encoding_format"):
                 dist["dcat:mediaType"] = registered_media_type(str(d["encoding_format"]))
             # File size: dcat:byteSize is an integer, schema:contentSize is text;

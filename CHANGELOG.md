@@ -7,6 +7,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Version 2 of the dataset schema, at `https://w3id.org/battinfo/schema/v2/dataset.schema.json`, and datasets now validate against it (IDENTIFIER_POLICY 11.1, v1.4). It takes every record the 0.8.0 schema takes, and `archived_at` on each distribution besides. The 0.8.0 schema keeps serving unchanged at `schema/dataset.schema.json`.
+- A distribution's `archived_at` names the archived copy of the same file, for a file a deposit keeps inside a zip archive. It is the archive's URL with the file's name in the archive as the fragment, for example `https://zenodo.org/records/123/files/data.zip#C01.bdf.parquet`, while `content_url` stays the URL of the file itself. The `Dataset` model carries it, the JSON-LD gives it as `schema:archivedAt` on the distribution, and both record contexts map it. It is the first term the v1 context gains since 0.8.0.
+
+### Changed
+
+- Validation flags a dataset file whose `content_url` downloads an archive (zip, tar or 7z, by its file name or its `encoding_format`) instead of the file itself, and a member dataset whose `access_url` does. The code is `semantic.file_url_is_archive`, a warning under the default and ingest policies and an error under strict and publisher, so `ws.save()` and `ws.submit()` refuse such a record. Records already published that way still import, with a warning. The Empa dataset example now gives each file its own URL, with the copy in the Zenodo zip in `archived_at`.
+
 ## [0.8.2] - 2026-11-27
 
 0.8.2 lets a parameter set and each of its claims name what they are based on, in version 2 of the parameter-set schema at its own URL, and a registry submission of a cell spec or a parameter set now carries the record's own JSON-LD. The 0.8.0 schemas keep serving unchanged at their URLs, and no published IRI moves.
