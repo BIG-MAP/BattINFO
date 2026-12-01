@@ -138,7 +138,7 @@ def test_cell_property_co_type_and_conditions_reach_jsonld() -> None:
     measurement = nominal["isOutputOf"]
     assert measurement["@type"] == "BatteryMeasurement"
     param = measurement["hasMeasurementParameter"]
-    assert "CRate" in _as_list(param["@type"])
+    assert "DischargingCRate" in _as_list(param["@type"])
     assert param["hasNumericalPart"]["hasNumberValue"] == 0.2
     # RatedProperty is not published in EMMO yet: Rated is exported as ConventionalProperty.
     others = [n for n in nodes.values() if n is not nominal]

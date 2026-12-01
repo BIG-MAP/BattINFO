@@ -312,6 +312,7 @@ CANONICAL_RECORD_TERMS: dict[str, object] = {
     "kind": "dcterms:type",
     "status": "battinfo:testStatus",
     "started_at": "prov:startedAtTime",
+    "ended_at": "prov:endedAtTime",
     "conditions": "battinfo:conditions",
     "steps": "battinfo:steps",
     "method": "battinfo:method",
@@ -326,6 +327,20 @@ CANONICAL_RECORD_TERMS: dict[str, object] = {
         },
     },
     "ambient_temperature": "electrochemistry:electrochemistry_abd08921_6f3b_4a48_811e_7685c58aec0b",
+    # Test-condition keys, each to the class _MEASUREMENT_PARAMETER_TERMS types
+    # the condition with, as ADDED_RECORD_TERMS in scripts/gen_context.py adds
+    # them to v1. temperature is left out because its class depends on the unit.
+    "charging_c_rate": "electrochemistry:electrochemistry_a7dc73e2_d4aa_4dfc_8b4d_cb611f1501fb",
+    "charge_c_rate": "electrochemistry:electrochemistry_a7dc73e2_d4aa_4dfc_8b4d_cb611f1501fb",
+    "discharging_c_rate": "electrochemistry:electrochemistry_25e20915_c35d_4bee_ad31_736235a79780",
+    "discharge_c_rate": "electrochemistry:electrochemistry_25e20915_c35d_4bee_ad31_736235a79780",
+    "lower_voltage_limit": "electrochemistry:electrochemistry_534dd59c_904c_45d9_8550_ae9d2eb6bbc9",
+    "voltage": "emmo:EMMO_17b031fb_4695_49b6_bb69_189ec63df3ee",
+    "current": "emmo:EMMO_c995ae70_3b84_4ebb_bcfc_69e6a281bb88",
+    "current_density": "emmo:EMMO_7c8007b0_58a7_4486_bf1c_4772852caca0",
+    "state_of_charge": "electrochemistry:electrochemistry_8b2aaa50_bbe1_45da_8778_8898326246a2",
+    "initial_state_of_charge": "electrochemistry:electrochemistry_8b2aaa50_bbe1_45da_8778_8898326246a2",
+    "applied_pressure": "emmo:EMMO_50a44256_9dc5_434b_bad4_74a4d9a29989",
     "voltage_reference": "battinfo:voltageReference",
     # Free-text annotations.
     "note": "schema:description",
