@@ -290,6 +290,12 @@ TEST_CONDITION_GROUPS = tuple(TEST_CONDITION_GROUP_RELATION)
 TEST_CONDITION_CLASS: dict[str, str] = {
     "c_rate": "CRate",
     "crate": "CRate",
+    # The directional C-rates take the subclasses of CRate, as an as-run condition
+    # does; the -e spellings are the ones the as-run table tolerates.
+    "charging_c_rate": "ChargingCRate",
+    "discharging_c_rate": "DischargingCRate",
+    "charge_c_rate": "ChargingCRate",
+    "discharge_c_rate": "DischargingCRate",
     # P-rates in W/Wh (WattPerWattHour).
     "charging_p_rate": "ChargingPRate",
     "discharging_p_rate": "DischargingPRate",
@@ -315,8 +321,9 @@ TEST_CONDITION_CLASS: dict[str, str] = {
 }
 # The temperature classes whose unit is the degree Celsius.
 _CELSIUS_TEMPERATURE_CLASSES = frozenset({"CelsiusTemperature", "AmbientCelsiusTemperature"})
-# The class of a C-rate, the one quantity the unit "C" belongs to.
-_C_RATE_CLASS = "CRate"
+# The C-rate classes, CRate and its directional subclasses: the one quantity the
+# unit "C" belongs to.
+_C_RATE_CLASSES = frozenset({"CRate", "ChargingCRate", "DischargingCRate"})
 # Unit symbol -> EMMO unit IRI: the unit terms the records context defines (V, Ah,
 # MWh, ...). scripts/assemble_context.py writes them into the context, and the
 # JSON-LD validator reads them so a unit is never accepted as a node's @type.
@@ -610,8 +617,8 @@ def condition_quantity_node(key: str, value: Any, unit_symbol: str) -> dict | No
         return None
     node: dict = {"@type": temperature_class(cls, unit_symbol), "skos:prefLabel": str(key), **part}
     if unit_symbol:
-        _attach_unit(node, unit_symbol, c_rate=cls == _C_RATE_CLASS)
-    elif cls == _C_RATE_CLASS:
+        _attach_unit(node, unit_symbol, c_rate=cls in _C_RATE_CLASSES)
+    elif cls in _C_RATE_CLASSES:
         # C-rate is dimensionless-by-symbol; default to AmperePerAmpereHour.
         node["hasMeasurementUnit"] = {"@id": TEST_CONDITION_UNIT_IRI["A/Ah"]}
     return node
@@ -621,10 +628,10 @@ def typed_quantity_node(emmo_class: str, value: Any, unit_symbol: str, *, c_rate
     """An EMMO quantity node with an explicit ``@type`` (used for method steps).
 
     The quantity is a C-rate, which the unit ``C`` belongs to, when
-    *emmo_class* is ``CRate`` or *c_rate* says so, as it does for a C-rate
+    *emmo_class* is ``CRate`` or one of its directional subclasses, or *c_rate* says so, as it does for a C-rate
     cutoff, whose class is the generic termination quantity."""
     node: dict = {"@type": emmo_class, **_value_part(value)}
-    _attach_unit(node, unit_symbol, c_rate=c_rate or emmo_class == _C_RATE_CLASS)
+    _attach_unit(node, unit_symbol, c_rate=c_rate or emmo_class in _C_RATE_CLASSES)
     return node
 
 
@@ -699,7 +706,7 @@ def misplaced_c_rate_units(record: Mapping[str, Any]) -> list[tuple[str, str]]:
             for key, qty in setpoints.items() if isinstance(setpoints, Mapping) else ():
                 qcls = _setpoint_class(str(key), qty.get("unit")) if isinstance(qty, Mapping) else None
                 if qcls:
-                    check(f"{path}.setpoints.{key}", qty, qcls == _C_RATE_CLASS)
+                    check(f"{path}.setpoints.{key}", qty, qcls in _C_RATE_CLASSES)
             termination = step.get("termination")
             for tidx, term in enumerate(termination if isinstance(termination, list) else ()):
                 if isinstance(term, Mapping) and _termination_class(term):
@@ -711,7 +718,7 @@ def misplaced_c_rate_units(record: Mapping[str, Any]) -> list[tuple[str, str]]:
     for key, qty in conditions.items() if isinstance(conditions, Mapping) else ():
         cls = TEST_CONDITION_CLASS.get(str(key).lower())
         if cls:
-            check(f"conditions.{key}", qty, cls == _C_RATE_CLASS, condition=True)
+            check(f"conditions.{key}", qty, cls in _C_RATE_CLASSES, condition=True)
     walk(record.get("method"), "method")
     return found
 

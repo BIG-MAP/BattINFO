@@ -9,6 +9,7 @@ resolves to the bundled copy through the validator's document loader.
 
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 
@@ -19,6 +20,7 @@ from rdflib import RDF, SKOS, Graph, Literal, Namespace, URIRef
 from battinfo.jsonld import condition_quantity_node, record_to_jsonld
 from battinfo.transform.cell_spec_node import cell_spec_property_nodes, label_to_compact
 from battinfo.transform.json_to_jsonld import _MEASUREMENT_PARAMETER_TERMS
+from battinfo.validate import validate_publication_report
 from battinfo.validate.jsonld import _BATTINFO_RECORDS_CONTEXT_URL, _pyld_document_loader
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +49,9 @@ HAS_MEASUREMENT_PARAMETER = URIRef(
     "https://w3id.org/emmo/domain/characterisation-methodology/chameo#hasMeasurementParameter"
 )
 HAS_MEASUREMENT_UNIT = URIRef("https://w3id.org/emmo#EMMO_bed1d005_b04e_4a90_94cf_02bc678a8569")
+HAS_PROPERTY = URIRef("https://w3id.org/emmo#EMMO_e1097637_70d2_4895_973f_2396f04fa204")
+AMPERE_PER_AMPERE_HOUR = ECHEM["AmperePerAmpereHour"]
+PROTOCOL_IRI = URIRef("https://example.org/protocol/0001")
 
 # The P-rate and depth-of-discharge keys: (key, value, unit, class IRI, unit IRI).
 # Depth of discharge is EMMO's charge ratio, stated in 1 or in %.
@@ -198,6 +203,38 @@ def test_a_protocol_types_a_p_rate_or_depth_of_discharge_condition_with_its_clas
     assert URIRef(_expand(terms, terms[node["@type"]])) == cls
     assert URIRef(_expand(terms, node["hasMeasurementUnit"]["@id"])) == unit_iri
     assert node["skos:prefLabel"] == key
+
+
+@pytest.mark.parametrize("unit", ["C", "A/Ah"])
+def test_a_protocol_types_its_directional_c_rates_and_warns_on_neither(unit: str) -> None:
+    def protocol(conditions: dict) -> dict:
+        record = {
+            "test_spec": {"id": str(PROTOCOL_IRI), "name": "Example protocol", "kind": "cycling"},
+            "conditions": conditions,
+        }
+        return record_to_jsonld(record, "test-protocol")
+
+    rates = {"charging_c_rate": {"value": 0.5, "unit": unit}, "discharging_c_rate": {"value": 2, "unit": unit}}
+    doc = protocol(rates)
+    graph = _graph(doc)
+
+    by_class = {}
+    for node in graph.objects(PROTOCOL_IRI, HAS_PROPERTY):
+        [cls] = graph.objects(node, RDF.type)
+        by_class[cls] = (graph.value(node, SKOS.prefLabel), graph.value(node, HAS_MEASUREMENT_UNIT))
+    assert by_class == {
+        CHARGING_C_RATE: (Literal("charging_c_rate"), AMPERE_PER_AMPERE_HOUR),
+        DISCHARGING_C_RATE: (Literal("discharging_c_rate"), AMPERE_PER_AMPERE_HOUR),
+    }
+    assert "schema:additionalProperty" not in doc
+
+    def unmapped(doc: dict) -> list:
+        report = validate_publication_report(copy.deepcopy(doc), policy="publisher")
+        return [issue for issue in report.issues if issue.code == "publication.test_condition_unmapped"]
+
+    assert not unmapped(doc)
+    # The check does see a condition the table leaves out.
+    assert unmapped(protocol({**rates, "cell_orientation": {"value": 1, "unit": "1"}}))
 
 
 def _energy_under(key: str, value: float, unit: str, basis: str) -> dict:
