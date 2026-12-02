@@ -17,7 +17,7 @@ from pyld import jsonld as _jsonld
 from rdflib import RDF, SKOS, Graph, Literal, Namespace, URIRef
 
 from battinfo.jsonld import condition_quantity_node, record_to_jsonld
-from battinfo.transform.cell_spec_node import label_to_compact
+from battinfo.transform.cell_spec_node import cell_spec_property_nodes, label_to_compact
 from battinfo.transform.json_to_jsonld import _MEASUREMENT_PARAMETER_TERMS
 from battinfo.validate.jsonld import _BATTINFO_RECORDS_CONTEXT_URL, _pyld_document_loader
 
@@ -198,6 +198,48 @@ def test_a_protocol_types_a_p_rate_or_depth_of_discharge_condition_with_its_clas
     assert URIRef(_expand(terms, terms[node["@type"]])) == cls
     assert URIRef(_expand(terms, node["hasMeasurementUnit"]["@id"])) == unit_iri
     assert node["skos:prefLabel"] == key
+
+
+def _energy_under(key: str, value: float, unit: str, basis: str) -> dict:
+    """A cell's discharging energy stated under one condition, on *basis*."""
+    [node] = cell_spec_property_nodes(
+        {
+            "discharging_energy": {
+                "value": 10.5,
+                "unit": "Wh",
+                "value_basis": basis,
+                "conditions": {key: {"value": value, "unit": unit}},
+            }
+        },
+        context_label="example",
+    )
+    return node
+
+
+@pytest.mark.parametrize(("key", "value", "unit", "cls", "unit_iri"), RATE_AND_DEPTH, ids=RATE_AND_DEPTH_IDS)
+def test_a_measured_value_types_a_p_rate_or_depth_of_discharge_parameter_with_its_class_and_unit(
+    key: str, value: float, unit: str, cls: URIRef, unit_iri: URIRef
+) -> None:
+    param = _energy_under(key, value, unit, "Measured")["isOutputOf"]["hasMeasurementParameter"]
+    terms = _context_terms(V1)
+    assert URIRef(_expand(terms, terms[param["@type"][0]])) == cls
+    assert URIRef(param["hasMeasurementUnit"]) == unit_iri
+    assert param["hasNumericalPart"]["hasNumberValue"] == value
+    assert param["skos:prefLabel"] == key
+
+
+@pytest.mark.parametrize(("key", "value", "unit", "cls", "unit_iri"), RATE_AND_DEPTH, ids=RATE_AND_DEPTH_IDS)
+def test_a_declared_value_names_a_p_rate_or_depth_of_discharge_condition_in_a_qualifier(
+    key: str, value: float, unit: str, cls: URIRef, unit_iri: URIRef
+) -> None:
+    node = _energy_under(key, value, unit, "Rated")
+    assert "isOutputOf" not in node
+    assert node["schema:valueReference"] == {
+        "@type": "schema:PropertyValue",
+        "schema:propertyID": key,
+        "schema:value": value,
+        "schema:unitText": unit,
+    }
 
 
 @pytest.mark.parametrize("name", list(_CONTEXTS))
