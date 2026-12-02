@@ -953,6 +953,12 @@ _MEASUREMENT_PARAMETER_TERMS: dict[str, str] = {
     "charging_c_rate": "ChargingCRate",
     "discharge_c_rate": "DischargingCRate",
     "charge_c_rate": "ChargingCRate",
+    # A P-rate is a power normalised to the cell's energy, in W/Wh (WattPerWattHour).
+    "charging_p_rate": "ChargingPRate",
+    "discharging_p_rate": "DischargingPRate",
+    # Depth of discharge is the charge ratio EMMO defines, discharged capacity over
+    # rated capacity, in 1 (UnitOne) or % (PercentUnit). An energy ratio is another quantity.
+    "depth_of_discharge": "DepthOfDischarge",
     "current": "ElectricCurrent",
     "current_density": "ElectricCurrentDensity",
     "temperature": "CelsiusTemperature",

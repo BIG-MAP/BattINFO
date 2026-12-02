@@ -14,8 +14,9 @@ from pathlib import Path
 
 import pytest
 from pyld import jsonld as _jsonld
-from rdflib import Graph, Literal, Namespace, URIRef
+from rdflib import RDF, SKOS, Graph, Literal, Namespace, URIRef
 
+from battinfo.jsonld import condition_quantity_node, record_to_jsonld
 from battinfo.transform.cell_spec_node import label_to_compact
 from battinfo.transform.json_to_jsonld import _MEASUREMENT_PARAMETER_TERMS
 from battinfo.validate.jsonld import _BATTINFO_RECORDS_CONTEXT_URL, _pyld_document_loader
@@ -36,6 +37,26 @@ STARTED, ENDED = 1700000000, 1700086400
 C_RATE = ECHEM["electrochemistry_e1fd84eb_acdb_4b2c_b90c_e899d552a3ee"]
 CHARGING_C_RATE = ECHEM["electrochemistry_a7dc73e2_d4aa_4dfc_8b4d_cb611f1501fb"]
 DISCHARGING_C_RATE = ECHEM["electrochemistry_25e20915_c35d_4bee_ad31_736235a79780"]
+CHARGING_P_RATE = ECHEM["electrochemistry_93f000d8_efc1_4364_896c_c9ebc4c7ce3a"]
+DISCHARGING_P_RATE = ECHEM["electrochemistry_b6f33044_1892_41a4_ae89_8683d4225f8d"]
+DEPTH_OF_DISCHARGE = ECHEM["electrochemistry_1acab8af_9798_45df_a64b_a7030c57a4de"]
+WATT_PER_WATT_HOUR = ECHEM["WattPerWattHour"]
+UNIT_ONE = URIRef("https://w3id.org/emmo#EMMO_5ebd5e01_0ed3_49a2_a30d_cd05cbe72978")
+PERCENT_UNIT = ECHEM["electrochemistry_8430be19_6cae_4a15_a570_3c15d0d190eb"]
+HAS_MEASUREMENT_PARAMETER = URIRef(
+    "https://w3id.org/emmo/domain/characterisation-methodology/chameo#hasMeasurementParameter"
+)
+HAS_MEASUREMENT_UNIT = URIRef("https://w3id.org/emmo#EMMO_bed1d005_b04e_4a90_94cf_02bc678a8569")
+
+# The P-rate and depth-of-discharge keys: (key, value, unit, class IRI, unit IRI).
+# Depth of discharge is EMMO's charge ratio, stated in 1 or in %.
+RATE_AND_DEPTH = [
+    ("charging_p_rate", 0.5, "W/Wh", CHARGING_P_RATE, WATT_PER_WATT_HOUR),
+    ("discharging_p_rate", 2, "W/Wh", DISCHARGING_P_RATE, WATT_PER_WATT_HOUR),
+    ("depth_of_discharge", 0.8, "1", DEPTH_OF_DISCHARGE, UNIT_ONE),
+    ("depth_of_discharge", 80, "%", DEPTH_OF_DISCHARGE, PERCENT_UNIT),
+]
+RATE_AND_DEPTH_IDS = [f"{key}-{unit}" for key, _, unit, _, _ in RATE_AND_DEPTH]
 
 # Table keys the contexts leave out. A temperature takes CelsiusTemperature or, in
 # kelvin, ThermodynamicTemperature (jsonld.temperature_class), and a term has one class.
@@ -112,6 +133,71 @@ def test_a_charging_and_a_discharging_c_rate_expand_to_distinct_predicates(name:
     by_predicate = {predicate: graph.value(node, SDO.value) for predicate, node in graph.predicate_objects(holder)}
     assert by_predicate == {CHARGING_C_RATE: Literal(0.5), DISCHARGING_C_RATE: Literal(2)}
     assert C_RATE not in by_predicate
+
+
+@pytest.mark.parametrize("path", [V1, ASSEMBLED], ids=lambda path: path.name)
+@pytest.mark.parametrize(
+    ("key", "cls"),
+    [
+        ("charging_p_rate", CHARGING_P_RATE),
+        ("discharging_p_rate", DISCHARGING_P_RATE),
+        ("depth_of_discharge", DEPTH_OF_DISCHARGE),
+    ],
+)
+def test_a_p_rate_or_depth_of_discharge_key_expands_to_its_class(path: Path, key: str, cls: URIRef) -> None:
+    terms = _context_terms(path)
+    assert URIRef(_expand(terms, terms[key])) == cls
+
+
+@pytest.mark.parametrize("name", list(_CONTEXTS))
+def test_p_rate_and_depth_of_discharge_conditions_expand_to_their_classes(name: str) -> None:
+    _, context = _CONTEXTS[name]
+    conditions = {
+        "charging_p_rate": {"value": 0.5, "unit": "W/Wh"},
+        "discharging_p_rate": {"value": 2, "unit": "W/Wh"},
+        "depth_of_discharge": {"value": 0.8, "unit": "1"},
+    }
+    graph = _graph(_record(context(), conditions))
+    holder = graph.value(TEST_IRI, CONDITIONS)
+
+    by_predicate = {predicate: graph.value(node, SDO.value) for predicate, node in graph.predicate_objects(holder)}
+    assert by_predicate == {
+        CHARGING_P_RATE: Literal(0.5),
+        DISCHARGING_P_RATE: Literal(2),
+        DEPTH_OF_DISCHARGE: Literal(0.8),
+    }
+
+
+@pytest.mark.parametrize(("key", "value", "unit", "cls", "unit_iri"), RATE_AND_DEPTH, ids=RATE_AND_DEPTH_IDS)
+def test_the_export_types_a_p_rate_or_depth_of_discharge_condition_with_its_class_and_unit(
+    key: str, value: float, unit: str, cls: URIRef, unit_iri: URIRef
+) -> None:
+    record = {
+        "test": {
+            "id": str(TEST_IRI),
+            "name": "Example cycling test",
+            "kind": "cycling",
+            "conditions": {key: {"value": value, "unit": unit}},
+        }
+    }
+    graph = _graph(record_to_jsonld(record, "test"))
+
+    [param] = graph.objects(TEST_IRI, HAS_MEASUREMENT_PARAMETER)
+    assert cls in set(graph.objects(param, RDF.type))
+    assert graph.value(param, HAS_MEASUREMENT_UNIT) == unit_iri
+    assert graph.value(param, SKOS.prefLabel) == Literal(key)
+
+
+@pytest.mark.parametrize(("key", "value", "unit", "cls", "unit_iri"), RATE_AND_DEPTH, ids=RATE_AND_DEPTH_IDS)
+def test_a_protocol_types_a_p_rate_or_depth_of_discharge_condition_with_its_class_and_unit(
+    key: str, value: float, unit: str, cls: URIRef, unit_iri: URIRef
+) -> None:
+    node = condition_quantity_node(key, value, unit)
+    assert node is not None
+    terms = _context_terms(V1)
+    assert URIRef(_expand(terms, terms[node["@type"]])) == cls
+    assert URIRef(_expand(terms, node["hasMeasurementUnit"]["@id"])) == unit_iri
+    assert node["skos:prefLabel"] == key
 
 
 @pytest.mark.parametrize("name", list(_CONTEXTS))

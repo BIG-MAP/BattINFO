@@ -290,6 +290,11 @@ TEST_CONDITION_GROUPS = tuple(TEST_CONDITION_GROUP_RELATION)
 TEST_CONDITION_CLASS: dict[str, str] = {
     "c_rate": "CRate",
     "crate": "CRate",
+    # P-rates in W/Wh (WattPerWattHour).
+    "charging_p_rate": "ChargingPRate",
+    "discharging_p_rate": "DischargingPRate",
+    # Discharged capacity over rated capacity, in 1 or %, not an energy ratio.
+    "depth_of_discharge": "DepthOfDischarge",
     "current": "ElectricCurrent",
     "discharging_current": "ElectricCurrent",
     "charging_current": "ElectricCurrent",
