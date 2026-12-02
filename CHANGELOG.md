@@ -22,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- A quantity's `value_text` given beside a number, such as a condition `{"value_text": "room temperature", "typical_value": 25, "unit": "degC"}`, is no longer dropped from the schema.org layer of the JSON-LD. The `schema:PropertyValue` of a test or protocol condition and the `schema:valueReference` qualifier of a condition on a declared value now carry the text as `schema:description` next to the number in `schema:value`; before, they kept only the number. The EMMO node already carried the text as `hasStringValue`. The v1 records context and `records.context.json` map `value_text` to `schema:description`, so a record body keeps the text as well. `typical_value` still has no context term, because the schemas let a quantity carry `value` too and the two would land on one `schema:value`.
 - The Zenodo record of each release names the EU grants behind BattINFO, BIG-MAP (957189), DigiBatt (101103997) and BATTERY 2030+ CSA3 (101104022). Zenodo refused to archive v0.8.0, v0.8.1 and v0.8.2 because the record belongs to the BIG-MAP project community of its EU Open Research Repository, which requires the BIG-MAP grant, and Zenodo reads no funding from `CITATION.cff`. `.zenodo.json` now carries the metadata Zenodo takes, and a test keeps it in step with `CITATION.cff`.
 
 ## [0.8.2] - 2026-11-27

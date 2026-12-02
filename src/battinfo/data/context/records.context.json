@@ -247,6 +247,7 @@
       }
     },
     "value": "schema:value",
+    "value_text": "schema:description",
     "unit": "schema:unitText",
     "unit_text": "schema:unitText",
     "min_value": "schema:minValue",

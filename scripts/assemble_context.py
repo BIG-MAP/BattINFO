@@ -242,6 +242,10 @@ CANONICAL_RECORD_TERMS: dict[str, object] = {
     # transform uses for non-EMMO quantities; the EMMO serialization keeps
     # hasNumberValue/hasMeasurementUnit and never writes these bare keys).
     "value": "schema:value",
+    # The quantity's wording, as the export's schema.org copy gives a value_text
+    # beside a number. typical_value has no term: a quantity may carry value too,
+    # and both on schema:value could not be told apart.
+    "value_text": "schema:description",
     "unit": "schema:unitText",
     "unit_text": "schema:unitText",
     "min_value": "schema:minValue",

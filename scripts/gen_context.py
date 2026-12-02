@@ -188,6 +188,10 @@ ADDED_RECORD_TERMS = {
     "charging_p_rate": "electrochemistry:electrochemistry_93f000d8_efc1_4364_896c_c9ebc4c7ce3a",
     "discharging_p_rate": "electrochemistry:electrochemistry_b6f33044_1892_41a4_ae89_8683d4225f8d",
     "depth_of_discharge": "electrochemistry:electrochemistry_1acab8af_9798_45df_a64b_a7030c57a4de",
+    # A quantity's wording, as the export's schema.org copy gives a value_text beside
+    # a number. typical_value has no term: the schemas let a quantity carry value as
+    # well, and both on schema:value could not be told apart.
+    "value_text": "schema:description",
 }
 
 

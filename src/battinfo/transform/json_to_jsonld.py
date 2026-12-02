@@ -1082,7 +1082,8 @@ def _condition_qualifier(ckey: str, cqty: Mapping[str, Any]) -> dict[str, Any] |
     evidence that a measurement occurred, so they must not ride ``isOutputOf``
     (a mereological relation asserting a real process). A named
     ``schema:PropertyValue`` under ``schema:valueReference`` states exactly
-    what is there: this number is qualified by that condition.
+    what is there: this number is qualified by that condition. A
+    ``value_text`` beside the number is the qualifier's ``schema:description``.
     """
     value = cqty.get("value")
     if value is None:
@@ -1095,6 +1096,8 @@ def _condition_qualifier(ckey: str, cqty: Mapping[str, Any]) -> dict[str, Any] |
         "schema:propertyID": ckey,
         "schema:value": value if value is not None else text,
     }
+    if is_real_number(value) and isinstance(text, str) and text.strip():
+        qualifier["schema:description"] = text
     unit = cqty.get("unit") or cqty.get("unit_text")
     if value is not None and unit:
         qualifier["schema:unitText"] = unit
@@ -1358,6 +1361,7 @@ def schema_quantity_fields(quantity: Mapping[str, Any]) -> dict[str, Any]:
     and ``schema:QuantitativeValue`` nodes.
 
     ``schema:value`` is ``value``, else ``typical_value``, else ``value_text``;
+    a ``value_text`` beside a number is ``schema:description``;
     ``schema:minValue`` and ``schema:maxValue`` are the bounds; and
     ``schema:unitText`` is ``unit``, else ``unit_text``. A field the quantity
     lacks is left out, so a range-only quantity gives its bounds and unit.
@@ -1368,6 +1372,9 @@ def schema_quantity_fields(quantity: Mapping[str, Any]) -> dict[str, Any]:
         if value is not None and value != "":
             out["schema:value"] = value
             break
+    text = quantity.get("value_text")
+    if is_real_number(out.get("schema:value")) and isinstance(text, str) and text.strip():
+        out["schema:description"] = text
     for key, term in (("min_value", "schema:minValue"), ("max_value", "schema:maxValue")):
         if quantity.get(key) is not None:
             out[term] = quantity[key]
