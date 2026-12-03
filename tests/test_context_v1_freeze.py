@@ -123,6 +123,34 @@ def test_snapshot_terms_keep_their_definitions_in_v1() -> None:
     )
 
 
+def test_terms_added_since_the_snapshot_are_the_addition_table_and_classes() -> None:
+    """Every record-body term v1 gained after 0.8.0 is an entry of ADDED_RECORD_TERMS, so a key
+    added to an emitter table does not reach v1 on its own. The rest are class terms from the
+    class sources build() merges, with the value that source gives."""
+    gen = _load_gen()
+    terms = _v1_terms()
+    added = {term: terms[term] for term in terms if term not in _snapshot()["terms"]}
+    classes: dict = {}
+    for source in (
+        gen.label_to_compact(),
+        gen.TEST_METHOD_CONTEXT_TERMS,
+        gen.TEST_PROTOCOL_CONTEXT_TERMS,
+        gen.EMITTER_CLASS_TERMS,
+    ):
+        for term, value in source.items():
+            classes.setdefault(term, value)
+
+    record_terms = {term: value for term, value in added.items() if term in gen.ADDED_RECORD_TERMS}
+    class_terms = {term: value for term, value in added.items() if term not in gen.ADDED_RECORD_TERMS}
+    assert record_terms == gen.ADDED_RECORD_TERMS
+    unlisted = {
+        term: value
+        for term, value in class_terms.items()
+        if re.fullmatch(r"[a-z][a-z0-9_]*", term) or classes.get(term) != value
+    }
+    assert not unlisted, f"terms v1 gained after 0.8.0 that ADDED_RECORD_TERMS does not list: {unlisted}"
+
+
 # --- the comparison ----------------------------------------------------------------
 
 

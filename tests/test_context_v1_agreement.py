@@ -146,6 +146,19 @@ _RECORD_LAYER_TERMS = {
     "electrode_polarity": "Polarity",
     # All packaged values are in degC; a kelvin value warns semantic.ambient_temperature_kelvin.
     "ambient_temperature": "AmbientCelsiusTemperature",
+    # Test-condition keys added after 0.8.0, each with the class
+    # transform.json_to_jsonld._MEASUREMENT_PARAMETER_TERMS types the condition with.
+    "charging_c_rate": "ChargingCRate",
+    "charge_c_rate": "ChargingCRate",
+    "discharging_c_rate": "DischargingCRate",
+    "discharge_c_rate": "DischargingCRate",
+    "current": "ElectricCurrent",
+    "current_density": "ElectricCurrentDensity",
+    "lower_voltage_limit": "LowerVoltageLimit",
+    "voltage": "Voltage",
+    "state_of_charge": "StateOfCharge",
+    "initial_state_of_charge": "StateOfCharge",
+    "applied_pressure": "Pressure",
     # Links to another record are relations, never the class of the target.
     "cell_id": "hasTestObject",
     "working_electrode_id": "hasWorkingElectrode",

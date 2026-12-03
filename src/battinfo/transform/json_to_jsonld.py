@@ -947,11 +947,12 @@ def schema_dimension_nodes(properties: Any) -> dict[str, Any]:
 _MEASUREMENT_PARAMETER_TERMS: dict[str, str] = {
     "c_rate": "CRate",
     # -ing names processes (discharging vs the noun charge); the -e spellings
-    # stay tolerated for existing records.
-    "discharging_c_rate": "CRate",
-    "charging_c_rate": "CRate",
-    "discharge_c_rate": "CRate",
-    "charge_c_rate": "CRate",
+    # stay tolerated for existing records. The directional keys take the
+    # subclasses of CRate.
+    "discharging_c_rate": "DischargingCRate",
+    "charging_c_rate": "ChargingCRate",
+    "discharge_c_rate": "DischargingCRate",
+    "charge_c_rate": "ChargingCRate",
     "current": "ElectricCurrent",
     "current_density": "ElectricCurrentDensity",
     "temperature": "CelsiusTemperature",
