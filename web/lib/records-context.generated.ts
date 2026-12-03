@@ -909,6 +909,13 @@ export const recordsContext: Record<string, unknown> = {
     "current_density": "emmo:EMMO_7c8007b0_58a7_4486_bf1c_4772852caca0",
     "state_of_charge": "electrochemistry:electrochemistry_8b2aaa50_bbe1_45da_8778_8898326246a2",
     "initial_state_of_charge": "electrochemistry:electrochemistry_8b2aaa50_bbe1_45da_8778_8898326246a2",
-    "applied_pressure": "emmo:EMMO_50a44256_9dc5_434b_bad4_74a4d9a29989"
+    "applied_pressure": "emmo:EMMO_50a44256_9dc5_434b_bad4_74a4d9a29989",
+    "ChargingPRate": "electrochemistry:electrochemistry_93f000d8_efc1_4364_896c_c9ebc4c7ce3a",
+    "DischargingPRate": "electrochemistry:electrochemistry_b6f33044_1892_41a4_ae89_8683d4225f8d",
+    "DepthOfDischarge": "electrochemistry:electrochemistry_1acab8af_9798_45df_a64b_a7030c57a4de",
+    "charging_p_rate": "electrochemistry:electrochemistry_93f000d8_efc1_4364_896c_c9ebc4c7ce3a",
+    "discharging_p_rate": "electrochemistry:electrochemistry_b6f33044_1892_41a4_ae89_8683d4225f8d",
+    "depth_of_discharge": "electrochemistry:electrochemistry_1acab8af_9798_45df_a64b_a7030c57a4de",
+    "value_text": "schema:description"
   }
 };

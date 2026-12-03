@@ -953,6 +953,13 @@ _MEASUREMENT_PARAMETER_TERMS: dict[str, str] = {
     "charging_c_rate": "ChargingCRate",
     "discharge_c_rate": "DischargingCRate",
     "charge_c_rate": "ChargingCRate",
+    # A P-rate is an indicator of the electric power at which the device is charged
+    # or discharged (EMMO ChargingPRate, DischargingPRate), in W/Wh (WattPerWattHour).
+    "charging_p_rate": "ChargingPRate",
+    "discharging_p_rate": "DischargingPRate",
+    # Depth of discharge is the charge ratio EMMO defines, discharged capacity over
+    # rated capacity, in 1 (UnitOne) or % (PercentUnit). An energy ratio is another quantity.
+    "depth_of_discharge": "DepthOfDischarge",
     "current": "ElectricCurrent",
     "current_density": "ElectricCurrentDensity",
     "temperature": "CelsiusTemperature",
@@ -1076,7 +1083,9 @@ def _condition_qualifier(ckey: str, cqty: Mapping[str, Any]) -> dict[str, Any] |
     evidence that a measurement occurred, so they must not ride ``isOutputOf``
     (a mereological relation asserting a real process). A named
     ``schema:PropertyValue`` under ``schema:valueReference`` states exactly
-    what is there: this number is qualified by that condition.
+    what is there: this number is qualified by that condition. A non-blank
+    ``value_text`` is also the qualifier's ``schema:description``, beside the
+    number or, for a text-only condition, beside the same text in ``schema:value``.
     """
     value = cqty.get("value")
     if value is None:
@@ -1089,6 +1098,8 @@ def _condition_qualifier(ckey: str, cqty: Mapping[str, Any]) -> dict[str, Any] |
         "schema:propertyID": ckey,
         "schema:value": value if value is not None else text,
     }
+    if isinstance(text, str) and text.strip():
+        qualifier["schema:description"] = text
     unit = cqty.get("unit") or cqty.get("unit_text")
     if value is not None and unit:
         qualifier["schema:unitText"] = unit
@@ -1352,6 +1363,9 @@ def schema_quantity_fields(quantity: Mapping[str, Any]) -> dict[str, Any]:
     and ``schema:QuantitativeValue`` nodes.
 
     ``schema:value`` is ``value``, else ``typical_value``, else ``value_text``;
+    a non-blank ``value_text`` is also ``schema:description``, so the text is
+    there whether or not a number is (the records contexts map ``value_text``
+    to ``schema:description``);
     ``schema:minValue`` and ``schema:maxValue`` are the bounds; and
     ``schema:unitText`` is ``unit``, else ``unit_text``. A field the quantity
     lacks is left out, so a range-only quantity gives its bounds and unit.
@@ -1362,6 +1376,9 @@ def schema_quantity_fields(quantity: Mapping[str, Any]) -> dict[str, Any]:
         if value is not None and value != "":
             out["schema:value"] = value
             break
+    text = quantity.get("value_text")
+    if isinstance(text, str) and text.strip():
+        out["schema:description"] = text
     for key, term in (("min_value", "schema:minValue"), ("max_value", "schema:maxValue")):
         if quantity.get(key) is not None:
             out[term] = quantity[key]
