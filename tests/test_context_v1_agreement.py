@@ -159,6 +159,9 @@ _RECORD_LAYER_TERMS = {
     "state_of_charge": "StateOfCharge",
     "initial_state_of_charge": "StateOfCharge",
     "applied_pressure": "Pressure",
+    "charging_p_rate": "ChargingPRate",
+    "discharging_p_rate": "DischargingPRate",
+    "depth_of_discharge": "DepthOfDischarge",
     # Links to another record are relations, never the class of the target.
     "cell_id": "hasTestObject",
     "working_electrode_id": "hasWorkingElectrode",

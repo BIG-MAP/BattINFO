@@ -193,8 +193,9 @@ def test_create_page_offers_the_condition_keys_the_transform_types() -> None:
     expected = {
         "SETPOINT_KEYS": set(_METHOD_VOCAB["quantities"]["setpoints"]),
         # crate is c_rate, cycles is number_of_iterations, room_temperature is
-        # ambient_temperature.
-        "PROTOCOL_CONDITION_KEYS": set(TEST_CONDITION_CLASS) - {"crate", "cycles", "room_temperature"},
+        # ambient_temperature, and the -e spellings are the -ing keys.
+        "PROTOCOL_CONDITION_KEYS": set(TEST_CONDITION_CLASS)
+        - {"crate", "cycles", "room_temperature", "discharge_c_rate", "charge_c_rate"},
         # The -e spellings of the -ing keys; voltage_reference is read apart.
         "CONDITION_KEYS": (set(_MEASUREMENT_PARAMETER_TERMS) - {"discharge_c_rate", "charge_c_rate"})
         | {"voltage_reference"},
