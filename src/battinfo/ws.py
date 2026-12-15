@@ -111,6 +111,8 @@ from battinfo._util import file_uri_to_path as _file_uri_to_path
 from battinfo._util import jsonld_literal as _jsonld_literal
 from battinfo._util import jsonld_text as _jsonld_text
 from battinfo._util import local_files_message as _local_files_message
+from battinfo._util import time_literal as _time_literal
+from battinfo._util import unix_to_iso as _unix_to_iso
 from battinfo.canonical_aliases import migrate_quantity_values
 from battinfo.entities import (
     ENTITY_KINDS,
@@ -711,43 +713,6 @@ def validate_jsonld(doc: dict, *, where: str = "battinfo.json") -> dict:
             "(e.g. the JSON-LD Playground); refusing to publish it."
         ) from exc
     return doc
-
-
-def _unix_to_iso(ts: int | float | str | None, *, what: str = "a timestamp") -> str | None:
-    """An ISO 8601 UTC datetime for a Unix time in seconds.
-
-    A string of digits is read as seconds, and any other string is returned
-    as it is: a time a record gives in ISO 8601 (a deviation's
-    ``occurred_at`` may be one) needs no conversion. A number no date can be
-    made of, such as a time in milliseconds (past the year 9999 as seconds),
-    gives ``None`` with a warning that names *what* it is, so a graph leaves
-    the time out rather than the record that holds it. Validation under the
-    strict policy reports such a time (``semantic.timestamp_out_of_range``).
-    """
-    if ts is None or isinstance(ts, bool):
-        return None
-    if isinstance(ts, str):
-        text = ts.strip()
-        if not text.isdigit():
-            return text or None
-        ts = int(text)
-    import datetime
-
-    try:
-        moment = datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc) + datetime.timedelta(seconds=ts)
-    except (OverflowError, ValueError):
-        warnings.warn(
-            f"{what} = {ts!r} is out of range as a Unix time in seconds (is it in milliseconds?), so it is left out.",
-            stacklevel=2,
-        )
-        return None
-    except TypeError:
-        warnings.warn(
-            f"{what} = {ts!r} is neither a Unix time nor an ISO 8601 string, so it is left out.",
-            stacklevel=2,
-        )
-        return None
-    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _given_run_period(started_at: Any, ended_at: Any) -> tuple[int | None, int | None]:
@@ -2558,11 +2523,11 @@ def _apply_conformance_jsonld(
             if dev.get("description"):
                 dev_node["schema:description"] = dev["description"]
             # An ISO 8601 string, as the schema allows, or a Unix time.
-            iso_ts = _unix_to_iso(
+            occurred = _time_literal(
                 dev.get("occurred_at"), what=f"occurred_at of a deviation of {node.get('@id') or 'a record'}"
             )
-            if iso_ts:
-                dev_node["prov:startedAtTime"] = iso_ts
+            if occurred:
+                dev_node["prov:startedAtTime"] = occurred
             duration_s = dev.get("duration_s")
             if duration_s is not None:
                 m, s = divmod(int(duration_s), 60)
@@ -10009,7 +9974,7 @@ class AuthoringWorkspace:
         refuse (:meth:`zenodo`) or report (:meth:`preview_jsonld`). Without
         one it raises a ``ValueError`` naming them all, so no caller publishes
         a graph with records missing. A time it cannot read as a date is left
-        out with a warning, not the record that holds it (see ``_unix_to_iso``).
+        out with a warning, not the record that holds it (see ``unix_to_iso``).
 
         A local file's download URL is ``{files_base_url}/{name}`` with the name
         percent-encoded. With ``file_plan`` (a workspace deposit) a distribution
@@ -10066,6 +10031,7 @@ class AuthoringWorkspace:
             electrode_role_links,
             funding_to_jsonld,
             schema_checksum_terms,
+            test_period_terms,
             test_protocol_node,
         )
 
@@ -10478,18 +10444,9 @@ class AuthoringWorkspace:
                         if outputs:
                             tnode["hasOutput"] = outputs
                             tnode["prov:generated"] = outputs
-                        # Activity timing (measured period, sourced from the data) —
-                        # PROV start/end plus schema.org mirror so the test is placed in
-                        # time without parsing the time-series. A time that is no date
-                        # (one in milliseconds) is left out with a warning, not the test.
-                        _start = _unix_to_iso(test.get("started_at") or None, what=f"started_at of test {test_iri}")
-                        _end = _unix_to_iso(test.get("ended_at") or None, what=f"ended_at of test {test_iri}")
-                        if _start:
-                            tnode["prov:startedAtTime"] = _start
-                            tnode["schema:startTime"] = _start
-                        if _end:
-                            tnode["prov:endedAtTime"] = _end
-                            tnode["schema:endTime"] = _end
+                        # Activity timing (measured period, sourced from the data), so
+                        # the test is placed in time without parsing the time-series.
+                        tnode.update(test_period_terms(test))
                         # spec conformance ─────────────────────────────────────
                         protocol_id = test.get("protocol_id")
                         conformance = test.get("conformance")

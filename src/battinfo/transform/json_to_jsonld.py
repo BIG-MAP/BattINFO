@@ -4,7 +4,7 @@ import json
 import math
 import re
 import warnings
-from collections.abc import Mapping
+from collections.abc import Container, Mapping
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
@@ -215,6 +215,23 @@ def _entity_key(field: str, value: Any) -> str | None:
 def _entity_mapping(field: str, value: Any) -> dict[str, Any] | None:
     key = _entity_key(field, value)
     return None if key is None else _entity_type_map()[field][key]
+
+
+def _chemistry_text_node(value: Any, *, known: Container[str] | None = None) -> dict[str, Any] | None:
+    """A cell's chemistry as text, when no battery class states it, or ``None``.
+
+    The vocabulary types a recognised label (``Li-ion`` gives
+    LithiumIonBattery). The cell-spec schema takes any other label as a
+    literal, and this carries it: ``NMC622 | Graphite`` would otherwise reach
+    the graph nowhere. *known* names the classes the emitter can write, when it
+    leaves the others out.
+    """
+    if not isinstance(value, str) or not value.strip() or value.strip().lower() == "unknown":
+        return None
+    classes = (_entity_mapping("chemistry", value) or {}).get("battery_types", [])
+    if any(known is None or name in known for name in classes):
+        return None
+    return {"@type": "schema:PropertyValue", "schema:propertyID": "chemistry", "schema:value": value.strip()}
 
 
 def chemistry_lineage(value: Any) -> tuple[str, ...]:
@@ -2054,12 +2071,9 @@ def _battery_to_jsonld(battery: dict[str, Any]) -> dict[str, Any]:
     battery_id = battery.get("id")
     if battery_id is not None:
         out["@id"] = battery_id
-    if chemistry and chem_entry is None:
-        out["schema:additionalProperty"] = {
-            "@type": "schema:PropertyValue",
-            "schema:propertyID": "chemistry",
-            "schema:value": chemistry,
-        }
+    chemistry_text = _chemistry_text_node(chemistry)
+    if chemistry_text is not None:
+        out["schema:additionalProperty"] = chemistry_text
 
     manufacturer = _agent_to_jsonld(battery.get("manufacturer"))
     if manufacturer:
@@ -2756,6 +2770,10 @@ def _descriptor_specification_to_jsonld(specification: dict[str, Any]) -> dict[s
 
     if specification.get("size_code"):
         battery[size_code_target] = specification["size_code"]
+
+    chemistry_text = _chemistry_text_node(specification.get("chemistry"))
+    if chemistry_text is not None:
+        battery["schema:additionalProperty"] = chemistry_text
 
     described = battery["isDescriptionFor"]
     _apply_specification_composition(described, specification)

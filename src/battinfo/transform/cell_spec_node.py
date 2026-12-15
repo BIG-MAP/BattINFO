@@ -38,6 +38,7 @@ from functools import lru_cache
 from importlib import resources
 from typing import Any, Mapping
 
+from battinfo._util import time_literal
 from battinfo.transform.json_to_jsonld import (
     _ASSEMBLY_QUANTITY_TERMS,
     _CC_FORM_FACTOR_MAP,
@@ -53,9 +54,9 @@ from battinfo.transform.json_to_jsonld import (
     _apply_specification_composition,
     _apply_specification_structure_and_refs,
     _cell_configuration_key,
+    _chemistry_text_node,
     _descriptor_quantity_node,
     _entity_mapping,
-    _epoch_to_iso8601,
     _load_mapping_file,
     _material_name_map,
     _property_type_map,
@@ -404,7 +405,7 @@ def provenance_node(provenance: Any) -> dict[str, Any] | None:
 
     Standard terms only (no minted ``battinfo:`` predicates): source_type ->
     ``dcterms:type``, source_url -> ``prov:hadPrimarySource``, retrieved_at ->
-    ``prov:generatedAtTime`` (ISO-8601), citation -> ``dcterms:bibliographicCitation``.
+    ``prov:generatedAtTime`` (a typed date), citation -> ``dcterms:bibliographicCitation``.
     Returns ``None`` when there is nothing to emit.
     """
     if not isinstance(provenance, Mapping):
@@ -414,11 +415,8 @@ def provenance_node(provenance: Any) -> dict[str, Any] | None:
         node["dcterms:type"] = provenance["source_type"]
     if provenance.get("source_url"):
         node["prov:hadPrimarySource"] = {"@id": provenance["source_url"]}
-    retrieved_at = provenance.get("retrieved_at")
-    retrieved_iso = _epoch_to_iso8601(retrieved_at)
-    if retrieved_iso is not None:
-        node["prov:generatedAtTime"] = retrieved_iso
-    elif isinstance(retrieved_at, str) and retrieved_at:
+    retrieved_at = time_literal(provenance.get("retrieved_at") or None, what="retrieved_at of a record's provenance")
+    if retrieved_at:
         node["prov:generatedAtTime"] = retrieved_at
     if provenance.get("citation"):
         node["dcterms:bibliographicCitation"] = provenance["citation"]
@@ -597,6 +595,10 @@ def build_cell_spec_node(record: Mapping[str, Any]) -> dict[str, Any]:
     schema_version = record.get("schema_version") or cell.get("schema_version")
     if schema_version:
         node["schema:schemaVersion"] = schema_version
+
+    chemistry_text = _chemistry_text_node(cell.get("chemistry"), known=label_to_compact())
+    if chemistry_text is not None:
+        node["schema:additionalProperty"] = chemistry_text
 
     described = node["isDescriptionFor"]
     property_nodes = cell_spec_property_nodes(record.get("properties"), context_label=str(iri or name or "cell-spec"))

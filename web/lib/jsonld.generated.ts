@@ -464,7 +464,10 @@ export const jsonldGallery: {
       "dcterms:source": {
         "@type": "prov:Entity",
         "dcterms:type": "datasheet",
-        "prov:generatedAtTime": "2026-01-28T07:33:04+00:00"
+        "prov:generatedAtTime": {
+          "@type": "xsd:dateTime",
+          "@value": "2026-01-28T07:33:04Z"
+        }
       }
     }
   },
@@ -524,13 +527,26 @@ export const jsonldGallery: {
           "@id": "https://w3id.org/battinfo/dataset/1f8r-6v2k-9p4m-3t7x"
         }
       ],
+      "prov:startedAtTime": {
+        "@type": "xsd:dateTime",
+        "@value": "2026-02-22T00:00:00Z"
+      },
+      "schema:startTime": "2026-02-22T00:00:00Z",
+      "prov:endedAtTime": {
+        "@type": "xsd:dateTime",
+        "@value": "2026-02-23T00:00:00Z"
+      },
+      "schema:endTime": "2026-02-23T00:00:00Z",
       "dcterms:source": {
         "@type": "prov:Entity",
         "dcterms:type": "measurement",
         "prov:hadPrimarySource": {
           "@id": "https://example.org/lab-data/dataset-1f8r-6v2k-9p4m-3t7x"
         },
-        "prov:generatedAtTime": "2026-02-23T00:00:00+00:00",
+        "prov:generatedAtTime": {
+          "@type": "xsd:dateTime",
+          "@value": "2026-02-23T00:00:00Z"
+        },
         "dcterms:bibliographicCitation": "https://example.org/lab-data/dataset-1f8r-6v2k-9p4m-3t7x"
       }
     }
@@ -662,9 +678,18 @@ export const jsonldGallery: {
         "time series",
         "lithium-ion"
       ],
-      "dcterms:created": "2026-02-22T00:00:00Z",
-      "dcterms:modified": "2026-02-22T00:00:00Z",
-      "dcterms:issued": "2026-02-22T00:00:00Z",
+      "dcterms:created": {
+        "@type": "xsd:dateTime",
+        "@value": "2026-02-22T00:00:00Z"
+      },
+      "dcterms:modified": {
+        "@type": "xsd:dateTime",
+        "@value": "2026-02-22T00:00:00Z"
+      },
+      "dcterms:issued": {
+        "@type": "xsd:dateTime",
+        "@value": "2026-02-22T00:00:00Z"
+      },
       "schema:datePublished": "2026-02-22T00:00:00Z",
       "schema:measurementTechnique": [
         "cycling"
@@ -745,7 +770,10 @@ export const jsonldGallery: {
         "prov:hadPrimarySource": {
           "@id": "https://example.org/lab-data/dataset-1f8r-6v2k-9p4m-3t7x"
         },
-        "prov:generatedAtTime": "2026-02-22T00:00:00+00:00",
+        "prov:generatedAtTime": {
+          "@type": "xsd:dateTime",
+          "@value": "2026-02-22T00:00:00Z"
+        },
         "dcterms:bibliographicCitation": "https://example.org/lab-data/dataset-1f8r-6v2k-9p4m-3t7x"
       }
     }

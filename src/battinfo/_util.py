@@ -16,8 +16,9 @@ import mimetypes
 import numbers
 import os
 import re
+import warnings
 from collections.abc import Mapping
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path, PureWindowsPath
 from typing import Any
 from urllib.parse import quote, unquote, urlparse, urlsplit
@@ -44,6 +45,70 @@ def require_extra(module_name: str, extra: str, feature: str):
         return importlib.import_module(module_name)
     except ImportError as exc:
         raise ImportError(f"{feature} and needs the [{extra}] extra: pip install battinfo[{extra}]") from exc
+
+
+def unix_to_iso(ts: int | float | str | None, *, what: str = "a timestamp") -> str | None:
+    """An ISO 8601 UTC datetime for a Unix time in seconds.
+
+    A string of digits is read as seconds, and any other string is returned
+    as it is: a time a record gives in ISO 8601 (a deviation's
+    ``occurred_at`` may be one) needs no conversion. A number no date can be
+    made of, such as a time in milliseconds (past the year 9999 as seconds),
+    gives ``None`` with a warning that names *what* it is, so a graph leaves
+    the time out rather than the record that holds it. Validation under the
+    strict policy reports such a time (``semantic.timestamp_out_of_range``).
+    """
+    if ts is None or isinstance(ts, bool):
+        return None
+    if isinstance(ts, str):
+        text = ts.strip()
+        if not text.isdigit():
+            return text or None
+        ts = int(text)
+    try:
+        moment = datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=ts)
+    except (OverflowError, ValueError):
+        warnings.warn(
+            f"{what} = {ts!r} is out of range as a Unix time in seconds (is it in milliseconds?), so it is left out.",
+            stacklevel=2,
+        )
+        return None
+    except TypeError:
+        warnings.warn(
+            f"{what} = {ts!r} is neither a Unix time nor an ISO 8601 string, so it is left out.",
+            stacklevel=2,
+        )
+        return None
+    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+_XSD_DATE_TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?")
+_XSD_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def time_literal(value: int | float | str | None, *, what: str = "a timestamp") -> dict[str, str] | str | None:
+    """A record's time as a typed JSON-LD literal, for the PROV and Dublin Core terms.
+
+    A Unix time, or an ISO 8601 string with a time of day, gives an
+    ``xsd:dateTime``, and a plain ISO date an ``xsd:date``, so a query can
+    compare them. Any other string is returned as it is rather than typed as
+    something it is not. ``None`` when there is no time to state (see
+    :func:`unix_to_iso`).
+
+    The schema.org terms beside these take :func:`unix_to_iso`: schema.org
+    readers expect the ISO text itself.
+    """
+    text = unix_to_iso(value, what=what)
+    if text is None:
+        return None
+    for pattern, datatype in ((_XSD_DATE_TIME_RE, "xsd:dateTime"), (_XSD_DATE_RE, "xsd:date")):
+        if pattern.fullmatch(text):
+            try:
+                datetime.fromisoformat(text)
+            except ValueError:
+                return text
+            return {"@type": datatype, "@value": text}
+    return text
 
 
 # The processing extra brings the BDF converter (PyPI name ``batterydf``, import

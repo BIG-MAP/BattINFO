@@ -165,7 +165,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "datasheet",
-    "prov:generatedAtTime": "2025-06-15T15:06:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-06-15T15:06:40Z"
+    }
   }
 }
 ```
@@ -256,7 +259,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "lab",
-    "prov:generatedAtTime": "2025-06-15T15:06:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-06-15T15:06:40Z"
+    }
   }
 }
 ```
@@ -560,7 +566,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "datasheet",
-    "prov:generatedAtTime": "2026-01-28T07:33:04+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-01-28T07:33:04Z"
+    }
   }
 }
 ```
@@ -960,7 +969,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-03-11T04:00:00+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-03-11T04:00:00Z"
+    }
   }
 }
 ```
@@ -1321,7 +1333,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-03-11T04:00:00+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-03-11T04:00:00Z"
+    }
   }
 }
 ```
@@ -1682,7 +1697,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-03-11T04:00:00+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-03-11T04:00:00Z"
+    }
   }
 }
 ```
@@ -2016,7 +2034,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-03-11T04:00:00+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-03-11T04:00:00Z"
+    }
   }
 }
 ```
@@ -2127,7 +2148,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-06-18T08:52:46+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T08:52:46Z"
+    }
   }
 }
 ```
@@ -2238,7 +2262,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-06-18T08:52:47+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T08:52:47Z"
+    }
   }
 }
 ```
@@ -2347,7 +2374,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-06-18T08:52:47+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T08:52:47Z"
+    }
   }
 }
 ```

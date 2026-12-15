@@ -173,7 +173,9 @@ ADDED_RECORD_TERMS = {
     "ended_at": "prov:endedAtTime",
     # Test-condition keys, each to the class _MEASUREMENT_PARAMETER_TERMS
     # (transform/json_to_jsonld.py) types the condition with. temperature is left
-    # out because its class depends on the unit (jsonld.temperature_class).
+    # out because its class depends on the unit (jsonld.temperature_class), and
+    # initial_state_of_charge because its class is state_of_charge's: a record body
+    # has only the term to tell the two apart, where the export names the key.
     "charging_c_rate": "electrochemistry:electrochemistry_a7dc73e2_d4aa_4dfc_8b4d_cb611f1501fb",
     "charge_c_rate": "electrochemistry:electrochemistry_a7dc73e2_d4aa_4dfc_8b4d_cb611f1501fb",
     "discharging_c_rate": "electrochemistry:electrochemistry_25e20915_c35d_4bee_ad31_736235a79780",
@@ -183,7 +185,6 @@ ADDED_RECORD_TERMS = {
     "current": "emmo:EMMO_c995ae70_3b84_4ebb_bcfc_69e6a281bb88",
     "current_density": "emmo:EMMO_7c8007b0_58a7_4486_bf1c_4772852caca0",
     "state_of_charge": "electrochemistry:electrochemistry_8b2aaa50_bbe1_45da_8778_8898326246a2",
-    "initial_state_of_charge": "electrochemistry:electrochemistry_8b2aaa50_bbe1_45da_8778_8898326246a2",
     "applied_pressure": "emmo:EMMO_50a44256_9dc5_434b_bad4_74a4d9a29989",
     "charging_p_rate": "electrochemistry:electrochemistry_93f000d8_efc1_4364_896c_c9ebc4c7ce3a",
     "discharging_p_rate": "electrochemistry:electrochemistry_b6f33044_1892_41a4_ae89_8683d4225f8d",

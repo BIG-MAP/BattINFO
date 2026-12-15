@@ -971,9 +971,10 @@ def test_timing_doi_and_top_level_distribution() -> None:
     assert "schema:datePublished" not in member  # misleading assembly-time date dropped
 
     test = next(n for n in doc["@graph"] if "BatteryTest" in (n.get("@type") or []))
-    assert test["prov:startedAtTime"] == "2023-11-14T22:13:20Z"
-    assert test["prov:endedAtTime"] == "2023-11-15T22:13:20Z"
-    assert test["schema:startTime"] == test["prov:startedAtTime"]
+    assert test["prov:startedAtTime"] == {"@type": "xsd:dateTime", "@value": "2023-11-14T22:13:20Z"}
+    assert test["prov:endedAtTime"] == {"@type": "xsd:dateTime", "@value": "2023-11-15T22:13:20Z"}
+    assert test["schema:startTime"] == "2023-11-14T22:13:20Z"
+    assert test["schema:endTime"] == "2023-11-15T22:13:20Z"
 
 
 def test_bdf_measurement_period(tmp_path: Path) -> None:

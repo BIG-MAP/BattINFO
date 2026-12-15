@@ -407,7 +407,7 @@ def test_an_iso_deviation_time_is_kept_as_it_is(tmp_path: Path) -> None:
     node = _node(graph, test_iri)
     assert node is not None
     [deviation] = node["prov:wasInfluencedBy"]
-    assert deviation["prov:startedAtTime"] == "2026-03-01T10:00:00Z"
+    assert deviation["prov:startedAtTime"] == {"@type": "xsd:dateTime", "@value": "2026-03-01T10:00:00Z"}
 
 
 def test_strict_validation_reports_a_time_no_date_can_hold() -> None:
