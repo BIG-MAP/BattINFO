@@ -415,7 +415,7 @@ def provenance_node(provenance: Any) -> dict[str, Any] | None:
         node["dcterms:type"] = provenance["source_type"]
     if provenance.get("source_url"):
         node["prov:hadPrimarySource"] = {"@id": provenance["source_url"]}
-    retrieved_at = time_literal(provenance.get("retrieved_at") or None, what="retrieved_at of a record's provenance")
+    retrieved_at = time_literal(provenance.get("retrieved_at"), what="retrieved_at of a record's provenance")
     if retrieved_at:
         node["prov:generatedAtTime"] = retrieved_at
     if provenance.get("citation"):

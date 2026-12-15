@@ -381,7 +381,7 @@ from battinfo.jsonld import CONTEXT_UNIT_SYMBOLS as UNIT_SYMBOLS  # noqa: E402
 # ── Provenance/DCAT typed terms ────────────────────────────────────────────────
 # created_at/modified_at are xsd:dateTime, NOT xsd:integer: the record stores a
 # Unix epoch int, but the emitter converts it to ISO-8601 UTC before it becomes
-# RDF (_epoch_to_iso in jsonld.py), and the context describes the graph, not the
+# RDF (time_literal in battinfo/_util.py), and the context describes the graph, not the
 # record. Declaring xsd:integer here republishes raw epochs to DCMI/DCAT
 # harvesters as malformed dates (commit 4774c4d).
 TYPED_TERMS: dict[str, object] = {

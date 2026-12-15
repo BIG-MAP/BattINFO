@@ -5,14 +5,19 @@ import math
 import re
 import warnings
 from collections.abc import Container, Mapping
-from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 from importlib import resources
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from battinfo._util import _citation_doi_from_url, is_real_number, registered_media_type
+from battinfo._util import (
+    _citation_doi_from_url,
+    is_real_number,
+    registered_media_type,
+    time_literal,
+    unix_to_iso,
+)
 from battinfo.entities import COMPONENT_FAMILIES, EntityKind, kind_for_doc
 from battinfo.validate.jsonld import validate_jsonld
 
@@ -876,12 +881,6 @@ def _converter_unit_token(unit: str | None) -> str | None:
         if token:
             return token
     return None
-
-
-def _epoch_to_iso8601(value: Any) -> str | None:
-    if not isinstance(value, (int, float)):
-        return None
-    return datetime.fromtimestamp(value, tz=timezone.utc).isoformat()
 
 
 def _profile_binding_target(path: str, default: str) -> str:
@@ -2846,7 +2845,7 @@ def _descriptor_provenance_to_jsonld(provenance: dict[str, Any] | None) -> dict[
         node["schema:identifier"] = provenance["source_file"]
     if provenance.get("source_url"):
         node["schema:url"] = provenance["source_url"]
-    retrieved_at = _epoch_to_iso8601(provenance.get("retrieved_at"))
+    retrieved_at = unix_to_iso(provenance.get("retrieved_at"), what="retrieved_at of a record's provenance")
     if retrieved_at is not None:
         node["schema:dateModified"] = retrieved_at
     if provenance.get("workflow_version"):
@@ -3546,8 +3545,8 @@ def _parameter_file_node(item: Any) -> dict[str, Any] | None:
         detail = " ".join(str(part) for part in (check.get("tool"), check.get("detail")) if part)
         if detail:
             check_node["schema:description"] = detail
-        if isinstance(check.get("checked_at"), str):
-            check_node["dcterms:date"] = check["checked_at"]
+        if isinstance(check.get("checked_at"), str) and check["checked_at"].strip():
+            check_node["dcterms:date"] = time_literal(check["checked_at"], what="checked_at of a file check")
         checks.append(check_node)
     if checks:
         out["schema:additionalProperty"] = checks[0] if len(checks) == 1 else checks

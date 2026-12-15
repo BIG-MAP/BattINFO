@@ -1089,6 +1089,15 @@ def _warn_text_moved(source: str, notes: Iterable[str]) -> None:
         )
 
 
+def _property_text(node: Mapping, property_id: str) -> str | None:
+    """The text of a node's ``schema:additionalProperty`` with this ``schema:propertyID``, or ``None``."""
+    given = node.get("schema:additionalProperty")
+    for item in given if isinstance(given, list) else [given]:
+        if isinstance(item, Mapping) and item.get("schema:propertyID") == property_id:
+            return _jsonld_text(item.get("schema:value"))
+    return None
+
+
 def _typed_date(value: "str | int | float") -> dict:
     """Wrap a date value as a typed JSON-LD value so consumers can parse it.
 
@@ -6361,7 +6370,10 @@ class AuthoringWorkspace:
                 # Use verbatim strings if present (legacy packages), else fall
                 # back to values reverse-mapped from the isDescriptionFor @type stack.
                 format=node.get("battinfo:cellFormat") or descriptors.get("format", ""),
-                chemistry=node.get("battinfo:chemistry") or descriptors.get("chemistry", ""),
+                # A chemistry no class states is given as text on the spec node.
+                chemistry=node.get("battinfo:chemistry")
+                or _property_text(node, "chemistry")
+                or descriptors.get("chemistry", ""),
                 iec_code=descriptors.get("iec_code") or node.get("schema:productID") or node.get("schema:gtin"),
                 size_code=node.get("schema:size") or _ident,
                 cell_configuration=descriptors.get("cell_configuration"),
@@ -6373,9 +6385,10 @@ class AuthoringWorkspace:
             ct.id = iri
             spec_objects[iri] = _held_or_new(ct, engine.cell_specs, "cell spec")
             print(f"  spec:     {node.get('schema:name', iri)}")
-            # A deposit whose chemistry was free text kept only the classes its
-            # electrode bases added, so the chemistry read back can be one the
-            # electrodes contradict. Say so here; the strict save refuses it.
+            # A deposit that does not give a free-text chemistry as text, as none did
+            # up to 0.8.2, has only the classes its electrode bases added, so the
+            # chemistry read back can be one the electrodes contradict. Say so here;
+            # the strict save refuses it.
             for problem in chemistry_electrode_conflicts(
                 {
                     "chemistry": ct.chemistry,

@@ -50,8 +50,9 @@ def require_extra(module_name: str, extra: str, feature: str):
 def unix_to_iso(ts: int | float | str | None, *, what: str = "a timestamp") -> str | None:
     """An ISO 8601 UTC datetime for a Unix time in seconds.
 
-    A string of digits is read as seconds, and any other string is returned
-    as it is: a time a record gives in ISO 8601 (a deviation's
+    A string of digits is read as seconds, unless it has the length of an ISO
+    year, month or day written without hyphens (``2026``, ``202602``,
+    ``20260222``). That and any other string is returned as it is: a time a record gives in ISO 8601 (a deviation's
     ``occurred_at`` may be one) needs no conversion. A number no date can be
     made of, such as a time in milliseconds (past the year 9999 as seconds),
     gives ``None`` with a warning that names *what* it is, so a graph leaves
@@ -62,7 +63,7 @@ def unix_to_iso(ts: int | float | str | None, *, what: str = "a timestamp") -> s
         return None
     if isinstance(ts, str):
         text = ts.strip()
-        if not text.isdigit():
+        if not text.isdecimal() or len(text) in (4, 6, 8):
             return text or None
         ts = int(text)
     try:
@@ -82,8 +83,11 @@ def unix_to_iso(ts: int | float | str | None, *, what: str = "a timestamp") -> s
     return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-_XSD_DATE_TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?")
-_XSD_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+# XSD takes an offset up to 14:00.
+_XSD_DATE_TIME_RE = re.compile(
+    r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))?", re.ASCII
+)
+_XSD_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
 
 
 def time_literal(value: int | float | str | None, *, what: str = "a timestamp") -> dict[str, str] | str | None:

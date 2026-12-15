@@ -94,7 +94,10 @@ function build(root: Record<string, unknown>): { nodes: GNode[]; edges: GEdge[] 
         continue;
       }
       const items = Array.isArray(value) ? value : [value];
-      const objs = items.filter((o): o is Record<string, unknown> => !!o && typeof o === "object");
+      // A typed literal ({"@value", "@type"}) is a value, not a node.
+      const objs = items.filter(
+        (o): o is Record<string, unknown> => !!o && typeof o === "object" && !("@value" in o),
+      );
       if (objs.length === 0) continue;
       objs.slice(0, MAX_CHILDREN).forEach((o) => {
         if (nodes.length >= MAX_NODES) return;
