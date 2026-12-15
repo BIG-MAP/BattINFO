@@ -1,4 +1,6 @@
-# BattINFO Identifier Policy (v1.4)
+# BattINFO Identifier Policy (v1.5)
+
+Version 1.5, 2026-12-16, lets a release of a prefix holder's vocabulary hold a JSON-LD context and JSON Schemas beside its Turtle file, and gives those files addresses (6.6, 7.1, 11). No IRI changes.
 
 Version 1.4, 2026-11-30, publishes version 2 of the dataset schema at `schema/v2/dataset.schema.json`, which adds `archived_at` to a distribution (11.1). No schema URL changes what it accepts, and no IRI changes.
 
@@ -304,7 +306,7 @@ How things are curated is not part of this policy; it is the subject of issue #4
 A prefix holder defines its terms in one vocabulary, an OWL ontology whose IRI is `https://w3id.org/battinfo/def/{prefix}`. BattINFO's own definitions are under 1000.
 
 - A prefix whose holder has no terms to release yet gets an empty release 0.1.0, so that `def/{prefix}` answers before the first terms are released.
-- Each release is a file, `def/{prefix}/{X.Y.Z}/vocab.ttl`, in the BattINFO repository. It is added by pull request, checked in CI and served from the repository's GitHub Pages. Section 11 says how releases and terms are versioned.
+- Each release is a folder, `def/{prefix}/{X.Y.Z}/`, in the BattINFO repository. It holds the vocabulary, `vocab.ttl`, and may hold a JSON-LD context, `context.jsonld`, and JSON Schemas, `{name}.schema.json`, for documents that use the vocabulary. It is added by pull request, checked in CI and served from the repository's GitHub Pages. Section 11 says how releases and terms are versioned.
 - A term is `https://w3id.org/battinfo/def/{prefix}/{term}`, and a vocabulary defines terms only under its own prefix.
 - Each vocabulary states its own licence, which applies to it in place of the licence of the BattINFO repository.
 - Section 14 applies: a prefix holder uses EMMO and BattINFO terms directly and never mints an equivalent of one.
@@ -329,13 +331,13 @@ Every address under `https://w3id.org/battinfo/` fits exactly one of these cases
 - The ontology: the root, its formats and source files (`inferred`, `turtle`, `latest`, `source`, `raw/…`), and each release, a pre-release such as `0.8.0-beta` included, at `{version}`, `{version}/inferred` and `{version}/turtle`, with the version IRI the release declares, `{version}/battinfo`.
 - A file of the standard under a reserved segment (6.1): the contexts under `context/`, the schemas under `schema/`, and `vocab/records`, the records vocabulary's own ontology IRI.
 - A term of the records vocabulary at the root: one of its 57 terms, or a term it declares deprecated; and `ns`, the vocabulary's former address, which answers with the vocabulary document.
-- A prefix holder's vocabulary (6.6): `def/{prefix}`, a release `def/{prefix}/{X.Y.Z}`, or a term `def/{prefix}/{term}`.
+- A prefix holder's vocabulary (6.6): `def/{prefix}`, a release `def/{prefix}/{X.Y.Z}`, a file of a release `def/{prefix}/{X.Y.Z}/{file}`, or a term `def/{prefix}/{term}`.
 - A record: `id/{prefix}/{segment}/{uid}` under a prefix that holds records (6.4), or `{segment}/{uid}` for a record that has that IRI in the old form.
 - A record under a superseded segment, when the record is of a type that minted under it (6.1).
 - A version of a record, the record's IRI followed by `/v{n}` (11). These addresses are reserved and not yet served.
 - A shared thing, `id/{uid}` (6.5).
 
-Some of these addresses serve whatever is newest and others name one release. `latest` and `source` serve the ontology's source as it develops, and `def/{prefix}` and its terms serve the vocabulary's newest release, so what they return can change. An ontology release at `{version}`, with its `inferred` and `turtle` forms, and a vocabulary release at `def/{prefix}/{X.Y.Z}` do not change.
+Some of these addresses serve whatever is newest and others name one release. `latest` and `source` serve the ontology's source as it develops, and `def/{prefix}` and its terms serve the vocabulary's newest release, so what they return can change. An ontology release at `{version}`, with its `inferred` and `turtle` forms, and a vocabulary release at `def/{prefix}/{X.Y.Z}`, with its files, do not change.
 
 A record or thing that was superseded or merged keeps answering at its IRI, with its tombstone (10). Under 1001, the other form of a record's IRI resolves to that record (5.3).
 
@@ -409,7 +411,7 @@ If versioning is required:
 
 A record's IRI names the record and answers with its newest version. An edit to the record makes a new version under the same IRI. Each version has an address of its own, the record's IRI in whichever form it has, followed by `/v{n}`, n being the version's number; for example `https://w3id.org/battinfo/id/1001/cell/b6yn-0sxe-t2qk-9mjv/v3`. Version addresses are reserved; the registry does not serve them yet. A version address names that one version and never changes meaning. A change to a record's identity is not a new version. It gives the record a new IRI, and the old one becomes a tombstone (10).
 
-A prefix holder's vocabulary (6.6) is versioned by release. Release X.Y.Z is `https://w3id.org/battinfo/def/{prefix}/{X.Y.Z}`, which it states as its `owl:versionIRI`, and it may name an earlier release with `owl:priorVersion`. A release never changes once published; a mistake is fixed in a new release. Terms are never versioned, reused or removed. When a meaning changes, a new term takes it and the old term is marked `owl:deprecated true`, with `dcterms:isReplacedBy` naming the new term where there is one.
+A prefix holder's vocabulary (6.6) is versioned by release. Release X.Y.Z is `https://w3id.org/battinfo/def/{prefix}/{X.Y.Z}`, which it states as its `owl:versionIRI`, and it may name an earlier release with `owl:priorVersion`. A release never changes once published; a mistake is fixed in a new release. Terms are never versioned, reused or removed. When a meaning changes, a new term takes it and the old term is marked `owl:deprecated true`, with `dcterms:isReplacedBy` naming the new term where there is one. A context in a release is part of it and never changes. The context of a later release keeps every term as it was and may add terms, so a document read with a later context keeps all its statements.
 
 ### 11.1 Served-Artifact Immutability
 

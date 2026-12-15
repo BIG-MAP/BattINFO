@@ -3,7 +3,8 @@
 The first form checks def/ with ``scripts/check_def_vocabularies.py`` and, when
 it passes, writes for each release ``def/{prefix}/{X.Y.Z}/vocab.ttl``:
 
-* ``OUT_DIR/def/{prefix}/{X.Y.Z}/vocab.ttl``, a byte copy;
+* ``OUT_DIR/def/{prefix}/{X.Y.Z}/vocab.ttl``, a byte copy, and byte copies of
+  the release's ``context.jsonld`` and ``{name}.schema.json`` files, if any;
 * ``OUT_DIR/def/{prefix}/{X.Y.Z}/index.html``, a page laid out like a
   vocabulary's documentation usually is: the title, publisher and
   description, a table of the ontology and version IRIs, issue date,
@@ -17,7 +18,9 @@ it passes, writes for each release ``def/{prefix}/{X.Y.Z}/vocab.ttl``:
 and then, from the release folders under ``OUT_DIR/def``:
 
 * ``def/{prefix}/vocab.ttl`` and ``index.html``, copies of the newest final
-  release's files, or of the newest pre-release while none is final;
+  release's files, or of the newest pre-release while none is final. A context
+  or a schema is served at its release only, since a document names the one it
+  was written for;
 * ``def/index.html``, which lists the vocabularies and their releases.
 
 The pages are in the BattINFO style: brand/tokens.css and the BattINFO symbol
@@ -34,9 +37,9 @@ releases are absolute.
 The second form is what ``.github/workflows/docs-deploy.sh`` runs on a
 checkout of gh-pages. It copies each release folder of BUILT_DIR/def (an
 OUT_DIR of the first form) that SITE_DIR/def lacks, and never replaces or
-removes a published one: when a published release's vocab.ttl differs from
-the built one, the published copy stays and a ``::warning::`` says so. When
-it is the same, only the release's index.html is written again, so a fix to
+removes a published one: when a published release's vocab.ttl, context or
+schema differs from the built one, the published copy stays and a
+``::warning::`` says so. When they are the same, only the release's index.html is written again, so a fix to
 the page reaches releases already published. It then
 writes the newest-release files and def/index.html again from every release
 under SITE_DIR/def, so a deploy from an older checkout keeps the newer
@@ -60,6 +63,7 @@ import re
 import shutil
 import sys
 import tempfile
+from collections.abc import Iterable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -230,8 +234,17 @@ def _page(title: str, body: list[str], footer: str, head: str = "", *, index: bo
     )
 
 
-def release_page(prefix: str, version: str, vocabulary: check.Vocabulary) -> str:
-    """The index.html of the release *version* of the vocabulary of *prefix*, read as *vocabulary*."""
+def _download(name: str) -> str:
+    """A link to the release file *name* with the format it is in."""
+    kind = {check.VOCABULARY_FILE: "Turtle", check.CONTEXT_FILE: "JSON-LD context"}.get(name, "JSON Schema")
+    return f'<a href="{_escape(name)}">{_escape(name)}</a> ({kind})'
+
+
+def release_page(prefix: str, version: str, vocabulary: check.Vocabulary, files: Iterable[str] = ()) -> str:
+    """The index.html of the release *version* of the vocabulary of *prefix*, read as *vocabulary*.
+
+    *files* names the context and schemas the release holds beside its vocab.ttl.
+    """
     ontology = check.DEF_BASE + prefix
     space = ontology + "/"
     title = vocabulary.titles[0]
@@ -331,7 +344,7 @@ def release_page(prefix: str, version: str, vocabulary: check.Vocabulary) -> str
     facts += [
         ("Namespace", f"<code>{_escape(space)}</code>"),
         ("Licence", licences),
-        ("Download", f'<a href="{check.VOCABULARY_FILE}">{check.VOCABULARY_FILE}</a> (Turtle)'),
+        ("Download", ", ".join(_download(name) for name in (check.VOCABULARY_FILE, *sorted(files)))),
     ]
     if vocabulary.pages:
         facts.append(("Documentation", ", ".join(_link(iri) for iri in vocabulary.pages)))
@@ -468,22 +481,35 @@ def build(out_dir: Path, def_dir: Path = check.DEF_DIR) -> list[str]:
     for release in check.releases(def_dir):
         folder = target / release.prefix / release.version
         folder.mkdir(parents=True)
-        shutil.copyfile(release.path, folder / check.VOCABULARY_FILE)
-        page = release_page(release.prefix, release.version, check.read_vocabulary(release.path))
+        beside = [path.name for path in release.path.parent.iterdir() if path.name != check.VOCABULARY_FILE]
+        for name in (check.VOCABULARY_FILE, *beside):
+            shutil.copyfile(release.path.parent / name, folder / name)
+        page = release_page(release.prefix, release.version, check.read_vocabulary(release.path), beside)
         (folder / PAGE_FILE).write_text(page, encoding="utf-8", newline="\n")
     finish(out_dir, always=True)
     return []
+
+
+def _differing_files(built: Path, published: Path) -> list[str]:
+    """The release files that the folders *built* and *published* do not hold alike, a file only one holds included."""
+    contents = [
+        {path.name: path.read_bytes() for path in folder.iterdir() if check.is_release_file(path.name)}
+        for folder in (built, published)
+    ]
+    return sorted(
+        name for name in contents[0].keys() | contents[1].keys() if contents[0].get(name) != contents[1].get(name)
+    )
 
 
 def merge(built: Path, site: Path) -> list[str]:
     """Add the release folders of *built*/def that *site*/def lacks, then rewrite the newest-release files.
 
     A published release folder, one that holds vocab.ttl, is never replaced
-    or removed, and its vocab.ttl never changes. Its index.html is written
-    again when the vocab.ttl is the built one and the built page differs, so
-    a fix to the page reaches published releases. Returns what was done, one
-    line each, with a ``::warning::`` line for each published release whose
-    vocab.ttl differs from the built one.
+    or removed, and its files never change. Its index.html is written again
+    when its other files are the built ones and the built page differs, so a
+    fix to the page reaches published releases. Returns what was done, one
+    line each, with a ``::warning::`` line for each file of a published
+    release that differs from the built one.
     """
     done = []
     for prefix_dir in _folders(built / "def", check.PREFIX_RE):
@@ -491,13 +517,13 @@ def merge(built: Path, site: Path) -> list[str]:
             name = f"def/{prefix_dir.name}/{release_dir.name}"
             published = site / name
             if (published / check.VOCABULARY_FILE).is_file():
-                if (published / check.VOCABULARY_FILE).read_bytes() != (
-                    release_dir / check.VOCABULARY_FILE
-                ).read_bytes():
-                    done.append(
-                        f"::warning::{name}/{check.VOCABULARY_FILE} on gh-pages differs from this checkout's. "
+                differing = _differing_files(release_dir, published)
+                if differing:
+                    done += [
+                        f"::warning::{name}/{file} on gh-pages differs from this checkout's. "
                         "A published release never changes, so the published copy is kept."
-                    )
+                        for file in differing
+                    ]
                 elif (release_dir / PAGE_FILE).is_file() and (
                     not (published / PAGE_FILE).is_file()
                     or (published / PAGE_FILE).read_bytes() != (release_dir / PAGE_FILE).read_bytes()

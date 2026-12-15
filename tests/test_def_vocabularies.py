@@ -12,6 +12,7 @@ tests/test_docs_deploy.py covers how the deploy merges that into gh-pages.
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -179,7 +180,7 @@ CASES: list[tuple[str, Callable[[Path], None], str]] = [
     (
         "second file in a release",
         lambda d: _write(d, "1000/1.0.0/notes.md"),
-        "def/1000/1.0.0/notes.md: a release folder holds vocab.ttl only",
+        "def/1000/1.0.0/notes.md: a release folder holds vocab.ttl, and optionally context.jsonld and {name}.schema.json files, only",
     ),
     ("file beside the prefixes", lambda d: _write(d, "notes.txt"), "def/notes.txt: def/ holds README.md"),
     (
@@ -670,7 +671,7 @@ def test_a_failing_check_prints_one_line_per_problem_and_exits_1(
     assert check.main([], root=tmp_path) == 1
     lines = capsys.readouterr().err.splitlines()
     assert lines == [
-        "def/1000/1.0.0/notes.md: a release folder holds vocab.ttl only",
+        "def/1000/1.0.0/notes.md: a release folder holds vocab.ttl, and optionally context.jsonld and {name}.schema.json files, only",
         "def/1000/1.1.0/vocab.ttl: drops hasHolder, which release 1.0.0 has; a term is never removed, it is "
         "marked owl:deprecated true",
     ]
@@ -880,3 +881,135 @@ def test_the_site_build_of_an_empty_def_folder_writes_only_the_index(tmp_path: P
     assert site.main([str(out)], def_dir=def_dir) == 0
     assert [path.relative_to(out).as_posix() for path in out.rglob("*") if path.is_file()] == ["def/index.html"]
     assert "No vocabulary is published yet." in (out / "def" / "index.html").read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------- the context and schemas of a release
+CONTEXT = {
+    "ex": f"{ONTOLOGY}/",
+    "Sample": "ex:Sample",
+    "Holder": {"@id": "ex:hasHolder", "@type": "@id"},
+    "Dropped key": None,
+    "Block": {"@id": "ex:hasHolder", "@context": {"Inner": {"@id": "ex:Sample", "@type": "@json"}}},
+}
+SCHEMA = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": f"{ONTOLOGY}/1.0.0/sample.schema.json"}
+
+
+def _json(def_dir: Path, relative: str, value: object) -> None:
+    _write(def_dir, relative, value if isinstance(value, str) else json.dumps(value))
+
+
+def _with(**changes: object) -> dict:
+    return {"@context": {**CONTEXT, **changes}}
+
+
+def test_a_release_may_hold_a_context_and_schemas(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path)
+    for version in ("1.0.0", "1.1.0"):
+        _json(def_dir, f"1000/{version}/context.jsonld", _with())
+    _json(def_dir, "1000/1.0.0/sample.schema.json", SCHEMA)
+    assert check.check(def_dir) == []
+
+
+@pytest.mark.parametrize(
+    "later",
+    [
+        _with(New="ex:Sample"),
+        _with(**{"Dropped key": "ex:Sample"}),
+        _with(Block={"@id": "ex:hasHolder", "@context": {**CONTEXT["Block"]["@context"], "More": "ex:Sample"}}),
+    ],
+    ids=["a new term", "a key that was null", "a new term in a scoped context"],
+)
+def test_a_later_context_may_add_terms(tmp_path: Path, later: dict) -> None:
+    def_dir = _copy(tmp_path)
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with())
+    _json(def_dir, "1000/1.1.0/context.jsonld", later)
+    assert check.check(def_dir) == []
+
+
+def test_the_context_of_a_pre_release_binds_no_later_release(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path)
+    _json(def_dir, "1000/1.1.0-beta.1/context.jsonld", _with())
+    _json(def_dir, "1000/1.1.0/context.jsonld", _with(Sample="ex:hasHolder"))
+    assert check.check(def_dir) == []
+
+
+def test_a_backport_may_add_a_context_the_later_release_lacks(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path)
+    _backport(def_dir)
+    _json(def_dir, "1000/1.0.1/context.jsonld", _with())
+    assert check.check(def_dir) == []
+
+
+@pytest.mark.parametrize(
+    ("files", "expected"),
+    [
+        ({"1.0.0/notes.txt": "x"}, "def/1000/1.0.0/notes.txt: a release folder holds vocab.ttl"),
+        ({"1.0.0/Sample.schema.json": SCHEMA}, "def/1000/1.0.0/Sample.schema.json: a release folder holds vocab.ttl"),
+        ({"1.0.0/context.jsonld": "{"}, "def/1000/1.0.0/context.jsonld: does not parse as JSON"),
+        ({"1.0.0/context.jsonld": "[]"}, "def/1000/1.0.0/context.jsonld: is not a JSON object"),
+        ({"1.0.0/context.jsonld": '{"@context": {"a": null, "a": null}}'}, "gives 'a' twice in one object"),
+        ({"1.0.0/context.jsonld": {"@context": CONTEXT, "a": 1}}, "must hold one @context object and nothing else"),
+        ({"1.0.0/context.jsonld": {"@context": [CONTEXT]}}, "must hold one @context object and nothing else"),
+        (
+            {"1.0.0/context.jsonld": _with(X="ex:Unknown")},
+            f"uses <{ONTOLOGY}/Unknown>, which this release does not define",
+        ),
+        (
+            {"1.0.0/context.jsonld": _with(X={"@id": "ex:Sample", "@context": {"Y": f"{ONTOLOGY}/Deep"}})},
+            f"uses <{ONTOLOGY}/Deep>, which this release does not define",
+        ),
+        ({"1.0.0/context.jsonld": _with()}, "def/1000/1.1.0/vocab.ttl: has no context.jsonld, which release 1.0.0 has"),
+        (
+            {"1.0.0/context.jsonld": _with(), "1.1.0/context.jsonld": _with(Sample="ex:hasHolder")},
+            "def/1000/1.1.0/context.jsonld: drops or changes Sample, which release 1.0.0 defines",
+        ),
+        (
+            {"1.0.0/context.jsonld": _with(), "1.1.0/context.jsonld": _with(Holder={"@id": "ex:hasHolder"})},
+            "drops or changes Holder",
+        ),
+        (
+            {
+                "1.0.0/context.jsonld": _with(),
+                "1.1.0/context.jsonld": _with(Block={"@id": "ex:hasHolder", "@context": {}}),
+            },
+            "drops or changes Block > Inner",
+        ),
+        ({"1.0.0/sample.schema.json": {**SCHEMA, "$id": "x"}}, "its $id is 'x', not its address"),
+        ({"1.0.0/sample.schema.json": {"$id": SCHEMA["$id"]}}, "has no $schema"),
+    ],
+)
+def test_each_rule_of_the_release_files_is_checked(tmp_path: Path, files: dict, expected: str) -> None:
+    def_dir = _copy(tmp_path)
+    for relative, value in files.items():
+        _json(def_dir, f"1000/{relative}", value)
+    problems = check.check(def_dir)
+    assert any(expected in problem for problem in problems), problems
+
+
+def test_the_site_serves_the_files_of_a_release_at_the_release_only(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with())
+    _json(def_dir, "1000/1.0.0/sample.schema.json", SCHEMA)
+    out = tmp_path / "out"
+    assert site.build(out, def_dir) == []
+    folder = out / "def" / "1000" / "1.0.0"
+    for name in ("vocab.ttl", "context.jsonld", "sample.schema.json"):
+        assert (folder / name).read_bytes() == (def_dir / "1000" / "1.0.0" / name).read_bytes()
+    page = (folder / "index.html").read_text(encoding="utf-8")
+    assert '<a href="context.jsonld">context.jsonld</a> (JSON-LD context)' in page
+    assert '<a href="sample.schema.json">sample.schema.json</a> (JSON Schema)' in page
+    assert not (out / "def" / "1000" / "context.jsonld").exists()
+
+
+def test_a_published_context_is_never_replaced(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with())
+    built, published = tmp_path / "built", tmp_path / "site"
+    assert site.build(built, def_dir) == []
+    assert "def/1000/1.0.0: published" in site.merge(built, published)
+    served = published / "def" / "1000" / "1.0.0" / "context.jsonld"
+    before = served.read_bytes()
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with(New="ex:Sample"))
+    assert site.build(built, def_dir) == []
+    assert any(line.startswith("::warning::def/1000/1.0.0/context.jsonld") for line in site.merge(built, published))
+    assert served.read_bytes() == before

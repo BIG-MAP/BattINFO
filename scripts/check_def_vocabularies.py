@@ -3,11 +3,13 @@
 A publisher defines terms under https://w3id.org/battinfo/def/{prefix}/, where
 {prefix} is its number in ``src/battinfo/data/namespace/prefixes.json``. Each
 release of its vocabulary is one Turtle file, ``def/{prefix}/{X.Y.Z}/vocab.ttl``,
-which ``scripts/build_def_site.py`` lays out for GitHub Pages. For every release
-this checks:
+which ``scripts/build_def_site.py`` lays out for GitHub Pages. A release may
+also hold a JSON-LD context, ``context.jsonld``, and JSON Schemas,
+``{name}.schema.json``. For every release this checks:
 
 * that the prefix is allocated in the register, and that the release folder is
-  named X.Y.Z or a pre-release such as 1.3.0-beta.1 and holds vocab.ttl only;
+  named X.Y.Z or a pre-release such as 1.3.0-beta.1 and holds vocab.ttl and,
+  optionally, context.jsonld and {name}.schema.json files only;
 * that the file parses as Turtle and declares one owl:Ontology,
   https://w3id.org/battinfo/def/{prefix}, with the owl:versionIRI
   .../def/{prefix}/{X.Y.Z}, the owl:versionInfo "X.Y.Z", a dcterms:title and a
@@ -26,7 +28,15 @@ this checks:
 * that every subject under def/{prefix}/ of a release is in each release that
   sorts above it, and stays owl:deprecated once it is: a term is deprecated,
   never removed. A term that only a backport (a patch release of an older
-  line) adds is reported on the backport.
+  line) adds is reported on the backport;
+* that a context.jsonld is a JSON object holding one @context object, that each
+  IRI it uses under def/{prefix}/ is a subject of the same release, and that a
+  final release repeats the context of each earlier final release, with every
+  term defined as it was there. It may add terms, so a document read with a
+  later context keeps all its statements. A backport is compared with the
+  releases that sort below it only;
+* that a {name}.schema.json is a JSON object with a $schema, whose $id is its
+  address, .../def/{prefix}/{X.Y.Z}/{name}.schema.json.
 
 A release never changes once it is merged. With ``--unchanged-since REF`` the
 script also fails when a file under def/{prefix}/{X.Y.Z}/ at REF is modified,
@@ -49,6 +59,7 @@ has neither rdflib nor battinfo, so both are imported only where they are used.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -76,8 +87,12 @@ _PRE_RELEASE_PART = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
 VERSION_RE = re.compile(rf"{_NUMBER}\.{_NUMBER}\.{_NUMBER}(?:-{_PRE_RELEASE_PART}(?:\.{_PRE_RELEASE_PART})*)?")
 #: The local name of a term: the part of its IRI after def/{prefix}/.
 TERM_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
-#: The one file of a release folder.
+#: The file every release folder holds.
 VOCABULARY_FILE = "vocab.ttl"
+#: The JSON-LD context a release may hold.
+CONTEXT_FILE = "context.jsonld"
+#: The name of a JSON Schema a release may hold.
+SCHEMA_FILE_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\.schema\.json")
 
 _RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
 _RDFS = "http://www.w3.org/2000/01/rdf-schema#"
@@ -209,6 +224,11 @@ def newest_release(versions: Iterable[str]) -> str:
     return max(finals or versions, key=release_key)
 
 
+def is_release_file(name: str) -> bool:
+    """Whether a release folder may hold a file called *name*."""
+    return name in (VOCABULARY_FILE, CONTEXT_FILE) or SCHEMA_FILE_RE.fullmatch(name) is not None
+
+
 def _shown(path: Path, def_dir: Path) -> str:
     return path.relative_to(def_dir.parent).as_posix()
 
@@ -234,8 +254,11 @@ def _walk(def_dir: Path) -> tuple[list[Release], list[str]]:
                 )
                 continue
             for entry in sorted(release_dir.iterdir()):
-                if entry.name != VOCABULARY_FILE:
-                    problems.append(f"{_shown(entry, def_dir)}: a release folder holds {VOCABULARY_FILE} only")
+                if not entry.is_file() or not is_release_file(entry.name):
+                    problems.append(
+                        f"{_shown(entry, def_dir)}: a release folder holds {VOCABULARY_FILE}, and optionally "
+                        f"{CONTEXT_FILE} and {{name}}.schema.json files, only"
+                    )
             if (release_dir / VOCABULARY_FILE).is_file():
                 in_prefix.append(Release(prefix_dir.name, release_dir.name, release_dir / VOCABULARY_FILE))
             else:
@@ -468,6 +491,104 @@ def _check_release(release: Release, vocabulary: Vocabulary, where: str) -> list
     return problems
 
 
+def _read_object(path: Path) -> dict[str, Any]:
+    """The JSON object in *path*. Raises ``ValueError`` when it holds none."""
+
+    def no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        keys = [key for key, _ in pairs]
+        repeated = sorted({key for key in keys if keys.count(key) > 1})
+        if repeated:
+            raise ValueError(f"gives {repeated[0]!r} twice in one object")
+        return dict(pairs)
+
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=no_duplicates)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"does not parse as JSON: {exc}") from exc
+    if not isinstance(value, dict):
+        raise ValueError("is not a JSON object")
+    return value
+
+
+def _context_iris(context: dict[str, Any], prefixes: dict[str, str]) -> set[str]:
+    """Every IRI that the term definitions of *context* name, those of its scoped contexts included."""
+    prefixes = {**prefixes, **{k: v for k, v in context.items() if isinstance(v, str) and v.endswith(("/", "#"))}}
+    iris: set[str] = set()
+    for term, definition in context.items():
+        if term.startswith("@") or definition is None:
+            continue
+        if isinstance(definition, str):
+            named = [definition] if term not in prefixes else []
+        else:
+            named = [definition.get(key) for key in ("@id", "@type", "@reverse", "@index")]
+            scoped = definition.get("@context")
+            for nested in scoped if isinstance(scoped, list) else [scoped]:
+                if isinstance(nested, dict):
+                    iris |= _context_iris(nested, prefixes)
+        for value in named:
+            if isinstance(value, str) and ":" in value:
+                head, _, tail = value.partition(":")
+                iris.add(prefixes[head] + tail if head in prefixes and not tail.startswith("//") else value)
+    return iris
+
+
+def _context_changes(old: Any, new: Any, at: str = "") -> list[str]:
+    """The terms of the context *old* that *new* lacks or defines otherwise.
+
+    A scoped context counts term by term. A term that *old* maps to null gives
+    no statement, so *new* may map it.
+    """
+    if not isinstance(old, dict) or not isinstance(new, dict):
+        return [] if old == new else [at or "@context"]
+    changed = []
+    for term, definition in old.items():
+        where = f"{at} > {term}" if at else term
+        if definition is None and term in new:
+            continue
+        if term not in new:
+            changed.append(where)
+        elif isinstance(definition, dict) and isinstance(new[term], dict):
+            plain = [{k: v for k, v in d.items() if k != "@context"} for d in (definition, new[term])]
+            if plain[0] != plain[1]:
+                changed.append(where)
+            elif "@context" in definition:
+                changed += _context_changes(definition["@context"], new[term].get("@context"), where)
+        elif definition != new[term]:
+            changed.append(where)
+    return changed
+
+
+def _check_files(release: Release, vocabulary: Vocabulary, def_dir: Path) -> tuple[dict[str, Any] | None, list[str]]:
+    """The context of one release, if it has a usable one, and every way its JSON files break the rules."""
+    space = f"{DEF_BASE}{release.prefix}/"
+    context = None
+    problems = []
+    for path in sorted(release.path.parent.iterdir()):
+        if path.name == VOCABULARY_FILE or not path.is_file() or not is_release_file(path.name):
+            continue
+        where = _shown(path, def_dir)
+        try:
+            document = _read_object(path)
+        except ValueError as exc:
+            problems.append(f"{where}: {exc}")
+            continue
+        if path.name == CONTEXT_FILE:
+            if list(document) != ["@context"] or not isinstance(document["@context"], dict):
+                problems.append(f"{where}: must hold one @context object and nothing else")
+                continue
+            context = document["@context"]
+            for iri in sorted(_context_iris(context, {})):
+                if iri.startswith(space) and iri not in vocabulary.subjects:
+                    problems.append(f"{where}: uses <{iri}>, which this release does not define")
+        else:
+            address = f"{space}{release.version}/{path.name}"
+            if "$schema" not in document:
+                problems.append(f"{where}: has no $schema")
+            if document.get("$id") != address:
+                problems.append(f"{where}: its $id is {document.get('$id')!r}, not its address, {address!r}")
+    return context, problems
+
+
 def check(def_dir: Path = DEF_DIR) -> list[str]:
     """Every way the vocabularies under *def_dir* break the rules, one line each."""
     from battinfo.namespace import publisher_prefix
@@ -488,6 +609,7 @@ def check(def_dir: Path = DEF_DIR) -> list[str]:
         first_seen: dict[str, str] = {}  # each local name, and the first release that has it
         deprecated_in: dict[str, str] = {}  # each deprecated local name, and the first release that deprecates it
         blamed: set[str] = set()  # the backport terms already reported
+        contexts: dict[str, dict[str, Any]] = {}  # the context of each final release that has one
         for release in in_prefix:
             where = _shown(release.path, def_dir)
             try:
@@ -496,6 +618,24 @@ def check(def_dir: Path = DEF_DIR) -> list[str]:
                 problems.append(f"{where}: does not parse as Turtle: {exc}")
                 continue
             problems += _check_release(release, vocabulary, where)
+            context, in_files = _check_files(release, vocabulary, def_dir)
+            problems += in_files
+            if "-" not in release.version and not in_files:
+                beside = f"def/{prefix}/{release.version}/{CONTEXT_FILE}"
+                for version, earlier in contexts.items():
+                    if _is_backport(version, release.version):
+                        continue
+                    if context is None:
+                        problems.append(f"{where}: has no {CONTEXT_FILE}, which release {version} has")
+                        break
+                    if changed := _context_changes(earlier, context):
+                        problems.append(
+                            f"{beside}: drops or changes {', '.join(changed)}, which release {version} defines; a "
+                            "later context only adds terms"
+                        )
+                        break
+                if context is not None:
+                    contexts[release.version] = context
             if vocabulary.ontologies == (DEF_BASE + prefix,):
                 for prior in vocabulary.prior_versions:
                     earlier = prior[len(space) :] if prior.startswith(space) else ""
