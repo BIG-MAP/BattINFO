@@ -26,7 +26,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
-from battinfo._util import is_dataset_series, is_real_number, registered_media_type
+from battinfo._util import is_dataset_series, is_real_number, jsonld_literal, registered_media_type, time_literal
 from battinfo.entities import kind_for_doc
 from battinfo.testmethod import _is_current_density_unit, _other_quantity_of_unit
 
@@ -1403,11 +1403,33 @@ def test_to_jsonld(record: dict) -> dict:
         # Skip None / non-string entries so a partial record never emits {"@id": null}
         # (invalid JSON-LD — @id must be a string IRI).
         node["schema:result"] = [{"@id": d} for d in test["dataset_ids"] if isinstance(d, str) and d]
+    node.update(test_period_terms(test))
     node.update(as_run_condition_terms(test.get("conditions")))
     if prov:
         node["dcterms:source"] = _provenance(prov)
 
     return {k: v for k, v in node.items() if v is not None and v != [] and v != {}}
+
+
+def test_period_terms(test: Mapping) -> dict:
+    """The terms a test's ``started_at`` and ``ended_at`` add to its node, or ``{}``.
+
+    Shared by :func:`test_to_jsonld` and the deposit graph that ``ws.zenodo()``
+    builds. Each time is a typed PROV literal, with its ISO text beside it under
+    the schema.org term. A number that is no date, such as a time in
+    milliseconds, is left out with a warning.
+    """
+    terms: dict = {}
+    for field, prov_term, schema_term in (
+        ("started_at", "prov:startedAtTime", "schema:startTime"),
+        ("ended_at", "prov:endedAtTime", "schema:endTime"),
+    ):
+        what = f"{field} of test {test.get('id') or test.get('name') or 'without an id'}"
+        literal = time_literal(test.get(field) or None, what=what)
+        if literal:
+            terms[prov_term] = literal
+            terms[schema_term] = jsonld_literal(literal)
+    return terms
 
 
 def as_run_condition_terms(conditions: Any) -> dict:
@@ -1600,13 +1622,16 @@ def dataset_to_jsonld(record: dict) -> dict:
     if keywords:
         node["dcat:keyword"] = keywords
         node["schema:keywords"] = keywords
-    if ds.get("created_at"):
-        node["dcterms:created"] = _epoch_to_iso(ds["created_at"])
-    if ds.get("modified_at"):
-        node["dcterms:modified"] = _epoch_to_iso(ds["modified_at"])
-    if ds.get("published_at"):
-        node["dcterms:issued"] = _epoch_to_iso(ds["published_at"])
-        node["schema:datePublished"] = _epoch_to_iso(ds["published_at"])
+    for field, term in (
+        ("created_at", "dcterms:created"),
+        ("modified_at", "dcterms:modified"),
+        ("published_at", "dcterms:issued"),
+    ):
+        literal = time_literal(ds.get(field) or None, what=f"{field} of dataset {ds.get('id')}")
+        if literal:
+            node[term] = literal
+            if field == "published_at":
+                node["schema:datePublished"] = jsonld_literal(literal)
     techniques = [t for t in (ds.get("measurement_techniques") or []) if isinstance(t, str) and t.strip()]
     if techniques:
         node["schema:measurementTechnique"] = techniques
@@ -2178,19 +2203,6 @@ _TRANSFORMERS = {
     "equipment": _equipment_to_jsonld,
     "channel": _channel_to_jsonld,
 }
-
-
-def _epoch_to_iso(value):
-    """Records store times as Unix epoch ints; DCMI terms expect date literals.
-
-    Emitting the raw integer typed xsd:integer poisoned DCAT harvesters
-    (red-team W3.4). Non-numeric values pass through untouched.
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return value
-    import datetime as _dt
-
-    return _dt.datetime.fromtimestamp(value, tz=_dt.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
 def record_to_jsonld(record: dict, record_type: str, *, context: str = "url") -> dict:

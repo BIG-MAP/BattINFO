@@ -1,6 +1,6 @@
 """A test record body expanded against the records contexts keeps its conditions and end time.
 
-Each key of ``_MEASUREMENT_PARAMETER_TERMS`` but ``temperature`` is a term of the v1
+Each key of ``_MEASUREMENT_PARAMETER_TERMS`` not in ``UNMAPPED`` is a term of the v1
 context and of the assembled ``records.context.json``, expanding to the class the
 transform types the condition with, and ``ended_at`` expands to ``prov:endedAtTime``
 like ``started_at`` to ``prov:startedAtTime``. Expansion runs offline: the v1 URL
@@ -65,7 +65,9 @@ RATE_AND_DEPTH_IDS = [f"{key}-{unit}" for key, _, unit, _, _ in RATE_AND_DEPTH]
 
 # Table keys the contexts leave out. A temperature takes CelsiusTemperature or, in
 # kelvin, ThermodynamicTemperature (jsonld.temperature_class), and a term has one class.
-UNMAPPED = frozenset({"temperature"})
+# initial_state_of_charge has state_of_charge's class, so a record body that states
+# both would give one node two values with nothing to tell them apart.
+UNMAPPED = frozenset({"temperature", "initial_state_of_charge"})
 MAPPED = [key for key in _MEASUREMENT_PARAMETER_TERMS if key not in UNMAPPED]
 
 

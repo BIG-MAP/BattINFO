@@ -93,7 +93,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
     "prov:hadPrimarySource": {
       "@id": "https://www.example-instruments.test"
     },
-    "prov:generatedAtTime": "2025-06-15T15:06:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-06-15T15:06:40Z"
+    }
   }
 }
 ```

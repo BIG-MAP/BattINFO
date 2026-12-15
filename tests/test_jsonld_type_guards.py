@@ -188,8 +188,8 @@ def test_dcterms_dates_are_iso_datetime_not_epoch_ints() -> None:
         },
         "dataset",
     )
-    assert out["dcterms:created"] == "2026-02-22T00:00:00Z"
-    assert out["dcterms:modified"] == "2026-02-22T00:01:40Z"
+    assert out["dcterms:created"] == {"@type": "xsd:dateTime", "@value": "2026-02-22T00:00:00Z"}
+    assert out["dcterms:modified"] == {"@type": "xsd:dateTime", "@value": "2026-02-22T00:01:40Z"}
 
 
 def test_inline_context_is_the_versioned_hosted_context() -> None:

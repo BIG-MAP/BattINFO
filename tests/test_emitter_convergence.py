@@ -108,7 +108,8 @@ def test_resolver_cell_spec_emits_standard_vocab_provenance() -> None:
     assert prov["@type"] == "prov:Entity"
     assert prov["dcterms:type"] == "datasheet"
     assert prov["prov:hadPrimarySource"] == {"@id": "https://example.org/datasheets/anr26650m1-b.pdf"}
-    assert prov["prov:generatedAtTime"].startswith("2026-01-28T")
+    assert prov["prov:generatedAtTime"]["@type"] == "xsd:dateTime"
+    assert prov["prov:generatedAtTime"]["@value"].startswith("2026-01-28T")
     assert prov["dcterms:bibliographicCitation"].startswith("A123 Systems (2012)")
 
 

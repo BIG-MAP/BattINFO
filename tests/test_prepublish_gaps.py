@@ -405,7 +405,7 @@ def test_dataset_discovery_fields_survive_emission() -> None:
     assert out["schema:keywords"] == ["ocv", "graphite"]
     assert out["dcat:keyword"] == ["ocv", "graphite"]
     assert out["schema:datePublished"].startswith("2025-")
-    assert out["dcterms:issued"].startswith("2025-")
+    assert out["dcterms:issued"] == {"@type": "xsd:dateTime", "@value": out["schema:datePublished"]}
     assert out["schema:measurementTechnique"] == ["pseudo-OCV"]
     assert out["schema:measurementMethod"] == ["GITT"]
     assert out["schema:variableMeasured"][0]["schema:name"] == "voltage"

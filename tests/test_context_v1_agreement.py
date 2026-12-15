@@ -157,7 +157,6 @@ _RECORD_LAYER_TERMS = {
     "lower_voltage_limit": "LowerVoltageLimit",
     "voltage": "Voltage",
     "state_of_charge": "StateOfCharge",
-    "initial_state_of_charge": "StateOfCharge",
     "applied_pressure": "Pressure",
     "charging_p_rate": "ChargingPRate",
     "discharging_p_rate": "DischargingPRate",

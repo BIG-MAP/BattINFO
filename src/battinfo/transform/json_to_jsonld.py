@@ -4,15 +4,20 @@ import json
 import math
 import re
 import warnings
-from collections.abc import Mapping
-from datetime import datetime, timezone
+from collections.abc import Container, Mapping
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 from importlib import resources
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from battinfo._util import _citation_doi_from_url, is_real_number, registered_media_type
+from battinfo._util import (
+    _citation_doi_from_url,
+    is_real_number,
+    registered_media_type,
+    time_literal,
+    unix_to_iso,
+)
 from battinfo.entities import COMPONENT_FAMILIES, EntityKind, kind_for_doc
 from battinfo.validate.jsonld import validate_jsonld
 
@@ -215,6 +220,23 @@ def _entity_key(field: str, value: Any) -> str | None:
 def _entity_mapping(field: str, value: Any) -> dict[str, Any] | None:
     key = _entity_key(field, value)
     return None if key is None else _entity_type_map()[field][key]
+
+
+def _chemistry_text_node(value: Any, *, known: Container[str] | None = None) -> dict[str, Any] | None:
+    """A cell's chemistry as text, when no battery class states it, or ``None``.
+
+    The vocabulary types a recognised label (``Li-ion`` gives
+    LithiumIonBattery). The cell-spec schema takes any other label as a
+    literal, and this carries it: ``NMC622 | Graphite`` would otherwise reach
+    the graph nowhere. *known* names the classes the emitter can write, when it
+    leaves the others out.
+    """
+    if not isinstance(value, str) or not value.strip() or value.strip().lower() == "unknown":
+        return None
+    classes = (_entity_mapping("chemistry", value) or {}).get("battery_types", [])
+    if any(known is None or name in known for name in classes):
+        return None
+    return {"@type": "schema:PropertyValue", "schema:propertyID": "chemistry", "schema:value": value.strip()}
 
 
 def chemistry_lineage(value: Any) -> tuple[str, ...]:
@@ -859,12 +881,6 @@ def _converter_unit_token(unit: str | None) -> str | None:
         if token:
             return token
     return None
-
-
-def _epoch_to_iso8601(value: Any) -> str | None:
-    if not isinstance(value, (int, float)):
-        return None
-    return datetime.fromtimestamp(value, tz=timezone.utc).isoformat()
 
 
 def _profile_binding_target(path: str, default: str) -> str:
@@ -2054,12 +2070,9 @@ def _battery_to_jsonld(battery: dict[str, Any]) -> dict[str, Any]:
     battery_id = battery.get("id")
     if battery_id is not None:
         out["@id"] = battery_id
-    if chemistry and chem_entry is None:
-        out["schema:additionalProperty"] = {
-            "@type": "schema:PropertyValue",
-            "schema:propertyID": "chemistry",
-            "schema:value": chemistry,
-        }
+    chemistry_text = _chemistry_text_node(chemistry)
+    if chemistry_text is not None:
+        out["schema:additionalProperty"] = chemistry_text
 
     manufacturer = _agent_to_jsonld(battery.get("manufacturer"))
     if manufacturer:
@@ -2757,6 +2770,10 @@ def _descriptor_specification_to_jsonld(specification: dict[str, Any]) -> dict[s
     if specification.get("size_code"):
         battery[size_code_target] = specification["size_code"]
 
+    chemistry_text = _chemistry_text_node(specification.get("chemistry"))
+    if chemistry_text is not None:
+        battery["schema:additionalProperty"] = chemistry_text
+
     described = battery["isDescriptionFor"]
     _apply_specification_composition(described, specification)
 
@@ -2828,7 +2845,7 @@ def _descriptor_provenance_to_jsonld(provenance: dict[str, Any] | None) -> dict[
         node["schema:identifier"] = provenance["source_file"]
     if provenance.get("source_url"):
         node["schema:url"] = provenance["source_url"]
-    retrieved_at = _epoch_to_iso8601(provenance.get("retrieved_at"))
+    retrieved_at = unix_to_iso(provenance.get("retrieved_at"), what="retrieved_at of a record's provenance")
     if retrieved_at is not None:
         node["schema:dateModified"] = retrieved_at
     if provenance.get("workflow_version"):
@@ -3528,8 +3545,9 @@ def _parameter_file_node(item: Any) -> dict[str, Any] | None:
         detail = " ".join(str(part) for part in (check.get("tool"), check.get("detail")) if part)
         if detail:
             check_node["schema:description"] = detail
-        if isinstance(check.get("checked_at"), str):
-            check_node["dcterms:date"] = check["checked_at"]
+        checked_at = time_literal(check.get("checked_at"), what="checked_at of a file check")
+        if checked_at:
+            check_node["dcterms:date"] = checked_at
         checks.append(check_node)
     if checks:
         out["schema:additionalProperty"] = checks[0] if len(checks) == 1 else checks

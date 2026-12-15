@@ -288,7 +288,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2025-06-15T15:06:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-06-15T15:06:40Z"
+    }
   }
 }
 ```
@@ -396,6 +399,11 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:conformsTo": {
     "@id": "https://w3id.org/battinfo/spec/kxwy-5f5f-f682-hhch"
   },
+  "prov:startedAtTime": {
+    "@type": "xsd:dateTime",
+    "@value": "2025-06-15T15:06:40Z"
+  },
+  "schema:startTime": "2025-06-15T15:06:40Z",
   "schema:additionalProperty": [
     {
       "@type": "schema:PropertyValue",
@@ -419,7 +427,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "measurement",
-    "prov:generatedAtTime": "2025-06-15T15:06:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-06-15T15:06:40Z"
+    }
   }
 }
 ```
@@ -556,7 +567,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-03-18T05:20:00+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-03-18T05:20:00Z"
+    }
   }
 }
 ```
@@ -699,7 +713,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-06-18T10:24:04+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T10:24:04Z"
+    }
   }
 }
 ```
@@ -1485,7 +1502,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2025-05-03T00:00:00+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-05-03T00:00:00Z"
+    }
   }
 }
 ```
@@ -1695,7 +1715,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-06-18T10:24:04+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T10:24:04Z"
+    }
   }
 }
 ```
@@ -2799,7 +2822,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2025-05-03T00:00:00+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-05-03T00:00:00Z"
+    }
   }
 }
 ```
@@ -2970,7 +2996,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-06-18T10:24:04+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T10:24:04Z"
+    }
   }
 }
 ```
@@ -3172,7 +3201,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2025-05-03T00:00:00+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-05-03T00:00:00Z"
+    }
   }
 }
 ```
@@ -3325,7 +3357,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2025-09-10T10:26:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-09-10T10:26:40Z"
+    }
   }
 }
 ```
@@ -3403,7 +3438,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-06-18T10:24:04+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T10:24:04Z"
+    }
   }
 }
 ```
@@ -3530,7 +3568,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2025-09-10T10:26:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-09-10T10:26:40Z"
+    }
   }
 }
 ```
@@ -3647,7 +3688,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-06-18T10:24:04+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T10:24:04Z"
+    }
   }
 }
 ```

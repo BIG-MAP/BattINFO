@@ -275,7 +275,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "measurement",
-    "prov:generatedAtTime": "2025-06-15T15:06:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-06-15T15:06:40Z"
+    }
   }
 }
 ```
@@ -368,7 +371,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "catalog",
-    "prov:generatedAtTime": "2025-06-15T15:06:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-06-15T15:06:40Z"
+    }
   }
 }
 ```
@@ -433,8 +439,14 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcat:accessURL": {
     "@id": "https://example.org/dataset/nns1-gh5p-v5n1-td17"
   },
-  "dcterms:created": "2026-06-18T08:54:36Z",
-  "dcterms:modified": "2026-06-18T08:54:36Z",
+  "dcterms:created": {
+    "@type": "xsd:dateTime",
+    "@value": "2026-06-18T08:54:36Z"
+  },
+  "dcterms:modified": {
+    "@type": "xsd:dateTime",
+    "@value": "2026-06-18T08:54:36Z"
+  },
   "schema:measurementTechnique": [
     "cycling"
   ],
@@ -542,7 +554,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "measurement",
-    "prov:generatedAtTime": "2026-06-18T08:54:36+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T08:54:36Z"
+    }
   }
 }
 ```
@@ -595,12 +610,21 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcat:accessURL": {
     "@id": "https://example.org/dataset/c0hn-8mvq-3wtd-5xkp"
   },
-  "dcterms:created": "2026-06-18T08:54:36Z",
-  "dcterms:modified": "2026-06-18T08:54:36Z",
+  "dcterms:created": {
+    "@type": "xsd:dateTime",
+    "@value": "2026-06-18T08:54:36Z"
+  },
+  "dcterms:modified": {
+    "@type": "xsd:dateTime",
+    "@value": "2026-06-18T08:54:36Z"
+  },
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "catalog",
-    "prov:generatedAtTime": "2026-06-18T08:54:36+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T08:54:36Z"
+    }
   }
 }
 ```
@@ -650,8 +674,14 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcat:accessURL": {
     "@id": "https://example.org/dataset/nxv4-ecrt-9wnm-a2yt"
   },
-  "dcterms:created": "2026-06-18T10:27:48Z",
-  "dcterms:modified": "2026-06-18T10:27:48Z",
+  "dcterms:created": {
+    "@type": "xsd:dateTime",
+    "@value": "2026-06-18T10:27:48Z"
+  },
+  "dcterms:modified": {
+    "@type": "xsd:dateTime",
+    "@value": "2026-06-18T10:27:48Z"
+  },
   "schema:measurementTechnique": [
     "X-ray diffraction"
   ],
@@ -678,7 +708,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "measurement",
-    "prov:generatedAtTime": "2026-06-18T10:27:48+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T10:27:48Z"
+    }
   }
 }
 ```
