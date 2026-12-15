@@ -51,10 +51,10 @@ def unix_to_iso(ts: int | float | str | None, *, what: str = "a timestamp") -> s
     """An ISO 8601 UTC datetime for a Unix time in seconds.
 
     A string of digits is read as seconds, unless it has the length of an ISO
-    year, month or day written without hyphens (``2026``, ``202602``,
-    ``20260222``). That and any other string is returned as it is: a time a record gives in ISO 8601 (a deviation's
-    ``occurred_at`` may be one) needs no conversion. A number no date can be
-    made of, such as a time in milliseconds (past the year 9999 as seconds),
+    date written without hyphens (``2026``, ``202602``, ``2026053``,
+    ``20260222``). That and any other string is returned as it is: a time a
+    record gives in ISO 8601 (a deviation's ``occurred_at`` may be one) needs
+    no conversion. A number no date can be made of, such as a time in milliseconds (past the year 9999 as seconds),
     gives ``None`` with a warning that names *what* it is, so a graph leaves
     the time out rather than the record that holds it. Validation under the
     strict policy reports such a time (``semantic.timestamp_out_of_range``).
@@ -63,7 +63,7 @@ def unix_to_iso(ts: int | float | str | None, *, what: str = "a timestamp") -> s
         return None
     if isinstance(ts, str):
         text = ts.strip()
-        if not text.isdecimal() or len(text) in (4, 6, 8):
+        if not text.isdecimal() or len(text) in (4, 6, 7, 8):
             return text or None
         ts = int(text)
     try:

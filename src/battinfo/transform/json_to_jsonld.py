@@ -3545,8 +3545,9 @@ def _parameter_file_node(item: Any) -> dict[str, Any] | None:
         detail = " ".join(str(part) for part in (check.get("tool"), check.get("detail")) if part)
         if detail:
             check_node["schema:description"] = detail
-        if isinstance(check.get("checked_at"), str) and check["checked_at"].strip():
-            check_node["dcterms:date"] = time_literal(check["checked_at"], what="checked_at of a file check")
+        checked_at = time_literal(check.get("checked_at"), what="checked_at of a file check")
+        if checked_at:
+            check_node["dcterms:date"] = checked_at
         checks.append(check_node)
     if checks:
         out["schema:additionalProperty"] = checks[0] if len(checks) == 1 else checks
