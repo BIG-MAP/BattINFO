@@ -914,10 +914,11 @@ def test_a_release_may_hold_a_context_and_schemas(tmp_path: Path) -> None:
     "later",
     [
         _with(New="ex:Sample"),
+        _with(New={"@reverse": "ex:hasHolder"}),
         _with(**{"Dropped key": "ex:Sample"}),
         _with(Block={"@id": "ex:hasHolder", "@context": {**CONTEXT["Block"]["@context"], "More": "ex:Sample"}}),
     ],
-    ids=["a new term", "a key that was null", "a new term in a scoped context"],
+    ids=["a new term", "a new term read backwards", "a key that was null", "a new term in a scoped context"],
 )
 def test_a_later_context_may_add_terms(tmp_path: Path, later: dict) -> None:
     def_dir = _copy(tmp_path)
@@ -959,7 +960,8 @@ def _block(**changes: object) -> dict:
         (_with(Holder={"@id": "ex:hasHolder", "@type": "@id", "@container": "@set"}), "Holder"),
         (_with(Sample={"@id": "ex:Sample"}), "Sample"),
         (_with(Alias="@id"), "Alias"),
-        (_with(Backwards={"@reverse": "ex:hasHolder"}), "Backwards"),
+        (_with(**{"Dropped key": {"@reverse": "ex:hasHolder"}}), "Dropped key"),
+        (_with(Inner="@nest"), "Inner"),
         (_with(**{"Dropped key": "@value"}), "Dropped key"),
         (_with(Holder={"@id": "ex:hasHolder", "@type": "@id", "@context": {"Sample": None}}), "Holder > Sample"),
         (_block(Inner="ex:Sample"), "Block > Inner"),
@@ -1038,6 +1040,45 @@ def test_many_blocks_are_compared_in_a_moment() -> None:
 
     assert _changes(blocks(), blocks(More="ex:more")) == []
     assert "Block 5 > Block 3 > Own 5" in _changes(blocks(), blocks(**{"Own 5": "ex:more"}))
+
+
+def test_blocks_that_read_each_others_keys_in_too_many_ways_are_refused(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    names = [f"Block {i}" for i in range(14)]
+    scope = {n: {f"Size {i}": "ex:Sample", f"Size {(i + 1) % 14}": "ex:hasHolder"} for i, n in enumerate(names)}
+    context = {n: {"@id": "ex:hasHolder", "@context": keys} for n, keys in scope.items()}
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with(**context))
+    assert any("in too many combinations to check" in problem for problem in check.check(def_dir))
+    hidden = {n: {"@id": "ex:hasHolder", "@context": {**dict.fromkeys(names), **keys}} for n, keys in scope.items()}
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with(**hidden))
+    assert check.check(def_dir) == []
+
+
+def test_a_comparison_that_is_too_large_is_reported(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Each context is within the limit, and the two together are not."""
+
+    def blocks(**more: object) -> dict:
+        scope = {name: {f"Own {name}": "ex:Sample", **{f"{key} {name}": v for key, v in more.items()}} for name in "AB"}
+        blocks = {name: {"@id": "ex:hasHolder", "@context": keys} for name, keys in scope.items()}
+        return {"@context": {"ex": f"{ONTOLOGY}/", **blocks}}
+
+    def_dir = _copy(tmp_path)
+    _json(def_dir, "1000/1.0.0/context.jsonld", blocks())
+    _json(def_dir, "1000/1.1.0/context.jsonld", blocks(More="ex:Sample"))
+    assert check.check(def_dir) == []
+    monkeypatch.setattr(check, "MAX_STATES", 3)
+    (problem,) = check.check(def_dir)
+    assert problem.startswith("def/1000/1.1.0/context.jsonld: cannot be compared with release 1.0.0: its blocks define")
+
+
+def test_a_prefix_mapped_to_null_is_no_prefix_in_that_block(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    block = {"@id": "ex:hasHolder", "@context": {"ex": None, "K": "ex:Sample"}}
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with(Block=block))
+    assert any("Block > K: the prefix of 'ex:Sample' is not declared" in problem for problem in check.check(def_dir))
+    block["@context"]["ex"] = f"{ONTOLOGY}/"
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with(Block=block))
+    assert check.check(def_dir) == []
 
 
 def test_a_prefix_may_use_another_prefix(tmp_path: Path) -> None:

@@ -534,7 +534,9 @@ def _prefixes(context: dict[str, Any], outer: dict[str, str]) -> dict[str, str]:
     """The terms that shorten IRIs in *context*, each with its IRI in full; *outer* holds those around a scoped context.
 
     Such a term is mapped to a string that ends like a namespace, or marked @prefix. Its IRI may use another prefix.
+    A term that the scoped context defines otherwise, or maps to null, is no prefix in it.
     """
+    outer = {term: iri for term, iri in outer.items() if term not in context}
     found = {}
     for term, definition in context.items():
         if isinstance(definition, str) and definition.endswith(("/", "#", ":", "?")):
@@ -594,21 +596,23 @@ def _context_problems(context: dict[str, Any], space: str, subjects: Iterable[st
 
 
 _MISSING = object()
+MAX_STATES = 2000
 
 
 def _is_keyword(definition: Any) -> bool:
     """Whether a term stands for a JSON-LD keyword other than @nest, such as "Record": "@id"."""
     value = definition.get("@id") if isinstance(definition, dict) else definition
-    reverse = isinstance(definition, dict) and "@reverse" in definition
-    return reverse or (isinstance(value, str) and value.startswith("@") and value != "@nest")
+    return isinstance(value, str) and value.startswith("@") and value != "@nest"
 
 
 def _limits_value(definition: Any) -> bool:
     """Whether a processor refuses a whole document because the value of this key is, say, a number."""
     entry = definition if isinstance(definition, dict) else {"@id": definition}
     container = entry.get("@container") or []
-    return entry.get("@id") == "@nest" or not {"@language", "@id", "@type"}.isdisjoint(
-        [container] if isinstance(container, str) else container
+    return (
+        "@reverse" in entry
+        or entry.get("@id") == "@nest"
+        or not {"@language", "@id", "@type"}.isdisjoint([container] if isinstance(container, str) else container)
     )
 
 
@@ -635,12 +639,14 @@ def _context_changes(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
     A scoped context adds to the definitions around it, so what a key means depends on the keys it stands under. The
     two contexts are compared at the top and under every chain of keys that *old* defines. There, a key that *old*
     defines keeps its definition literally. Any other key may gain one, but not as an alias of a keyword such as @id,
-    which changes the node it stands in. A key that *old* maps to null can be in a document with any value, so its
-    definition may not be one that only takes an object. Where a key is null in its own scoped context, it may only
+    which changes the node it stands in. A key that *old* maps to null, or defines elsewhere only, can be in a
+    document with any value, so its definition may not be one that only takes an object. Where a key is null in its own scoped context, it may only
     get an IRI there: pyld and jsonld.js read the value of the outer key by the inner definition as well.
 
     Scoped contexts are followed under keys. One that a document brings in through @type holds for a single node
     and is not followed as such.
+
+    Raises ``ValueError`` when the blocks read each other's keys in more than ``MAX_STATES`` ways.
     """
     was, now = _places(old), _places(new)
     # The terms whose definition depends on the keys around them. The others are the same wherever they are defined.
@@ -660,11 +666,16 @@ def _context_changes(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
         state = (at[-1:], definitions)
         if state in seen:
             continue
+        if len(seen) == MAX_STATES:
+            raise ValueError(
+                "its blocks define the same keys and see each other's, in too many combinations to check; "
+                "map each block to null in the scoped contexts of the others"
+            )
         seen.add(state)
         for term in sorted(before.keys() | after.keys()):
             earlier, later = before.get(term, _MISSING), after.get(term, _MISSING)
             if earlier is _MISSING:
-                differs = _is_keyword(later)
+                differs = _is_keyword(later) or (term in was and _limits_value(later))
             elif earlier is None:
                 again = at[-1:] == (term,) and isinstance(later, dict) and later.keys() != {"@id"}
                 differs = later is not None and (
@@ -702,6 +713,10 @@ def _check_files(release: Release, vocabulary: Vocabulary, def_dir: Path) -> tup
                 problems.append(f"{where}: is not a JSON-LD 1.1 context: {refused}")
                 continue
             context = document["@context"]
+            try:
+                _context_changes(context, context)
+            except ValueError as exc:
+                problems.append(f"{where}: {exc}")
             problems += [f"{where}: {p}" for p in _context_problems(context, space, vocabulary.subjects, {})]
         else:
             address = f"{space}{release.version}/{path.name}"
@@ -747,7 +762,11 @@ def check(def_dir: Path = DEF_DIR) -> list[str]:
             if "-" not in release.version and not in_files:
                 beside = f"def/{prefix}/{release.version}/{CONTEXT_FILE}"
                 for version, earlier in contexts.items():
-                    changed = [] if context is None else _context_changes(earlier, context)
+                    try:
+                        changed = [] if context is None else _context_changes(earlier, context)
+                    except ValueError as exc:
+                        problems.append(f"{beside}: cannot be compared with release {version}: {exc}")
+                        break
                     if context is not None and not changed:
                         continue
                     if _is_backport(version, release.version):

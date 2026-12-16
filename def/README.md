@@ -28,9 +28,14 @@ A release goes live on the next deploy of the documentation from `main`, a few m
 - Each class, property, individual, concept and concept scheme has an English label (`rdfs:label` or `skos:prefLabel` with `@en`) and a definition (`skos:definition` or `rdfs:comment`). A concept scheme may use `dcterms:title` and `dcterms:description` instead.
 - A vocabulary defines terms only under its own `https://w3id.org/battinfo/def/{prefix}/`.
 - A release may hold a JSON-LD context, `context.jsonld`, with one `@context` object. It holds term definitions and `@version` only, scoped contexts included, and names no other context. Every IRI is absolute, starting with a scheme and `//`, or uses a prefix the context declares. The terms it uses from the vocabulary are defined in the same release.
-- Once a final release has a context, each final release that sorts above it has one too. A later context may add keys and define a key that was mapped to `null`. It leaves every other definition literally as it was, under whatever keys it is read, and adds no new alias of a keyword such as `@id`. A key that was `null` does not become `@nest` or a map by language, id or type, which would refuse a plain value. A document that uses only the keys of a context then keeps all its statements when it is read with a later one. A pre-release binds no later release, so name its context only while testing.
+- Once a final release has a context, each final release that sorts above it has one too. A later context may add keys and define a key that was mapped to `null`. It leaves every other definition literally as it was, also where one block stands inside another, and adds no new alias of a keyword such as `@id`. A key that was `null` does not become `@nest`, a `@reverse` property or a `@container` of `@language`, `@id` or `@type`, because those refuse a plain value. A document that uses only the keys of a context then keeps all its statements when it is read with a later one. A pre-release binds no later release, so name its context only while testing.
 - That promise is about keys. It does not cover a value that a later context reads as a prefix or a term it added, what stands under a key that was `null`, or a scoped context that a document brings in through `@type`.
-- A scoped context also sees the keys defined around it. Map those that have no place in a block to `null` in its scoped context. Without that, a later release cannot add a key to one block if another block defines the same key in another way.
+- A scoped context also sees the keys defined around it. In the first final release, map the blocks and keys that have no place in a block to `null` in its scoped context, but not the prefixes it uses. A later release may not add such a `null`, and without it cannot add a key to one block if another block defines the same key in another way. Two blocks that hide each other:
+
+  ```json
+  "Housing": {"@id": "ex:housing", "@context": {"Housing": null, "Tab": null, "Size": "ex:housingSize"}},
+  "Tab": {"@id": "ex:tab", "@context": {"Housing": null, "Tab": null}}
+  ```
 - A release may hold JSON Schemas, named `{name}.schema.json`. The `$id` of each is its address, `https://w3id.org/battinfo/def/{prefix}/{X.Y.Z}/{name}.schema.json`.
 
 ## Licence
