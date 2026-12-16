@@ -77,14 +77,7 @@ Emitted by `record_to_jsonld`, hosted-context mode.
 
 ```json
 {
-  "@context": [
-    "https://w3id.org/emmo/domain/battery/context",
-    {
-      "schema": "https://schema.org/",
-      "dcterms": "http://purl.org/dc/terms/",
-      "battinfo": "https://w3id.org/battinfo/"
-    }
-  ],
+  "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": [
     "Description",
     "schema:ProductModel",
@@ -178,14 +171,7 @@ Emitted by `record_to_jsonld`, hosted-context mode.
 
 ```json
 {
-  "@context": [
-    "https://w3id.org/emmo/domain/battery/context",
-    {
-      "schema": "https://schema.org/",
-      "dcterms": "http://purl.org/dc/terms/",
-      "battinfo": "https://w3id.org/battinfo/"
-    }
-  ],
+  "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": "Separator",
   "@id": "https://w3id.org/battinfo/id/1001/separator/7d9k-2m4p-8t3x-6nq5",
   "schema:isVariantOf": {
@@ -231,14 +217,7 @@ Emitted by `record_to_jsonld`, hosted-context mode.
 
 ```json
 {
-  "@context": [
-    "https://w3id.org/emmo/domain/battery/context",
-    {
-      "schema": "https://schema.org/",
-      "dcterms": "http://purl.org/dc/terms/",
-      "battinfo": "https://w3id.org/battinfo/"
-    }
-  ],
+  "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": [
     "Description",
     "schema:ProductModel",
@@ -322,14 +301,7 @@ Emitted by `record_to_jsonld`, hosted-context mode.
 
 ```json
 {
-  "@context": [
-    "https://w3id.org/emmo/domain/battery/context",
-    {
-      "schema": "https://schema.org/",
-      "dcterms": "http://purl.org/dc/terms/",
-      "battinfo": "https://w3id.org/battinfo/"
-    }
-  ],
+  "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": [
     "Description",
     "schema:ProductModel",
