@@ -6722,7 +6722,7 @@ class AuthoringWorkspace:
         outcome list instead.  Returns a list of per-record outcome dicts (``ok``,
         ``status``, ``error``, ``iri`` …).  No git or filesystem dependency.
 
-        A cell spec or parameter set is sent with its own JSON-LD
+        Each record is sent with its own JSON-LD
         (:func:`battinfo.jsonld.record_to_jsonld`) as ``resource.record_jsonld``,
         so the registry can serve the record's statements at its IRI. A record
         that cannot be exported fails like an invalid one, before anything is
@@ -10044,6 +10044,7 @@ class AuthoringWorkspace:
             electrode_role_links,
             funding_to_jsonld,
             schema_checksum_terms,
+            test_node_types,
             test_period_terms,
             test_protocol_node,
         )
@@ -10371,7 +10372,7 @@ class AuthoringWorkspace:
 
                     if cell_id:
                         tnode: dict = {
-                            "@type": ["BatteryTest", "schema:Action", "prov:Activity"],
+                            "@type": test_node_types(test.get("kind")),
                             "@id": test_iri,
                             "hasTestObject": {"@id": cell_id},  # domain-battery: physical object tested
                             # PROV mirror of hasTestObject so a PROV-only consumer
@@ -14377,11 +14378,9 @@ def _point_source_url_at_public_copy(record: dict, public_url_for: Callable[[obj
 def _record_jsonld_error(record: dict, subdir: str) -> str | None:
     """Why *record*, saved in the folder *subdir*, cannot be exported as the JSON-LD its submission carries.
 
-    ``None`` when it can, or when its kind carries none (the kinds are
-    ``api._staging._RECORD_JSONLD_KINDS``; the folder's kind comes from the
-    entity registry). :meth:`AuthoringWorkspace.submit` asks before anything
-    is sent, so such a record stops the batch there rather than part way
-    through it.
+    ``None`` when it can, or when the folder is no record kind's.
+    :meth:`AuthoringWorkspace.submit` asks before anything is sent, so such a
+    record stops the batch there rather than part way through it.
     """
     kind = next((kind for kind in ENTITY_KINDS if kind.subdir == subdir), None)
     if kind is None:

@@ -50,6 +50,44 @@ def test_protocol_types_itself_with_its_method_class() -> None:
     assert "PseudoOpenCircuitVoltageMethod" in pocv["@type"]
 
 
+@pytest.mark.parametrize(
+    ("kind", "method_class"),
+    [
+        ("rpt", "ReferencePerformanceTest"),
+        ("calendar_ageing", "StorageTest"),
+        ("sem", "ScanningElectronMicroscopy"),
+        ("capacity_check", "CapacityTest"),
+    ],
+)
+def test_a_protocol_and_its_tests_share_the_class_of_their_kind(kind: str, method_class: str) -> None:
+    protocol = bi_jsonld.test_protocol_node({"test_spec": {"id": "https://example.org/p", "kind": kind}})
+    assert protocol["@type"] == ["prov:Plan", "schema:HowTo", method_class]
+    assert bi_jsonld.test_node_types(kind) == ["BatteryTest", method_class, "schema:Action", "prov:Activity"]
+
+
+@pytest.mark.parametrize("kind", ["dcir", "characterization", "wltp", "other", None])
+def test_a_kind_with_no_published_class_leaves_a_plain_battery_test(kind: str | None) -> None:
+    assert bi_jsonld.test_node_types(kind) == ["BatteryTest", "schema:Action", "prov:Activity"]
+
+
+def test_every_emitter_types_a_test_by_its_kind() -> None:
+    from battinfo.api._resolver import _resolver_jsonld  # noqa: PLC0415
+    from battinfo.publication import _test_jsonld_node  # noqa: PLC0415
+
+    record = {
+        "test": {
+            "id": "https://w3id.org/battinfo/test/0rp6-kncv-cyem-qwcd",
+            "name": "T",
+            "kind": "rpt",
+            "cell_id": "https://w3id.org/battinfo/cell/0rp6-kncv-cyem-qwcd",
+        }
+    }
+    expected = bi_jsonld.test_node_types("rpt")
+    assert record_to_jsonld(record, "test")["@type"] == expected
+    assert _resolver_jsonld(record)["@type"] == expected
+    assert _test_jsonld_node(record, "https://w3id.org/battinfo/dataset/0rp6-kncv-cyem-qwcd")["@type"] == expected
+
+
 def test_unmapped_kind_keeps_the_plan_node_untyped() -> None:
     assert bi_jsonld.test_method_class("some-bespoke-procedure") is None
     node = bi_jsonld.test_protocol_node({"test_spec": {"id": "https://example.org/p", "kind": "other"}})

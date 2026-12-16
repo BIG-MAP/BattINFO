@@ -149,8 +149,9 @@ def _load_test_method_context_terms() -> dict:
     return {t: db[t] for t in wanted if t in db}
 
 
-# Test-protocol ``kind`` -> characterisation-method class prefLabel. Only kinds whose
-# method has a published class are mapped; anything else keeps the untyped plan node.
+# Test and test-protocol ``kind`` -> test or characterisation-method class prefLabel.
+# Only kinds with a published class are mapped. A test of any other kind is a plain
+# BatteryTest, and a protocol an untyped plan node.
 # Every prefLabel below is verified against domain-electrochemistry 0.39.0 (which
 # imports chameo) and resolves in the bundled domain-battery context.
 TEST_METHOD_CLASS: dict[str, str] = {
@@ -164,6 +165,10 @@ TEST_METHOD_CLASS: dict[str, str] = {
     "rate_capability": "CRateTest",
     "capacity_check": "CapacityTest",
     "formation": "FormationCycling",
+    "rpt": "ReferencePerformanceTest",
+    # Measured as the capacity or another quantity lost after storage under stated conditions.
+    "calendar_ageing": "StorageTest",
+    "sem": "ScanningElectronMicroscopy",
 }
 
 
@@ -183,6 +188,16 @@ def test_method_class(kind: Any) -> str | None:
     cls = TEST_METHOD_CLASS.get(key)
     # Only offer a class the bundled context can actually resolve.
     return cls if cls in TEST_METHOD_CONTEXT_TERMS else None
+
+
+def test_node_types(kind: Any) -> list[str]:
+    """The ``@type`` of a test node: ``BatteryTest``, then the class its ``kind`` names.
+
+    Shared by every emitter of a test, so that a query for one method finds the
+    tests of a record export, a deposit and the resolver alike.
+    """
+    method_class = test_method_class(kind)
+    return ["BatteryTest", *([method_class] if method_class else []), "schema:Action", "prov:Activity"]
 
 
 def step_emmo_class(mode: str, direction: str | None) -> str | None:
@@ -1364,7 +1379,8 @@ def test_to_jsonld(record: dict) -> dict:
     """Transform a test record dict to JSON-LD.
 
     Standard vocabularies only (IDENTIFIER_POLICY.md section 14): the test is a
-    ``BatteryTest`` / ``schema:Action`` / ``prov:Activity``; its kind is a
+    ``BatteryTest`` / ``schema:Action`` / ``prov:Activity``; its kind is a class
+    beside them where one is published (``test_node_types``) and always a
     ``schema:additionalType``, the instrument a ``schema:instrument``, the
     protocol name a ``schema:measurementTechnique`` (the term the round-trip
     importer already reads — ``schema:name`` carries the test's own name), the
@@ -1377,7 +1393,7 @@ def test_to_jsonld(record: dict) -> dict:
 
     node: dict = {
         "@context": _CONTEXT_INLINE,
-        "@type": ["BatteryTest", "schema:Action", "prov:Activity"],
+        "@type": test_node_types(test.get("kind")),
         "@id": test.get("id", ""),
         "schema:name": test.get("name"),
         "schema:additionalType": test.get("kind"),
@@ -1850,27 +1866,10 @@ def _material_to_jsonld(record: dict) -> dict:
     """Transform a material-spec or material (instance) record to JSON-LD.
 
     Delegates to the domain-battery emitter (EMMO-typed node with
-    properties-with-conditions) and returns the single node with its context.
-    """
-    from battinfo.transform.json_to_jsonld import to_jsonld
-
-    doc = to_jsonld(record, target="domain-battery")
-    graph = doc.get("@graph") or []
-    node = dict(graph[0]) if graph else {}
-    return {"@context": doc.get("@context"), **node}
-
-
-def _parameter_set_to_jsonld(record: dict) -> dict:
-    """Transform a parameter-set record (claim batch) to JSON-LD.
-
-    Same delegation as materials: the domain-battery emitter builds the
-    schema:Dataset claim node (scalar claims as EMMO-typed hasProperty
-    quantities, curves/expressions under schema:variableMeasured, the target
-    on schema:about). Unlike materials, the node carries the RECORDS context
-    (inline dict, swapped for the hosted v1 URL in ``context="url"`` mode):
-    parameter-set records are the payload the BPX "Metadata" seam embeds, so
-    they must expand against the same versioned vocabulary every other
-    published record uses — not the live EMMO context, which can drift.
+    properties-with-conditions) and returns the single node with the RECORDS
+    context (inline dict, swapped for the hosted v1 URL in ``context="url"``
+    mode), as every other record has: the registry reads a record's JSON-LD
+    with that context only, and the live EMMO context can drift.
     """
     from battinfo.transform.cell_spec_node import label_to_compact
     from battinfo.transform.json_to_jsonld import to_jsonld
@@ -1878,9 +1877,19 @@ def _parameter_set_to_jsonld(record: dict) -> dict:
     doc = to_jsonld(record, target="domain-battery")
     graph = doc.get("@graph") or []
     node = dict(graph[0]) if graph else {}
-    context: dict = dict(_CONTEXT_INLINE)
-    context.update(label_to_compact())
-    return {"@context": context, **node}
+    return {"@context": {**_CONTEXT_INLINE, **label_to_compact()}, **node}
+
+
+def _parameter_set_to_jsonld(record: dict) -> dict:
+    """Transform a parameter-set record (claim batch) to JSON-LD.
+
+    Same delegation and context as materials: the domain-battery emitter
+    builds the schema:Dataset claim node (scalar claims as EMMO-typed
+    hasProperty quantities, curves/expressions under schema:variableMeasured,
+    the target on schema:about). Parameter-set records are also the payload
+    the BPX "Metadata" seam embeds.
+    """
+    return _material_to_jsonld(record)
 
 
 # Same delegation for component spec/instance records (electrode, separator, …).
@@ -2264,11 +2273,6 @@ def record_to_jsonld(record: dict, record_type: str, *, context: str = "url") ->
     if isinstance(body, Mapping):
         add_handle_identifier(node, body.get("handle"))
     # Funding (workspace grant) → schema:funding/Grant, for EVERY record kind.
-    # Material and component nodes carry a domain-battery context rather than the
-    # records context, but that context declares the same `schema:` and
-    # `dcterms:` prefixes, so the attribution ws.save stamps onto them survives
-    # into their linked data too — a record whose attribution is stamped but
-    # never emitted is attribution nobody can read.
     grant = funding_to_jsonld(record.get("funding"))
     if grant is not None:
         node["schema:funding"] = grant
@@ -2285,15 +2289,12 @@ def record_to_jsonld(record: dict, record_type: str, *, context: str = "url") ->
         if license_value is not None:
             node["dcterms:license"] = license_value
     if context == "url" and isinstance(node.get("@context"), dict):
-        # Swap the inline records context for the hosted reference. Only the
-        # records-context nodes (a dict @context) are affected; material/component
-        # nodes carry a domain-battery context and are left as-is.
+        # Swap the inline records context for the hosted reference.
         ctx_value = _url_context_with_overrides(node["@context"], node)
         node = {"@context": ctx_value, **{k: v for k, v in node.items() if k != "@context"}}
     # Every record kind: a bare @type must be a class the document's own
     # context defines (the bundled v1 plus any local patch in "url" mode, the
-    # inline context in "inline" mode, the EMMO context of a material or
-    # component). Any other token would expand relative to wherever the file
+    # inline context in "inline" mode). Any other token would expand relative to wherever the file
     # is read, so the document is refused here rather than published.
     from battinfo.validate.jsonld import type_term_issues  # noqa: PLC0415
 

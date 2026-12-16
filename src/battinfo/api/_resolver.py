@@ -28,7 +28,7 @@ from battinfo.api._shared import (
     _validate_publication_artifact,
 )
 from battinfo.entities import is_dashed_uid
-from battinfo.jsonld import dataset_series_edges, electrode_role_links, schema_checksum_terms
+from battinfo.jsonld import dataset_series_edges, electrode_role_links, schema_checksum_terms, test_node_types
 from battinfo.transform.cell_spec_node import build_cell_spec_node
 from battinfo.validate.core import DEFAULT_POLICY, ValidationPolicy
 
@@ -416,7 +416,7 @@ def _resolver_jsonld(doc: dict[str, Any]) -> dict[str, Any]:
         out = {
             "@context": context,
             "@id": entity_iri,
-            "@type": ["BatteryTest", "schema:Action", "prov:Activity"],
+            "@type": test_node_types(test.get("kind")),
             "schema:identifier": uid,
             "schema:name": test.get("name"),
             # EMMO-native: the battery cell is an input to the test

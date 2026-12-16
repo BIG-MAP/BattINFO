@@ -239,28 +239,25 @@ def test_record_to_jsonld_refuses_an_undefined_type_for_every_kind(
         record_to_jsonld(record, kind, context=mode)
 
 
-def test_record_to_jsonld_checks_a_material_against_its_emmo_context(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A material document carries the EMMO context, so a class only v1
-    defines is undefined there, while a cell spec (v1) may use it."""
+@pytest.mark.parametrize("mode", ["url", "inline"])
+@pytest.mark.parametrize("kind", ["material-spec", "electrode-spec", "cell-spec"])
+def test_every_record_is_checked_against_the_records_context(
+    monkeypatch: pytest.MonkeyPatch, kind: str, mode: str
+) -> None:
+    """A material or component names the records context as a cell spec does: a
+    class v1 defines is fine in each, and one only the EMMO context defines in none."""
+    original = jsonld_module._TRANSFORMERS[kind]
+    token = "Grant"
 
-    def add_type(kind: str, token: str) -> None:
-        original = jsonld_module._TRANSFORMERS[kind]
+    def emit(record: dict) -> dict:
+        return {**original(record), "hasPart": {"@type": token}}
 
-        def emit(record: dict) -> dict:
-            node = original(record)
-            node["hasPart"] = {"@type": token}
-            return node
-
-        monkeypatch.setitem(jsonld_module._TRANSFORMERS, kind, emit)
-
-    material = json.loads(next(iter(sorted((EXAMPLES / "material-spec").glob("*.json")))).read_text(encoding="utf-8"))
-    cell = json.loads(next(iter(sorted((EXAMPLES / "cell-spec").glob("*.json")))).read_text(encoding="utf-8"))
-    add_type("material-spec", "Grant")
-    add_type("cell-spec", "Grant")
-    with pytest.raises(ValueError, match=r"'Grant'"):
-        record_to_jsonld(material, "material-spec")
-    for mode in ("url", "inline"):
-        assert record_to_jsonld(cell, "cell-spec", context=mode)["hasPart"] == {"@type": "Grant"}
+    monkeypatch.setitem(jsonld_module._TRANSFORMERS, kind, emit)
+    record = json.loads(sorted((EXAMPLES / kind).glob("*.json"))[0].read_text(encoding="utf-8"))
+    assert record_to_jsonld(record, kind, context=mode)["hasPart"] == {"@type": "Grant"}
+    token = "AlphaSpectrometry"
+    with pytest.raises(ValueError, match=r"'AlphaSpectrometry'"):
+        record_to_jsonld(record, kind, context=mode)
 
 
 @pytest.mark.parametrize("mode", ["url", "inline"])

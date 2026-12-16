@@ -563,6 +563,7 @@ export const showcase: {
       "@context": "https://w3id.org/battinfo/context/records/v1.json",
       "@type": [
         "BatteryTest",
+        "CapacityTest",
         "schema:Action",
         "prov:Activity"
       ],

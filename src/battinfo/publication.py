@@ -51,7 +51,7 @@ from battinfo.entities import (
     stable_uid,
     test_identity_seed,
 )
-from battinfo.jsonld import dataset_series_edges, electrode_role_links, schema_checksum_terms
+from battinfo.jsonld import dataset_series_edges, electrode_role_links, schema_checksum_terms, test_node_types
 from battinfo.namespace import (
     BATTINFO_ROOT,
     DEFAULT_RECORD_BASE,
@@ -1209,7 +1209,7 @@ def _test_jsonld_node(test_record: Mapping[str, Any], dataset_id: str) -> dict[s
     dataset_ref = {"@id": dataset_id}
     node: dict[str, Any] = {
         "@id": test["id"],
-        "@type": ["BatteryTest", "schema:Action", "prov:Activity"],
+        "@type": test_node_types(test.get("kind")),
         "schema:identifier": test.get("identifier"),
         "schema:name": test.get("name"),
         "schema:description": description_value,

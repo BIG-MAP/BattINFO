@@ -511,6 +511,7 @@ export const jsonldGallery: {
       "@context": "https://w3id.org/battinfo/context/records/v1.json",
       "@type": [
         "BatteryTest",
+        "CyclingTest",
         "schema:Action",
         "prov:Activity"
       ],
