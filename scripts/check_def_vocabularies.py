@@ -636,7 +636,8 @@ def _context_changes(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
     two contexts are compared at the top and under every chain of keys that *old* defines. There, a key that *old*
     defines keeps its definition literally. Any other key may gain one, but not as an alias of a keyword such as @id,
     which changes the node it stands in. A key that *old* maps to null can be in a document with any value, so its
-    definition may not be one that only takes an object.
+    definition may not be one that only takes an object. Where a key is null in its own scoped context, it may only
+    get an IRI there: pyld and jsonld.js read the value of the outer key by the inner definition as well.
 
     Scoped contexts are followed under keys. One that a document brings in through @type holds for a single node
     and is not followed as such.
@@ -652,27 +653,30 @@ def _context_changes(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
     ]
     changed: dict[tuple[str, int, int], str] = {}
     seen = set()
-    todo = deque([(old, new, "")])
+    todo: deque[tuple[dict[str, Any], dict[str, Any], tuple[str, ...]]] = deque([(old, new, ())])
     while todo:
         before, after, at = todo.popleft()
-        state = tuple(id(terms.get(term, _MISSING)) for terms in (before, after) for term in varying)
+        definitions = tuple(id(terms.get(term, _MISSING)) for terms in (before, after) for term in varying)
+        state = (at[-1:], definitions)
         if state in seen:
             continue
         seen.add(state)
         for term in sorted(before.keys() | after.keys()):
             earlier, later = before.get(term, _MISSING), after.get(term, _MISSING)
-            where = f"{at} > {term}" if at else term
             if earlier is _MISSING:
                 differs = _is_keyword(later)
             elif earlier is None:
-                differs = later is _MISSING or (later is not None and (_is_keyword(later) or _limits_value(later)))
+                again = at[-1:] == (term,) and isinstance(later, dict) and later.keys() != {"@id"}
+                differs = later is not None and (
+                    later is _MISSING or _is_keyword(later) or _limits_value(later) or again
+                )
             else:
                 (own, inside), (later_own, later_inside) = _split(earlier), _split(later)
                 differs = own != later_own
                 if not differs and (inside or later_inside):
-                    todo.append(({**before, **inside}, {**after, **later_inside}, where))
+                    todo.append(({**before, **inside}, {**after, **later_inside}, (*at, term)))
             if differs:
-                changed.setdefault((term, id(earlier), id(later)), where)
+                changed.setdefault((term, id(earlier), id(later)), " > ".join((*at, term)))
     return list(changed.values())
 
 

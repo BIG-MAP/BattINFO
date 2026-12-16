@@ -999,6 +999,18 @@ A_B = {
         ({"Z": None}, {"Z": {"@id": "ex:z", "@container": "@language"}}, "Z"),
         ({"Z": None}, {"Z": {"@id": "ex:z", "@container": ["@id", "@set"]}}, "Z"),
         ({"Z": None, "Y": "ex:y"}, {"Z": {"@id": "ex:z", "@container": "@type"}}, "Z"),
+        # pyld and jsonld.js read {"A": {"Size": 1}} with the second A's scoped context too
+        (
+            {"A": {"@id": "ex:a", "@context": {"A": None, "Size": "ex:size"}}},
+            {"A": {"@id": "ex:a", "@context": {"A": {"@id": "ex:a", "@context": {"Size": "ex:b"}}, "Size": "ex:size"}}},
+            "A > A",
+        ),
+        # and "text" in {"A": "text"} as an IRI
+        (
+            {"A": {"@id": "ex:a", "@context": {"A": None}}},
+            {"A": {"@id": "ex:a", "@context": {"A": {"@id": "ex:a", "@type": "@id"}}}},
+            "A > A",
+        ),
     ],
 )
 def test_a_key_is_compared_under_the_keys_it_can_stand_under(old: dict, changes: dict, key: str) -> None:
