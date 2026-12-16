@@ -27,8 +27,8 @@ A release goes live on the next deploy of the documentation from `main`, a few m
 - Every IRI that a release describes under `def/{prefix}/` is in each later release, so a backport (such as 1.2.1 after 1.3.0) adds only terms that the later releases already have.
 - Each class, property, individual, concept and concept scheme has an English label (`rdfs:label` or `skos:prefLabel` with `@en`) and a definition (`skos:definition` or `rdfs:comment`). A concept scheme may use `dcterms:title` and `dcterms:description` instead.
 - A vocabulary defines terms only under its own `https://w3id.org/battinfo/def/{prefix}/`.
-- A release may hold a JSON-LD context, `context.jsonld`, with one `@context` object. The terms it uses from the vocabulary are defined in the same release.
-- Once a final release has a context, each later final release has one too. A later context may add terms and define a key that was mapped to `null`. It never drops or redefines a term, so a document read with a later context keeps all its statements.
+- A release may hold a JSON-LD context, `context.jsonld`, with one `@context` object. It holds term definitions and `@version` only, scoped contexts included, and names no other context. Every IRI is absolute or uses a prefix the context declares. The terms it uses from the vocabulary are defined in the same release.
+- Once a final release has a context, each final release that sorts above it has one too. A later context may add keys and define a key that was mapped to `null`. It leaves every other definition literally as it was, hides none of them inside a scoped context, and adds no new alias of a keyword such as `@id`. A document that uses only the keys of a context then keeps all its statements when it is read with a later one. A pre-release binds no later release, so name its context only while testing.
 - A release may hold JSON Schemas, named `{name}.schema.json`. The `$id` of each is its address, `https://w3id.org/battinfo/def/{prefix}/{X.Y.Z}/{name}.schema.json`.
 
 ## Licence

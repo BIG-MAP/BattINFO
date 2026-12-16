@@ -29,12 +29,16 @@ also hold a JSON-LD context, ``context.jsonld``, and JSON Schemas,
   sorts above it, and stays owl:deprecated once it is: a term is deprecated,
   never removed. A term that only a backport (a patch release of an older
   line) adds is reported on the backport;
-* that a context.jsonld is a JSON object holding one @context object, that each
-  IRI it uses under def/{prefix}/ is a subject of the same release, and that a
-  final release repeats the context of each earlier final release, with every
-  term defined as it was there. It may add terms, so a document read with a
-  later context keeps all its statements. A backport is compared with the
-  releases that sort below it only;
+* that a context.jsonld is a JSON object holding one @context object that a
+  JSON-LD 1.1 processor accepts without fetching anything, with term
+  definitions and @version only, whose IRIs are absolute or use a declared
+  prefix, and that each IRI it uses under def/{prefix}/ is a subject of the
+  same release;
+* that a final release repeats the context of each final release that sorts
+  below it, a backport included, with every key defined as it was there. It may
+  add keys and define one that was null, but a new key neither hides a
+  definition around it nor stands for a keyword such as @id. Pre-releases are
+  not compared;
 * that a {name}.schema.json is a JSON object with a $schema, whose $id is its
   address, .../def/{prefix}/{X.Y.Z}/{name}.schema.json.
 
@@ -53,7 +57,7 @@ The exit status is 0 when every check passes, 1 when one fails, with one line
 per problem, and 2 when REF is not a commit of the repository.
 
 ``build_def_site.py --merge`` imports this module in the docs deploy job, which
-has neither rdflib nor battinfo, so both are imported only where they are used.
+has neither rdflib, pyld nor battinfo, so they are imported only where they are used.
 """
 
 from __future__ import annotations
@@ -510,51 +514,117 @@ def _read_object(path: Path) -> dict[str, Any]:
     return value
 
 
-def _context_iris(context: dict[str, Any], prefixes: dict[str, str]) -> set[str]:
-    """Every IRI that the term definitions of *context* name, those of its scoped contexts included."""
-    prefixes = {**prefixes, **{k: v for k, v in context.items() if isinstance(v, str) and v.endswith(("/", "#"))}}
-    iris: set[str] = set()
+def _validated_by_pyld(context: dict[str, Any]) -> str | None:
+    """Why a JSON-LD 1.1 processor refuses *context*, or None. Nothing is fetched."""
+    from pyld import jsonld
+
+    def refuse(url: str, _options: object = None) -> dict[str, Any]:
+        raise ValueError(f"it names the remote context {url}")
+
+    try:
+        jsonld.expand({"@context": context}, {"documentLoader": refuse})
+    except (jsonld.JsonLdError, ValueError, TypeError, AttributeError) as exc:
+        text = str(exc.__cause__ or exc) if not isinstance(exc, jsonld.JsonLdError) else str(exc.args[0])
+        return " ".join(text.split())[:200]
+    return None
+
+
+def _prefixes(context: dict[str, Any]) -> dict[str, str]:
+    """The terms of *context* that shorten IRIs: those mapped to a string that ends like a namespace, or marked @prefix."""
+    found = {}
     for term, definition in context.items():
-        if term.startswith("@") or definition is None:
+        if isinstance(definition, str) and definition.endswith(("/", "#", ":", "?")):
+            found[term] = definition
+        elif (
+            isinstance(definition, dict)
+            and definition.get("@prefix") is True
+            and isinstance(definition.get("@id"), str)
+        ):
+            found[term] = definition["@id"]
+    return found
+
+
+def _context_problems(context: dict[str, Any], space: str, subjects: Iterable[str], outer: dict[str, str]) -> list[str]:
+    """Every way the term definitions of *context*, and of its scoped contexts, break the rules of def/README.md."""
+    prefixes = {**outer, **_prefixes(context)}
+    problems = []
+    for term, definition in context.items():
+        if term.startswith("@"):
+            if term != "@version":
+                problems.append(f"sets {term}; a context holds term definitions and @version only")
             continue
-        if isinstance(definition, str):
-            named = [definition] if term not in prefixes else []
-        else:
-            named = [definition.get(key) for key in ("@id", "@type", "@reverse", "@index")]
-            scoped = definition.get("@context")
-            for nested in scoped if isinstance(scoped, list) else [scoped]:
-                if isinstance(nested, dict):
-                    iris |= _context_iris(nested, prefixes)
+        if definition is None:
+            continue
+        entry = {"@id": definition} if isinstance(definition, str) else definition
+        named = [entry.get("@id", entry.get("@reverse", term)), entry.get("@type"), entry.get("@index")]
         for value in named:
-            if isinstance(value, str) and ":" in value:
-                head, _, tail = value.partition(":")
-                iris.add(prefixes[head] + tail if head in prefixes and not tail.startswith("//") else value)
-    return iris
+            if value is None or value.startswith("@"):
+                continue
+            head, colon, tail = value.partition(":")
+            if value is named[2] and not colon:
+                continue  # @index names a term of the context
+            if not colon:
+                problems.append(f"{term}: {value!r} is not an IRI")
+            elif tail.startswith("//"):
+                iri = value
+            elif head in prefixes:
+                iri = prefixes[head] + tail
+            else:
+                problems.append(f"{term}: the prefix of {value!r} is not declared")
+                continue
+            if colon and iri.startswith(space) and iri != space and iri not in subjects:
+                problems.append(f"{term}: uses <{iri}>, which this release does not define")
+        scoped = entry.get("@context")
+        if isinstance(scoped, dict):
+            problems += [f"{term} > {problem}" for problem in _context_problems(scoped, space, subjects, prefixes)]
+        elif "@context" in entry:
+            problems.append(f"{term}: its scoped @context is not one object")
+    return problems
 
 
-def _context_changes(old: Any, new: Any, at: str = "") -> list[str]:
-    """The terms of the context *old* that *new* lacks or defines otherwise.
+_MISSING = object()
 
-    A scoped context counts term by term. A term that *old* maps to null gives
-    no statement, so *new* may map it.
+
+def _is_keyword(definition: Any) -> bool:
+    """Whether a term stands for a JSON-LD keyword other than @nest, such as "Record": "@id"."""
+    value = definition.get("@id") if isinstance(definition, dict) else definition
+    reverse = isinstance(definition, dict) and "@reverse" in definition
+    return reverse or (isinstance(value, str) and value.startswith("@") and value != "@nest")
+
+
+def _context_changes(
+    old: dict[str, Any], new: dict[str, Any], at: str = "", outer: dict[str, Any] | None = None
+) -> list[str]:
+    """The keys of the context *old* that read otherwise under *new*, where a document could lose a statement.
+
+    *outer* holds the definitions around a scoped context. A key keeps its definition literally. A new key may not
+    hide a definition around it, and neither a new key nor one that was null may become a keyword: an alias of
+    @id or @value changes the node or the value it stands in.
     """
-    if not isinstance(old, dict) or not isinstance(new, dict):
-        return [] if old == new else [at or "@context"]
+    outer = outer or {}
+    visible = {**outer, **old}
     changed = []
-    for term, definition in old.items():
+    for term in sorted(old.keys() | new.keys()):
         where = f"{at} > {term}" if at else term
-        if definition is None and term in new:
-            continue
-        if term not in new:
-            changed.append(where)
-        elif isinstance(definition, dict) and isinstance(new[term], dict):
-            plain = [{k: v for k, v in d.items() if k != "@context"} for d in (definition, new[term])]
-            if plain[0] != plain[1]:
+        before, after = old.get(term, _MISSING), new.get(term, _MISSING)
+        if before is _MISSING:
+            hides = outer.get(term) is not None and after != outer[term]
+            if hides or _is_keyword(after):
                 changed.append(where)
-            elif "@context" in definition:
-                changed += _context_changes(definition["@context"], new[term].get("@context"), where)
-        elif definition != new[term]:
+        elif before is None and after is not _MISSING:
+            if _is_keyword(after):
+                changed.append(where)
+        elif after is _MISSING or isinstance(before, dict) != isinstance(after, dict):
             changed.append(where)
+        elif not isinstance(before, dict):
+            if before != after:
+                changed.append(where)
+        elif {k: v for k, v in before.items() if k != "@context"} != {
+            k: v for k, v in after.items() if k != "@context"
+        }:
+            changed.append(where)
+        else:
+            changed += _context_changes(before.get("@context") or {}, after.get("@context") or {}, where, visible)
     return changed
 
 
@@ -576,10 +646,11 @@ def _check_files(release: Release, vocabulary: Vocabulary, def_dir: Path) -> tup
             if list(document) != ["@context"] or not isinstance(document["@context"], dict):
                 problems.append(f"{where}: must hold one @context object and nothing else")
                 continue
+            if refused := _validated_by_pyld(document["@context"]):
+                problems.append(f"{where}: is not a JSON-LD 1.1 context: {refused}")
+                continue
             context = document["@context"]
-            for iri in sorted(_context_iris(context, {})):
-                if iri.startswith(space) and iri not in vocabulary.subjects:
-                    problems.append(f"{where}: uses <{iri}>, which this release does not define")
+            problems += [f"{where}: {p}" for p in _context_problems(context, space, vocabulary.subjects, {})]
         else:
             address = f"{space}{release.version}/{path.name}"
             if "$schema" not in document:
@@ -623,15 +694,13 @@ def check(def_dir: Path = DEF_DIR) -> list[str]:
             if "-" not in release.version and not in_files:
                 beside = f"def/{prefix}/{release.version}/{CONTEXT_FILE}"
                 for version, earlier in contexts.items():
-                    if _is_backport(version, release.version):
-                        continue
                     if context is None:
                         problems.append(f"{where}: has no {CONTEXT_FILE}, which release {version} has")
                         break
                     if changed := _context_changes(earlier, context):
                         problems.append(
-                            f"{beside}: drops or changes {', '.join(changed)}, which release {version} defines; a "
-                            "later context only adds terms"
+                            f"{beside}: reads {', '.join(changed)} otherwise than release {version}; a later "
+                            "context only adds terms"
                         )
                         break
                 if context is not None:

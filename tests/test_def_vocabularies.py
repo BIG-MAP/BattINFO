@@ -933,10 +933,73 @@ def test_the_context_of_a_pre_release_binds_no_later_release(tmp_path: Path) -> 
     assert check.check(def_dir) == []
 
 
-def test_a_backport_may_add_a_context_the_later_release_lacks(tmp_path: Path) -> None:
+def test_a_backport_adds_no_context_the_later_release_lacks_or_reads_otherwise(tmp_path: Path) -> None:
     def_dir = _copy(tmp_path)
     _backport(def_dir)
     _json(def_dir, "1000/1.0.1/context.jsonld", _with())
+    assert any("has no context.jsonld, which release 1.0.1 has" in problem for problem in check.check(def_dir))
+    _json(def_dir, "1000/1.1.0/context.jsonld", _with(Sample="ex:hasHolder"))
+    assert any("reads Sample otherwise than release 1.0.1" in problem for problem in check.check(def_dir))
+    _json(def_dir, "1000/1.1.0/context.jsonld", _with())
+    assert check.check(def_dir) == []
+
+
+def _block(**changes: object) -> dict:
+    return _with(Block={"@id": "ex:hasHolder", "@context": {**CONTEXT["Block"]["@context"], **changes}})
+
+
+@pytest.mark.parametrize(
+    ("later", "key"),
+    [
+        (_with(Sample="ex:hasHolder"), "Sample"),
+        (_with(Holder={"@id": "ex:hasHolder"}), "Holder"),
+        (_with(Holder={"@id": "ex:hasHolder", "@type": "@id", "@container": "@set"}), "Holder"),
+        (_with(Sample={"@id": "ex:Sample"}), "Sample"),
+        (_with(Alias="@id"), "Alias"),
+        (_with(Backwards={"@reverse": "ex:hasHolder"}), "Backwards"),
+        (_with(**{"Dropped key": "@value"}), "Dropped key"),
+        (_with(Holder={"@id": "ex:hasHolder", "@type": "@id", "@context": {"Sample": None}}), "Holder > Sample"),
+        (_block(Inner="ex:Sample"), "Block > Inner"),
+        (_block(Sample=None), "Block > Sample"),
+        (_block(Sample="ex:hasHolder"), "Block > Sample"),
+        (_with(Block={"@id": "ex:hasHolder"}), "Block > Inner"),
+    ],
+)
+def test_a_later_context_never_takes_a_statement_away(tmp_path: Path, later: dict, key: str) -> None:
+    def_dir = _copy(tmp_path)
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with())
+    _json(def_dir, "1000/1.1.0/context.jsonld", later)
+    problems = check.check(def_dir)
+    assert any(f"reads {key} otherwise than release 1.0.0" in problem for problem in problems), problems
+
+
+@pytest.mark.parametrize(
+    ("context", "expected"),
+    [
+        ({"@vocab": "https://example.org/"}, "sets @vocab; a context holds term definitions and @version only"),
+        ({"@language": "en"}, "sets @language"),
+        ({"a": {"@id": "ex:Sample", "@context": {"@propagate": False}}}, "a > sets @propagate"),
+        ({"a": 5}, "is not a JSON-LD 1.1 context"),
+        ({"a": {"@id": "ex:Sample", "@container": "@bag"}}, "is not a JSON-LD 1.1 context"),
+        ({"a": "b:c", "b": "a:c"}, "is not a JSON-LD 1.1 context"),
+        ({"a": {"@id": "ex:Sample", "@context": "https://example.org/context.jsonld"}}, "invalid scoped context"),
+        ({"a": "other:term"}, "a: the prefix of 'other:term' is not declared"),
+        ({"ex:Unknown": {"@type": "@id"}}, f"uses <{ONTOLOGY}/Unknown>"),
+        ({"a": {"@id": "ex:Sample", "@type": "ex:Unknown"}}, f"a: uses <{ONTOLOGY}/Unknown>"),
+    ],
+)
+def test_what_a_context_may_hold(tmp_path: Path, context: dict, expected: str) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    _json(def_dir, "1000/1.0.0/context.jsonld", {"@context": {"ex": f"{ONTOLOGY}/", **context}})
+    problems = check.check(def_dir)
+    assert any(expected in problem for problem in problems), problems
+    assert all("\n" not in problem for problem in problems)
+
+
+def test_a_prefix_may_be_declared_as_an_object(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    context = {"@version": 1.1, "ex": {"@id": f"{ONTOLOGY}/", "@prefix": True}, "Sample": "ex:Sample"}
+    _json(def_dir, "1000/1.0.0/context.jsonld", {"@context": context})
     assert check.check(def_dir) == []
 
 
@@ -961,18 +1024,18 @@ def test_a_backport_may_add_a_context_the_later_release_lacks(tmp_path: Path) ->
         ({"1.0.0/context.jsonld": _with()}, "def/1000/1.1.0/vocab.ttl: has no context.jsonld, which release 1.0.0 has"),
         (
             {"1.0.0/context.jsonld": _with(), "1.1.0/context.jsonld": _with(Sample="ex:hasHolder")},
-            "def/1000/1.1.0/context.jsonld: drops or changes Sample, which release 1.0.0 defines",
+            "def/1000/1.1.0/context.jsonld: reads Sample otherwise than release 1.0.0",
         ),
         (
             {"1.0.0/context.jsonld": _with(), "1.1.0/context.jsonld": _with(Holder={"@id": "ex:hasHolder"})},
-            "drops or changes Holder",
+            "reads Holder otherwise",
         ),
         (
             {
                 "1.0.0/context.jsonld": _with(),
                 "1.1.0/context.jsonld": _with(Block={"@id": "ex:hasHolder", "@context": {}}),
             },
-            "drops or changes Block > Inner",
+            "reads Block > Inner otherwise",
         ),
         ({"1.0.0/sample.schema.json": {**SCHEMA, "$id": "x"}}, "its $id is 'x', not its address"),
         ({"1.0.0/sample.schema.json": {"$id": SCHEMA["$id"]}}, "has no $schema"),
