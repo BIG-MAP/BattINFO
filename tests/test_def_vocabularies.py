@@ -12,6 +12,7 @@ tests/test_docs_deploy.py covers how the deploy merges that into gh-pages.
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -179,7 +180,7 @@ CASES: list[tuple[str, Callable[[Path], None], str]] = [
     (
         "second file in a release",
         lambda d: _write(d, "1000/1.0.0/notes.md"),
-        "def/1000/1.0.0/notes.md: a release folder holds vocab.ttl only",
+        "def/1000/1.0.0/notes.md: a release folder holds vocab.ttl, and optionally context.jsonld and {name}.schema.json files, only",
     ),
     ("file beside the prefixes", lambda d: _write(d, "notes.txt"), "def/notes.txt: def/ holds README.md"),
     (
@@ -670,7 +671,7 @@ def test_a_failing_check_prints_one_line_per_problem_and_exits_1(
     assert check.main([], root=tmp_path) == 1
     lines = capsys.readouterr().err.splitlines()
     assert lines == [
-        "def/1000/1.0.0/notes.md: a release folder holds vocab.ttl only",
+        "def/1000/1.0.0/notes.md: a release folder holds vocab.ttl, and optionally context.jsonld and {name}.schema.json files, only",
         "def/1000/1.1.0/vocab.ttl: drops hasHolder, which release 1.0.0 has; a term is never removed, it is "
         "marked owl:deprecated true",
     ]
@@ -880,3 +881,320 @@ def test_the_site_build_of_an_empty_def_folder_writes_only_the_index(tmp_path: P
     assert site.main([str(out)], def_dir=def_dir) == 0
     assert [path.relative_to(out).as_posix() for path in out.rglob("*") if path.is_file()] == ["def/index.html"]
     assert "No vocabulary is published yet." in (out / "def" / "index.html").read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------- the context and schemas of a release
+CONTEXT = {
+    "ex": f"{ONTOLOGY}/",
+    "Sample": "ex:Sample",
+    "Holder": {"@id": "ex:hasHolder", "@type": "@id"},
+    "Dropped key": None,
+    "Block": {"@id": "ex:hasHolder", "@context": {"Inner": {"@id": "ex:Sample", "@type": "@json"}}},
+}
+SCHEMA = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": f"{ONTOLOGY}/1.0.0/sample.schema.json"}
+
+
+def _json(def_dir: Path, relative: str, value: object) -> None:
+    _write(def_dir, relative, value if isinstance(value, str) else json.dumps(value))
+
+
+def _with(**changes: object) -> dict:
+    return {"@context": {**CONTEXT, **changes}}
+
+
+def test_a_release_may_hold_a_context_and_schemas(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path)
+    for version in ("1.0.0", "1.1.0"):
+        _json(def_dir, f"1000/{version}/context.jsonld", _with())
+    _json(def_dir, "1000/1.0.0/sample.schema.json", SCHEMA)
+    assert check.check(def_dir) == []
+
+
+@pytest.mark.parametrize(
+    "later",
+    [
+        _with(New="ex:Sample"),
+        _with(New={"@reverse": "ex:hasHolder"}),
+        _with(**{"Dropped key": "ex:Sample"}),
+        _with(Block={"@id": "ex:hasHolder", "@context": {**CONTEXT["Block"]["@context"], "More": "ex:Sample"}}),
+    ],
+    ids=["a new term", "a new term read backwards", "a key that was null", "a new term in a scoped context"],
+)
+def test_a_later_context_may_add_terms(tmp_path: Path, later: dict) -> None:
+    def_dir = _copy(tmp_path)
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with())
+    _json(def_dir, "1000/1.1.0/context.jsonld", later)
+    assert check.check(def_dir) == []
+
+
+def test_the_context_of_a_pre_release_binds_no_later_release(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path)
+    _json(def_dir, "1000/1.1.0-beta.1/context.jsonld", _with())
+    _json(def_dir, "1000/1.1.0/context.jsonld", _with(Sample="ex:hasHolder"))
+    assert check.check(def_dir) == []
+
+
+def test_a_backport_adds_no_context_the_later_release_lacks_or_reads_otherwise(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path)
+    _backport(def_dir)
+    _json(def_dir, "1000/1.0.1/context.jsonld", _with())
+    rule = "the context of a backport holds only what later releases have"
+    assert check.check(def_dir) == [f"def/1000/1.0.1/context.jsonld: is not in the later release 1.1.0; {rule}"]
+    _json(def_dir, "1000/1.1.0/context.jsonld", _with(Sample="ex:hasHolder"))
+    assert check.check(def_dir) == [
+        f"def/1000/1.0.1/context.jsonld: reads Sample otherwise than the later release 1.1.0; {rule}"
+    ]
+    _json(def_dir, "1000/1.1.0/context.jsonld", _with())
+    assert check.check(def_dir) == []
+
+
+def _block(**changes: object) -> dict:
+    return _with(Block={"@id": "ex:hasHolder", "@context": {**CONTEXT["Block"]["@context"], **changes}})
+
+
+@pytest.mark.parametrize(
+    ("later", "key"),
+    [
+        (_with(Sample="ex:hasHolder"), "Sample"),
+        (_with(Holder={"@id": "ex:hasHolder"}), "Holder"),
+        (_with(Holder={"@id": "ex:hasHolder", "@type": "@id", "@container": "@set"}), "Holder"),
+        (_with(Sample={"@id": "ex:Sample"}), "Sample"),
+        (_with(Alias="@id"), "Alias"),
+        (_with(**{"Dropped key": {"@reverse": "ex:hasHolder"}}), "Dropped key"),
+        (_with(Inner="@nest"), "Inner"),
+        (_with(**{"Dropped key": "@value"}), "Dropped key"),
+        (_with(Holder={"@id": "ex:hasHolder", "@type": "@id", "@context": {"Sample": None}}), "Holder > Sample"),
+        (_block(Inner="ex:Sample"), "Block > Inner"),
+        (_block(Sample=None), "Block > Sample"),
+        (_block(Sample="ex:hasHolder"), "Block > Sample"),
+        (_with(Block={"@id": "ex:hasHolder"}), "Block > Inner"),
+    ],
+)
+def test_a_later_context_never_takes_a_statement_away(tmp_path: Path, later: dict, key: str) -> None:
+    def_dir = _copy(tmp_path)
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with())
+    _json(def_dir, "1000/1.1.0/context.jsonld", later)
+    problems = check.check(def_dir)
+    assert any(f"reads {key} otherwise than release 1.0.0" in problem for problem in problems), problems
+
+
+def _changes(old: dict, new: dict) -> list[str]:
+    return check._context_changes({"ex": "https://example.org/", **old}, {"ex": "https://example.org/", **new})
+
+
+A_B = {
+    "A": {"@id": "ex:a", "@context": {"Size": "ex:sizeOfA"}},
+    "B": {"@id": "ex:b", "@context": {"Other": "ex:other"}},
+}
+
+
+@pytest.mark.parametrize(
+    ("old", "changes", "key"),
+    [
+        # B stands under A, where Size is A's
+        (A_B, {"B": {"@id": "ex:b", "@context": {"Other": "ex:other", "Size": "ex:sizeOfB"}}}, "A > B > Size"),
+        (A_B, {"B": {"@id": "ex:b", "@context": {"Other": "ex:other", "Size": None}}}, "A > B > Size"),
+        # Q gets a scoped context, and can stand under A
+        ({"A": A_B["A"], "Q": {"@id": "ex:q"}}, {"Q": {"@id": "ex:q", "@context": {"Size": None}}}, "A > Q > Size"),
+        # a null key can hold a number, which these refuse
+        ({"Z": None}, {"Z": "@nest"}, "Z"),
+        ({"Z": None}, {"Z": {"@id": "ex:z", "@container": "@language"}}, "Z"),
+        ({"Z": None}, {"Z": {"@id": "ex:z", "@container": ["@id", "@set"]}}, "Z"),
+        ({"Z": None, "Y": "ex:y"}, {"Z": {"@id": "ex:z", "@container": "@type"}}, "Z"),
+        # pyld and jsonld.js read {"A": {"Size": 1}} with the second A's scoped context too
+        (
+            {"A": {"@id": "ex:a", "@context": {"A": None, "Size": "ex:size"}}},
+            {"A": {"@id": "ex:a", "@context": {"A": {"@id": "ex:a", "@context": {"Size": "ex:b"}}, "Size": "ex:size"}}},
+            "A > A",
+        ),
+        # and "text" in {"A": "text"} as an IRI
+        (
+            {"A": {"@id": "ex:a", "@context": {"A": None}}},
+            {"A": {"@id": "ex:a", "@context": {"A": {"@id": "ex:a", "@type": "@id"}}}},
+            "A > A",
+        ),
+    ],
+)
+def test_a_key_is_compared_under_the_keys_it_can_stand_under(old: dict, changes: dict, key: str) -> None:
+    assert _changes(old, {**old, **changes}) == [key]
+
+
+def test_blocks_that_hide_each_other_can_change_apart() -> None:
+    """Each block maps the other to null, so a key of one is never read in the other."""
+    old = {
+        "A": {"@id": "ex:a", "@context": {"Size": "ex:sizeOfA", "A": None, "B": None}},
+        "B": {"@id": "ex:b", "@context": {"Other": "ex:other", "A": None, "B": None}},
+    }
+    later = {"@id": "ex:b", "@context": {**old["B"]["@context"], "Size": "ex:sizeOfB"}}
+    assert _changes(old, {**old, "B": later}) == []
+    assert _changes(old, {**old, "C": "@nest", "D": {"@id": "ex:d", "@context": {"Size": "ex:sizeOfD"}}}) == []
+
+
+def test_many_blocks_are_compared_in_a_moment() -> None:
+    """The keys of one block reach every other, so the chains of keys are countless but the definitions are few."""
+
+    def blocks(**more: object) -> dict:
+        scope = {i: {f"Own {i}": f"ex:own{i}", "Size": f"ex:size{i}"} for i in range(40)}
+        scope[3].update(more)
+        return {f"Block {i}": {"@id": f"ex:block{i}", "@context": keys} for i, keys in scope.items()}
+
+    assert _changes(blocks(), blocks(More="ex:more")) == []
+    assert "Block 5 > Block 3 > Own 5" in _changes(blocks(), blocks(**{"Own 5": "ex:more"}))
+
+
+def test_blocks_that_read_each_others_keys_in_too_many_ways_are_refused(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    names = [f"Block {i}" for i in range(14)]
+    scope = {n: {f"Size {i}": "ex:Sample", f"Size {(i + 1) % 14}": "ex:hasHolder"} for i, n in enumerate(names)}
+    context = {n: {"@id": "ex:hasHolder", "@context": keys} for n, keys in scope.items()}
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with(**context))
+    assert any("in too many combinations to check" in problem for problem in check.check(def_dir))
+    hidden = {n: {"@id": "ex:hasHolder", "@context": {**dict.fromkeys(names), **keys}} for n, keys in scope.items()}
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with(**hidden))
+    assert check.check(def_dir) == []
+
+
+def test_a_comparison_that_is_too_large_is_reported(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Each context is within the limit, and the two together are not."""
+
+    def blocks(**more: object) -> dict:
+        scope = {name: {f"Own {name}": "ex:Sample", **{f"{key} {name}": v for key, v in more.items()}} for name in "AB"}
+        blocks = {name: {"@id": "ex:hasHolder", "@context": keys} for name, keys in scope.items()}
+        return {"@context": {"ex": f"{ONTOLOGY}/", **blocks}}
+
+    def_dir = _copy(tmp_path)
+    _json(def_dir, "1000/1.0.0/context.jsonld", blocks())
+    _json(def_dir, "1000/1.1.0/context.jsonld", blocks(More="ex:Sample"))
+    assert check.check(def_dir) == []
+    monkeypatch.setattr(check, "MAX_STATES", 3)
+    (problem,) = check.check(def_dir)
+    assert problem.startswith("def/1000/1.1.0/context.jsonld: cannot be compared with release 1.0.0: its blocks define")
+
+
+def test_a_prefix_mapped_to_null_is_no_prefix_in_that_block(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    block = {"@id": "ex:hasHolder", "@context": {"ex": None, "K": "ex:Sample"}}
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with(Block=block))
+    assert any("Block > K: the prefix of 'ex:Sample' is not declared" in problem for problem in check.check(def_dir))
+    block["@context"]["ex"] = f"{ONTOLOGY}/"
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with(Block=block))
+    assert check.check(def_dir) == []
+
+
+def test_a_prefix_may_use_another_prefix(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    head, _, tail = f"{ONTOLOGY}/".partition("def/")
+    for far in ("far:def/" + tail, {"@id": "far:def/" + tail, "@prefix": True}):
+        context = {"far": head, "near": far, "Sample": "near:Sample"}
+        _json(def_dir, "1000/1.0.0/context.jsonld", {"@context": context})
+        assert check.check(def_dir) == []
+        context["Deep"] = {"@id": "near:Sample", "@context": {"inner": "near:", "X": "inner:Unknown"}}
+        _json(def_dir, "1000/1.0.0/context.jsonld", {"@context": context})
+        problems = check.check(def_dir)
+        assert any(f"Deep > X: uses <{ONTOLOGY}/Unknown>" in problem for problem in problems), problems
+
+
+@pytest.mark.parametrize(
+    ("context", "expected"),
+    [
+        ({"@vocab": "https://example.org/"}, "sets @vocab; a context holds term definitions and @version only"),
+        ({"@language": "en"}, "sets @language"),
+        ({"a": {"@id": "ex:Sample", "@context": {"@propagate": False}}}, "a > sets @propagate"),
+        ({"a": 5}, "is not a JSON-LD 1.1 context"),
+        ({"a": {"@id": "ex:Sample", "@container": "@bag"}}, "is not a JSON-LD 1.1 context"),
+        ({"a": "b:c", "b": "a:c"}, "is not a JSON-LD 1.1 context"),
+        ({"a": {"@id": "ex:Sample", "@context": "https://example.org/context.jsonld"}}, "invalid scoped context"),
+        ({"a": {"@id": "ex:Sample", "@context": [{"b": "ex:Sample"}]}}, "a: its scoped @context is not one object"),
+        ({"a": "other:term"}, "a: the prefix of 'other:term' is not declared"),
+        ({"ex:Unknown": {"@type": "@id"}}, f"uses <{ONTOLOGY}/Unknown>"),
+        ({"a": {"@id": "ex:Sample", "@type": "ex:Unknown"}}, f"a: uses <{ONTOLOGY}/Unknown>"),
+    ],
+)
+def test_what_a_context_may_hold(tmp_path: Path, context: dict, expected: str) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    _json(def_dir, "1000/1.0.0/context.jsonld", {"@context": {"ex": f"{ONTOLOGY}/", **context}})
+    problems = check.check(def_dir)
+    assert any(expected in problem for problem in problems), problems
+    assert all("\n" not in problem for problem in problems)
+
+
+def test_a_prefix_may_be_declared_as_an_object(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    context = {"@version": 1.1, "ex": {"@id": f"{ONTOLOGY}/", "@prefix": True}, "Sample": "ex:Sample"}
+    _json(def_dir, "1000/1.0.0/context.jsonld", {"@context": context})
+    assert check.check(def_dir) == []
+
+
+@pytest.mark.parametrize(
+    ("files", "expected"),
+    [
+        ({"1.0.0/notes.txt": "x"}, "def/1000/1.0.0/notes.txt: a release folder holds vocab.ttl"),
+        ({"1.0.0/Sample.schema.json": SCHEMA}, "def/1000/1.0.0/Sample.schema.json: a release folder holds vocab.ttl"),
+        ({"1.0.0/context.jsonld": "{"}, "def/1000/1.0.0/context.jsonld: does not parse as JSON"),
+        ({"1.0.0/context.jsonld": "[]"}, "def/1000/1.0.0/context.jsonld: is not a JSON object"),
+        ({"1.0.0/context.jsonld": '{"@context": {"a": null, "a": null}}'}, "gives 'a' twice in one object"),
+        ({"1.0.0/context.jsonld": {"@context": CONTEXT, "a": 1}}, "must hold one @context object and nothing else"),
+        ({"1.0.0/context.jsonld": {"@context": [CONTEXT]}}, "must hold one @context object and nothing else"),
+        (
+            {"1.0.0/context.jsonld": _with(X="ex:Unknown")},
+            f"uses <{ONTOLOGY}/Unknown>, which this release does not define",
+        ),
+        (
+            {"1.0.0/context.jsonld": _with(X={"@id": "ex:Sample", "@context": {"Y": f"{ONTOLOGY}/Deep"}})},
+            f"uses <{ONTOLOGY}/Deep>, which this release does not define",
+        ),
+        ({"1.0.0/context.jsonld": _with()}, "def/1000/1.1.0/vocab.ttl: has no context.jsonld, which release 1.0.0 has"),
+        (
+            {"1.0.0/context.jsonld": _with(), "1.1.0/context.jsonld": _with(Sample="ex:hasHolder")},
+            "def/1000/1.1.0/context.jsonld: reads Sample otherwise than release 1.0.0",
+        ),
+        (
+            {"1.0.0/context.jsonld": _with(), "1.1.0/context.jsonld": _with(Holder={"@id": "ex:hasHolder"})},
+            "reads Holder otherwise",
+        ),
+        (
+            {
+                "1.0.0/context.jsonld": _with(),
+                "1.1.0/context.jsonld": _with(Block={"@id": "ex:hasHolder", "@context": {}}),
+            },
+            "reads Block > Inner otherwise",
+        ),
+        ({"1.0.0/sample.schema.json": {**SCHEMA, "$id": "x"}}, "its $id is 'x', not its address"),
+        ({"1.0.0/sample.schema.json": {"$id": SCHEMA["$id"]}}, "has no $schema"),
+    ],
+)
+def test_each_rule_of_the_release_files_is_checked(tmp_path: Path, files: dict, expected: str) -> None:
+    def_dir = _copy(tmp_path)
+    for relative, value in files.items():
+        _json(def_dir, f"1000/{relative}", value)
+    problems = check.check(def_dir)
+    assert any(expected in problem for problem in problems), problems
+
+
+def test_the_site_serves_the_files_of_a_release_at_the_release_only(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with())
+    _json(def_dir, "1000/1.0.0/sample.schema.json", SCHEMA)
+    out = tmp_path / "out"
+    assert site.build(out, def_dir) == []
+    folder = out / "def" / "1000" / "1.0.0"
+    for name in ("vocab.ttl", "context.jsonld", "sample.schema.json"):
+        assert (folder / name).read_bytes() == (def_dir / "1000" / "1.0.0" / name).read_bytes()
+    page = (folder / "index.html").read_text(encoding="utf-8")
+    assert '<a href="context.jsonld">context.jsonld</a> (JSON-LD context)' in page
+    assert '<a href="sample.schema.json">sample.schema.json</a> (JSON Schema)' in page
+    assert not (out / "def" / "1000" / "context.jsonld").exists()
+
+
+def test_a_published_context_is_never_replaced(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with())
+    built, published = tmp_path / "built", tmp_path / "site"
+    assert site.build(built, def_dir) == []
+    assert "def/1000/1.0.0: published" in site.merge(built, published)
+    served = published / "def" / "1000" / "1.0.0" / "context.jsonld"
+    before = served.read_bytes()
+    _json(def_dir, "1000/1.0.0/context.jsonld", _with(New="ex:Sample"))
+    assert site.build(built, def_dir) == []
+    assert any(line.startswith("::warning::def/1000/1.0.0/context.jsonld") for line in site.merge(built, published))
+    assert served.read_bytes() == before

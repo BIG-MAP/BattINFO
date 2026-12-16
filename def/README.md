@@ -1,6 +1,6 @@
 # Publisher vocabularies
 
-This folder holds the vocabularies that publishers define under `https://w3id.org/battinfo/def/{prefix}`, where `{prefix}` is the publisher's number in the [prefix register](../src/battinfo/data/namespace/prefixes.json). A vocabulary is an OWL ontology written in Turtle, and each of its releases is one file.
+This folder holds the vocabularies that publishers define under `https://w3id.org/battinfo/def/{prefix}`, where `{prefix}` is the publisher's number in the [prefix register](../src/battinfo/data/namespace/prefixes.json). A vocabulary is an OWL ontology written in Turtle. Each of its releases is a folder with that file and, where the publisher wants them, a JSON-LD context and JSON Schemas for documents that use the vocabulary.
 
 ## Adding a vocabulary or a release
 
@@ -27,6 +27,16 @@ A release goes live on the next deploy of the documentation from `main`, a few m
 - Every IRI that a release describes under `def/{prefix}/` is in each later release, so a backport (such as 1.2.1 after 1.3.0) adds only terms that the later releases already have.
 - Each class, property, individual, concept and concept scheme has an English label (`rdfs:label` or `skos:prefLabel` with `@en`) and a definition (`skos:definition` or `rdfs:comment`). A concept scheme may use `dcterms:title` and `dcterms:description` instead.
 - A vocabulary defines terms only under its own `https://w3id.org/battinfo/def/{prefix}/`.
+- A release may hold a JSON-LD context, `context.jsonld`, with one `@context` object. It holds term definitions and `@version` only, scoped contexts included, and names no other context. Every IRI is absolute, starting with a scheme and `//`, or uses a prefix the context declares. The terms it uses from the vocabulary are defined in the same release.
+- Once a final release has a context, each final release that sorts above it has one too. A later context may add keys and define a key that was mapped to `null`. It leaves every other definition literally as it was, also where one block stands inside another, and adds no new alias of a keyword such as `@id`. A key that was `null` does not become `@nest`, a `@reverse` property or a `@container` of `@language`, `@id` or `@type`, because those refuse a plain value. A document that uses only the keys of a context then keeps all its statements when it is read with a later one. A pre-release binds no later release, so name its context only while testing.
+- That promise is about keys. It does not cover a value that a later context reads as a prefix or a term it added, what stands under a key that was `null`, or a scoped context that a document brings in through `@type`.
+- A scoped context also sees the keys defined around it. In the first final release, map the blocks and keys that have no place in a block to `null` in its scoped context, but not the prefixes it uses. A later release may not add such a `null`, and without it cannot add a key to one block if another block defines the same key in another way. Two blocks that hide each other:
+
+  ```json
+  "Housing": {"@id": "ex:housing", "@context": {"Housing": null, "Tab": null, "Size": "ex:housingSize"}},
+  "Tab": {"@id": "ex:tab", "@context": {"Housing": null, "Tab": null}}
+  ```
+- A release may hold JSON Schemas, named `{name}.schema.json`. The `$id` of each is its address, `https://w3id.org/battinfo/def/{prefix}/{X.Y.Z}/{name}.schema.json`.
 
 ## Licence
 
@@ -48,6 +58,7 @@ The pages and files are published on GitHub Pages under `https://big-map.github.
 |---|---|
 | `https://w3id.org/battinfo/def/{prefix}` | the newest release: its `vocab.ttl`, or a page for a browser |
 | `https://w3id.org/battinfo/def/{prefix}/{X.Y.Z}` | that release |
+| `https://w3id.org/battinfo/def/{prefix}/{X.Y.Z}/{file}` | the file of that release, such as `context.jsonld` |
 | `https://w3id.org/battinfo/def/{prefix}/{term}` | the newest release, open at the term for a browser |
 
 The newest release is the highest final version. A pre-release is served there only while the vocabulary has no final release; after that, a term added in a pre-release resolves once a final release includes it.
