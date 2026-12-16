@@ -1,12 +1,11 @@
-"""A cell spec or parameter set is submitted with its own JSON-LD.
+"""A record is submitted with its own JSON-LD.
 
 The registry serves its own envelope at a record's IRI. So that it can serve
-the record's own statements there too, each cell spec and parameter set
-submission carries ``resource.record_jsonld``: ``record_to_jsonld(record)``
-with its default context, beside ``semantic_payload``. Its ``@id`` is the
-record's IRI as sent, also after an ``/id/1001/`` IRI is adopted in the old
-form. Other resource types carry none. A record that cannot be exported is
-refused before anything is sent; the emitter's warnings stop nothing.
+the record's own statements there too, each submission carries
+``resource.record_jsonld``: ``record_to_jsonld(record)`` with its default
+context, beside ``semantic_payload``. Its ``@id`` is the record's IRI as sent,
+also after an ``/id/1001/`` IRI is adopted in the old form. A record that
+cannot be exported is refused before anything is sent; the emitter's warnings stop nothing.
 
 The registry is answered in memory; nothing goes on the network.
 """
@@ -34,8 +33,8 @@ import battinfo.api  # noqa: E402
 import battinfo.jsonld  # noqa: E402
 from battinfo import api  # noqa: E402
 from battinfo.api import build_curated_cell_spec_submission, build_submission_envelope  # noqa: E402
-from battinfo.api._staging import _RECORD_JSONLD_KINDS, _submission_record_jsonld  # noqa: E402
-from battinfo.entities import ENTITY_KINDS, cell_spec_uid  # noqa: E402
+from battinfo.api._staging import _submission_record_jsonld  # noqa: E402
+from battinfo.entities import ENTITY_KINDS, EntityKind, cell_spec_uid  # noqa: E402
 from battinfo.interop import bpx_file_distribution, from_bpx_parameters  # noqa: E402
 from battinfo.jsonld import record_to_jsonld  # noqa: E402
 from battinfo.namespace import parse_record_iri, record_iri  # noqa: E402
@@ -105,6 +104,7 @@ class FakeRegistry:
         self.held: dict[str, str] = {}
         self.lookups: list[str] = []
         self.posted: list[dict] = []
+        self.report: dict | None = None
 
     def __call__(self, request: Any, timeout: float | None = None) -> _Reply:
         url = request.full_url if isinstance(request, urllib.request.Request) else str(request)
@@ -113,7 +113,8 @@ class FakeRegistry:
         path = urllib.parse.urlparse(url).path
         if method == "POST" and path == "/publication-packages":
             self.posted.append(json.loads(request.data))
-            return _Reply({"status": "validated", "resources": [{"canonical_iri": "iri"}]})
+            resource = {"canonical_iri": "iri", **({"record_jsonld_report": self.report} if self.report else {})}
+            return _Reply({"status": "validated", "resources": [resource]})
         self.lookups.append(path)
         key = path.removeprefix("/resources/")
         if key in self.held:
@@ -174,27 +175,27 @@ def test_a_cell_spec_envelope_carries_its_own_jsonld() -> None:
         assert resource["record_jsonld"]["@id"] == record["cell_spec"]["id"]
 
 
-def test_other_resource_types_carry_no_jsonld_of_their_own() -> None:
-    cell = _cell_instance_submission_payload(_example("cell-instance"), spec_record=_cell_spec(), **ENVELOPE_ARGS)
-    assert "cell_spec" in cell["resource"]["semantic_payload"]["battinfo_records"]
-    assert "record_jsonld" not in cell["resource"]
+@pytest.mark.parametrize("kind", ENTITY_KINDS, ids=lambda kind: kind.entity_type)
+def test_every_record_kind_is_submitted_with_its_export(kind: EntityKind) -> None:
+    record = _example(kind.subdir)
+    resource = _simple_submission_payload(
+        record, resource_type=kind.record_key, rdf_type="Thing", record_key=kind.record_key, **ENVELOPE_ARGS
+    )["resource"]
+    _assert_carries_its_export(resource, kind.record_key, kind.subdir)
 
-    for folder, resource_type in (
-        ("test", "test"),
-        ("dataset", "dataset"),
-        ("test-protocol", "test_spec"),
-        ("material-spec", "material_spec"),
-    ):
-        record = _example(folder)
-        record_key = next(key for key, value in record.items() if isinstance(value, dict) and "id" in value)
-        resource = _simple_submission_payload(
-            record,
-            resource_type=resource_type,
-            rdf_type="Thing",
-            record_key=record_key,
-            **ENVELOPE_ARGS,
-        )["resource"]
-        assert "record_jsonld" not in resource, folder
+
+def test_a_cell_is_submitted_with_its_own_export_beside_its_spec() -> None:
+    """A cell's resource type is its entity type, and its envelope embeds the spec too."""
+    cell = _example("cell-instance")
+    resource = _cell_instance_submission_payload(cell, spec_record=_cell_spec(), **ENVELOPE_ARGS)["resource"]
+    assert resource["resource_type"] == "cell"
+    assert "cell_spec" in resource["semantic_payload"]["battinfo_records"]
+    assert resource["record_jsonld"]["@id"] == cell["cell_instance"]["id"]
+    assert resource["record_jsonld"] == record_to_jsonld(cell, "cell-instance")
+
+
+def test_a_resource_type_that_is_no_record_kind_carries_none() -> None:
+    assert _submission_record_jsonld("battery_passport", _cell_spec()) is None
 
 
 def test_the_emitter_warnings_stop_nothing() -> None:
@@ -239,27 +240,14 @@ def test_other_warnings_stay_visible(monkeypatch: pytest.MonkeyPatch) -> None:
         assert _submission_record_jsonld("cell_spec", _cell_spec()) == {"@id": "x"}
 
 
-def test_the_kinds_that_carry_their_export_come_from_the_entity_registry(monkeypatch: pytest.MonkeyPatch) -> None:
-    by_type = {kind.entity_type: kind for kind in ENTITY_KINDS}
-    assert sorted(by_type[entity_type].record_key for entity_type in _RECORD_JSONLD_KINDS) == [
-        "cell_spec",
-        "parameter_set",
-    ]
-    spec, parameters = _cell_spec(), _parameter_set()
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", UserWarning)
-        assert _submission_record_jsonld("cell_spec", spec) == record_to_jsonld(spec, "cell-spec")
-        assert _submission_record_jsonld("parameter_set", parameters) == record_to_jsonld(parameters, "parameter-set")
-    assert _submission_record_jsonld("cell", spec) is None
-
-    # ws.submit() checks the records in exactly the folders of those kinds.
+def test_submit_checks_the_records_of_every_folder(monkeypatch: pytest.MonkeyPatch) -> None:
     def broken(record: dict, record_type: str, **kwargs: Any) -> dict:
         raise ValueError("broken")
 
     monkeypatch.setattr(battinfo.jsonld, "record_to_jsonld", broken)
-    checked = {kind.subdir for kind in ENTITY_KINDS if _record_jsonld_error({}, kind.subdir) is not None}
-    assert checked == {by_type[entity_type].subdir for entity_type in _RECORD_JSONLD_KINDS}
-    assert checked == {"cell-spec", "parameter-set"}
+    for kind in ENTITY_KINDS:
+        assert "broken" in str(_record_jsonld_error({}, kind.subdir)), kind.entity_type
+    assert _record_jsonld_error({}, "no-such-folder") is None
 
 
 # ── Adoption: the export names the record's IRI as sent ──────────────────────
@@ -334,7 +322,7 @@ def _workspace(root: Path) -> AuthoringWorkspace:
     return ws
 
 
-def test_submit_sends_each_cell_spec_and_parameter_set_with_its_export(tmp_path: Path, registry: FakeRegistry) -> None:
+def test_submit_sends_each_record_with_its_export(tmp_path: Path, registry: FakeRegistry) -> None:
     ws = _workspace(tmp_path)
     registry.held[f"spec/{SPEC_UID}"] = SPEC_OLD
 
@@ -351,7 +339,9 @@ def test_submit_sends_each_cell_spec_and_parameter_set_with_its_export(tmp_path:
         SPEC_OLD
     )
     assert SPEC_NEW not in json.dumps(registry.posted)
-    assert all("record_jsonld" not in resource for resource in registry.resources("cell"))
+    ((cell,),) = [registry.resources("cell")]
+    assert cell["record_jsonld"]["@id"] == cell["semantic_payload"]["battinfo_records"]["cell"]["cell_instance"]["id"]
+    assert SPEC_OLD in json.dumps(cell["record_jsonld"])
     # Each IRI was asked about once: the exports added none to ask about.
     assert len(registry.lookups) == len(set(registry.lookups))
 
@@ -410,3 +400,61 @@ def test_an_export_that_fails_after_the_iri_lookups_fails_that_record_only(
     assert "cannot be exported as JSON-LD" in failed["error"]
     assert registry.resources("cell_spec") == []
     assert [len(registry.resources(kind)) for kind in ("parameter_set", "cell")] == [1, 1]
+
+
+@pytest.mark.parametrize("late_kind", ["cell-instance", "test-protocol", "test", "dataset"])
+def test_a_late_export_failure_of_any_kind_is_reported_and_the_batch_goes_on(
+    tmp_path: Path, registry: FakeRegistry, monkeypatch: pytest.MonkeyPatch, late_kind: str
+) -> None:
+    ws = _workspace(tmp_path)
+    (tmp_path / "C01.csv").write_text(
+        "Test Time / s,Voltage / V,Current / A\n0,3.0,0.1\n60,3.5,0.1\n", encoding="utf-8"
+    )
+    ws.add("test", type="capacity_check", cell="C01", data="C01.csv")
+    ws.save()
+    protocols = tmp_path / ".battinfo" / "records" / "test-protocol"
+    protocols.mkdir(parents=True, exist_ok=True)
+    (protocols / "p.json").write_text(json.dumps(_example("test-protocol")), encoding="utf-8")
+    exported = battinfo.jsonld.record_to_jsonld
+    seen: list[str] = []
+
+    def broken_the_second_time(record: dict, record_type: str, **kwargs: Any) -> dict:
+        seen.append(record_type)
+        if record_type == late_kind and seen.count(late_kind) > 1:
+            raise TypeError("cannot read the record")
+        return exported(record, record_type, **kwargs)
+
+    monkeypatch.setattr(battinfo.jsonld, "record_to_jsonld", broken_the_second_time)
+
+    later = AuthoringWorkspace(root=tmp_path, registry_url=REGISTRY)  # a new session submits what is on disk
+    outcomes = later.submit(**CREDS, allow_partial=True, allow_local_files=True, submit_all=True)
+
+    sent = {"cell-instance": "cell", "test-protocol": "test_spec"}
+    (failed,) = [outcome for outcome in outcomes if not outcome["ok"]]
+    assert failed["status"] == "invalid" and "cannot be exported as JSON-LD" in failed["error"]
+    assert {outcome["jsonld_reason"] for outcome in outcomes} == {None}
+    assert registry.resources(sent.get(late_kind, late_kind)) == []
+    posted = {p["resource"]["resource_type"] for p in registry.posted}
+    everything = {"cell_spec", "cell", "test_spec", "test", "dataset", "parameter_set"}
+    assert posted == everything - {sent.get(late_kind, late_kind)}
+
+
+def test_the_outcome_says_why_the_registry_serves_no_export(
+    tmp_path: Path, registry: FakeRegistry, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ws = _workspace(tmp_path)
+    registry.report = {"reason": "record_jsonld is 300000 bytes, more than the limit"}
+    outcomes = ws.submit(**CREDS)
+    assert {outcome["jsonld_reason"] for outcome in outcomes} == {"record_jsonld is 300000 bytes, more than the limit"}
+    shown = capsys.readouterr().out
+    assert shown.count("does not serve this record's own JSON-LD") == len(outcomes)
+    assert "300000" not in shown  # no registry text in the log
+
+
+def test_an_export_the_registry_serves_gives_no_reason(
+    tmp_path: Path, registry: FakeRegistry, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ws = _workspace(tmp_path)
+    registry.report = {"reason": None, "unmapped_keys": []}
+    assert {outcome["jsonld_reason"] for outcome in ws.submit(**CREDS)} == {None}
+    assert "does not serve" not in capsys.readouterr().out

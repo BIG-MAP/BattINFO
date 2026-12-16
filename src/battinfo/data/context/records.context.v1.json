@@ -909,6 +909,11 @@
     "charging_p_rate": "electrochemistry:electrochemistry_93f000d8_efc1_4364_896c_c9ebc4c7ce3a",
     "discharging_p_rate": "electrochemistry:electrochemistry_b6f33044_1892_41a4_ae89_8683d4225f8d",
     "depth_of_discharge": "electrochemistry:electrochemistry_1acab8af_9798_45df_a64b_a7030c57a4de",
-    "value_text": "schema:description"
+    "value_text": "schema:description",
+    "ReferencePerformanceTest": "https://w3id.org/emmo/domain/electrochemistry#electrochemistry_c7e37e88_ed86_4acd_99ee_b6a2a5fcbd24",
+    "StorageTest": "https://w3id.org/emmo/domain/electrochemistry#electrochemistry_c91164b8_5e56_4c94_bad1_d7ada576b0e7",
+    "ScanningElectronMicroscopy": "https://w3id.org/emmo/domain/characterisation-methodology/chameo#ScanningElectronMicroscopy",
+    "ICI": "https://w3id.org/emmo/domain/characterisation-methodology/chameo#ICI",
+    "DirectCurrentInternalResistance": "https://w3id.org/emmo/domain/characterisation-methodology/chameo#DirectCurrentInternalResistance"
   }
 }

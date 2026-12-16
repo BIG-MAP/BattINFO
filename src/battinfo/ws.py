@@ -6720,9 +6720,11 @@ class AuthoringWorkspace:
         record fails (or a record file is unreadable) :class:`SubmitError` is raised
         — unless ``allow_partial=True``, in which case failures are returned in the
         outcome list instead.  Returns a list of per-record outcome dicts (``ok``,
-        ``status``, ``error``, ``iri`` …).  No git or filesystem dependency.
+        ``status``, ``error``, ``iri`` …).  ``jsonld_reason`` is the registry's reason
+        when it took the record but does not serve its JSON-LD, else ``None``.  No git
+        or filesystem dependency.
 
-        A cell spec or parameter set is sent with its own JSON-LD
+        Each record is sent with its own JSON-LD
         (:func:`battinfo.jsonld.record_to_jsonld`) as ``resource.record_jsonld``,
         so the registry can serve the record's statements at its IRI. A record
         that cannot be exported fails like an invalid one, before anything is
@@ -7402,17 +7404,21 @@ class AuthoringWorkspace:
                     }
                 }
 
-            payload = _cell_instance_submission_payload(
-                raw,
-                wid=wid,
-                pid=pid,
-                ver=ver,
-                source_local_id=source_local_id,
-                title=label,
-                spec_record=spec_record,
-                related_resources=related,
-                preview=preview,
-            )
+            try:
+                payload = _cell_instance_submission_payload(
+                    raw,
+                    wid=wid,
+                    pid=pid,
+                    ver=ver,
+                    source_local_id=source_local_id,
+                    title=label,
+                    spec_record=spec_record,
+                    related_resources=related,
+                    preview=preview,
+                )
+            except ValueError as exc:  # its export failed after the up-front check, as above
+                outcomes.append(_unbuilt_submission(label, source_local_id, raw, exc))
+                continue
             outcomes.append(
                 _journaled_submit(
                     journal,
@@ -7446,18 +7452,22 @@ class AuthoringWorkspace:
                 for t_iri in spec_tests.get(self_iri, [])
             ]
 
-            payload = _simple_submission_payload(
-                raw,
-                resource_type="test_spec",
-                rdf_type="TestSpec",
-                record_key="test_spec",
-                wid=wid,
-                pid=pid,
-                ver=ver,
-                source_local_id=source_local_id,
-                title=title,
-                related_resources=related,
-            )
+            try:
+                payload = _simple_submission_payload(
+                    raw,
+                    resource_type="test_spec",
+                    rdf_type="TestSpec",
+                    record_key="test_spec",
+                    wid=wid,
+                    pid=pid,
+                    ver=ver,
+                    source_local_id=source_local_id,
+                    title=title,
+                    related_resources=related,
+                )
+            except ValueError as exc:  # its export failed after the up-front check, as above
+                outcomes.append(_unbuilt_submission(title, source_local_id, raw, exc))
+                continue
             outcomes.append(
                 _journaled_submit(
                     journal,
@@ -7491,18 +7501,22 @@ class AuthoringWorkspace:
                     {"relationship": "conformsTo", "resource_type": "test_spec", "canonical_iri": test["protocol_id"]}
                 )
 
-            payload = _simple_submission_payload(
-                raw,
-                resource_type="test",
-                rdf_type="BatteryTest",
-                record_key="test",
-                wid=wid,
-                pid=pid,
-                ver=ver,
-                source_local_id=source_local_id,
-                title=title,
-                related_resources=related,
-            )
+            try:
+                payload = _simple_submission_payload(
+                    raw,
+                    resource_type="test",
+                    rdf_type="BatteryTest",
+                    record_key="test",
+                    wid=wid,
+                    pid=pid,
+                    ver=ver,
+                    source_local_id=source_local_id,
+                    title=title,
+                    related_resources=related,
+                )
+            except ValueError as exc:  # its export failed after the up-front check, as above
+                outcomes.append(_unbuilt_submission(title, source_local_id, raw, exc))
+                continue
             outcomes.append(
                 _journaled_submit(
                     journal,
@@ -7555,20 +7569,24 @@ class AuthoringWorkspace:
             if png_dist and png_dist.get("access_url"):
                 preview = {"image": {"src": png_dist["access_url"], "alt": f"{title} preview"}}
 
-            payload = _simple_submission_payload(
-                raw,
-                resource_type="dataset",
-                rdf_type="Dataset",
-                record_key="dataset",
-                wid=wid,
-                pid=pid,
-                ver=ver,
-                source_local_id=source_local_id,
-                title=title,
-                distributions=top_dists,
-                related_resources=related,
-                preview=preview,
-            )
+            try:
+                payload = _simple_submission_payload(
+                    raw,
+                    resource_type="dataset",
+                    rdf_type="Dataset",
+                    record_key="dataset",
+                    wid=wid,
+                    pid=pid,
+                    ver=ver,
+                    source_local_id=source_local_id,
+                    title=title,
+                    distributions=top_dists,
+                    related_resources=related,
+                    preview=preview,
+                )
+            except ValueError as exc:  # its export failed after the up-front check, as above
+                outcomes.append(_unbuilt_submission(title, source_local_id, raw, exc))
+                continue
             outcomes.append(
                 _journaled_submit(
                     journal,
@@ -7587,6 +7605,8 @@ class AuthoringWorkspace:
 
         if outcomes:
             self._search_cache = None
+            for outcome in outcomes:
+                outcome.setdefault("jsonld_reason", None)  # only a record the registry answered can have one
             live = [o for o in outcomes if o.get("status") == "published"]
             staged = [o for o in outcomes if o.get("status") == "validated"]
             skipped = [o for o in outcomes if o.get("status") == "skipped_journal"]
@@ -10044,6 +10064,7 @@ class AuthoringWorkspace:
             electrode_role_links,
             funding_to_jsonld,
             schema_checksum_terms,
+            test_node_types,
             test_period_terms,
             test_protocol_node,
         )
@@ -10371,7 +10392,7 @@ class AuthoringWorkspace:
 
                     if cell_id:
                         tnode: dict = {
-                            "@type": ["BatteryTest", "schema:Action", "prov:Activity"],
+                            "@type": test_node_types(test.get("kind")),
                             "@id": test_iri,
                             "hasTestObject": {"@id": cell_id},  # domain-battery: physical object tested
                             # PROV mirror of hasTestObject so a PROV-only consumer
@@ -14377,11 +14398,9 @@ def _point_source_url_at_public_copy(record: dict, public_url_for: Callable[[obj
 def _record_jsonld_error(record: dict, subdir: str) -> str | None:
     """Why *record*, saved in the folder *subdir*, cannot be exported as the JSON-LD its submission carries.
 
-    ``None`` when it can, or when its kind carries none (the kinds are
-    ``api._staging._RECORD_JSONLD_KINDS``; the folder's kind comes from the
-    entity registry). :meth:`AuthoringWorkspace.submit` asks before anything
-    is sent, so such a record stops the batch there rather than part way
-    through it.
+    ``None`` when it can, or when the folder is no record kind's.
+    :meth:`AuthoringWorkspace.submit` asks before anything is sent, so such a
+    record stops the batch there rather than part way through it.
     """
     kind = next((kind for kind in ENTITY_KINDS if kind.subdir == subdir), None)
     if kind is None:
@@ -14848,6 +14867,12 @@ def _do_submit(
             # log is flagged.)
             display_status = next((s for s in _DISPLAY_STATUSES if s == status), "unknown")
             print(f"  {title}  [{display_status}]")
+            report = resources[0].get("record_jsonld_report") if resources else None
+            jsonld_reason = report.get("reason") if isinstance(report, dict) else None
+            if jsonld_reason:
+                print(
+                    "    NOTE: the registry does not serve this record's own JSON-LD; the outcome's jsonld_reason says why."
+                )
             return {
                 "title": title,
                 "source_local_id": source_local_id,
@@ -14857,6 +14882,7 @@ def _do_submit(
                 "error": None,
                 "result": result,
                 "version_bumped": bumped_version,
+                "jsonld_reason": jsonld_reason,
             }
         except RuntimeError as exc:
             # Parse the structured 409 (status code + JSON body) over matching the
