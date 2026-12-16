@@ -67,6 +67,7 @@ import json
 import re
 import subprocess
 import sys
+from collections import deque
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -529,8 +530,11 @@ def _validated_by_pyld(context: dict[str, Any]) -> str | None:
     return None
 
 
-def _prefixes(context: dict[str, Any]) -> dict[str, str]:
-    """The terms of *context* that shorten IRIs: those mapped to a string that ends like a namespace, or marked @prefix."""
+def _prefixes(context: dict[str, Any], outer: dict[str, str]) -> dict[str, str]:
+    """The terms that shorten IRIs in *context*, each with its IRI in full; *outer* holds those around a scoped context.
+
+    Such a term is mapped to a string that ends like a namespace, or marked @prefix. Its IRI may use another prefix.
+    """
     found = {}
     for term, definition in context.items():
         if isinstance(definition, str) and definition.endswith(("/", "#", ":", "?")):
@@ -541,12 +545,19 @@ def _prefixes(context: dict[str, Any]) -> dict[str, str]:
             and isinstance(definition.get("@id"), str)
         ):
             found[term] = definition["@id"]
-    return found
+    full = dict(outer)
+    for term, iri in found.items():
+        head, colon, tail = iri.partition(":")
+        while colon and not tail.startswith("//") and head in found:  # pyld has refused a circle of prefixes
+            iri = found[head] + tail
+            head, colon, tail = iri.partition(":")
+        full[term] = outer[head] + tail if head in outer and not tail.startswith("//") else iri
+    return full
 
 
 def _context_problems(context: dict[str, Any], space: str, subjects: Iterable[str], outer: dict[str, str]) -> list[str]:
     """Every way the term definitions of *context*, and of its scoped contexts, break the rules of def/README.md."""
-    prefixes = {**outer, **_prefixes(context)}
+    prefixes = _prefixes(context, outer)
     problems = []
     for term, definition in context.items():
         if term.startswith("@"):
@@ -592,40 +603,77 @@ def _is_keyword(definition: Any) -> bool:
     return reverse or (isinstance(value, str) and value.startswith("@") and value != "@nest")
 
 
-def _context_changes(
-    old: dict[str, Any], new: dict[str, Any], at: str = "", outer: dict[str, Any] | None = None
-) -> list[str]:
-    """The keys of the context *old* that read otherwise under *new*, where a document could lose a statement.
+def _limits_value(definition: Any) -> bool:
+    """Whether a processor refuses a whole document because the value of this key is, say, a number."""
+    entry = definition if isinstance(definition, dict) else {"@id": definition}
+    container = entry.get("@container") or []
+    return entry.get("@id") == "@nest" or not {"@language", "@id", "@type"}.isdisjoint(
+        [container] if isinstance(container, str) else container
+    )
 
-    *outer* holds the definitions around a scoped context. A key keeps its definition literally. A new key may not
-    hide a definition around it, and neither a new key nor one that was null may become a keyword: an alias of
-    @id or @value changes the node or the value it stands in.
+
+def _split(definition: Any) -> tuple[Any, dict[str, Any]]:
+    """A term definition without its scoped context, and that context."""
+    if not isinstance(definition, dict):
+        return definition, {}
+    return {k: v for k, v in definition.items() if k != "@context"}, definition.get("@context") or {}
+
+
+def _places(context: dict[str, Any], at: tuple[str, ...] = ()) -> dict[str, dict[tuple[str, ...], str]]:
+    """Each term of *context* and its scoped contexts, with its definition in each place that defines it."""
+    found: dict[str, dict[tuple[str, ...], str]] = {}
+    for term, definition in context.items():
+        found.setdefault(term, {})[at] = json.dumps(definition, sort_keys=True)
+        for inner, places in _places(_split(definition)[1], (*at, term)).items():
+            found.setdefault(inner, {}).update(places)
+    return found
+
+
+def _context_changes(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
+    """The keys that a document written with the context *old* would read otherwise under *new*, and so lose a statement.
+
+    A scoped context adds to the definitions around it, so what a key means depends on the keys it stands under. The
+    two contexts are compared at the top and under every chain of keys that *old* defines. There, a key that *old*
+    defines keeps its definition literally. Any other key may gain one, but not as an alias of a keyword such as @id,
+    which changes the node it stands in. A key that *old* maps to null can be in a document with any value, so its
+    definition may not be one that only takes an object.
+
+    Scoped contexts are followed under keys. One that a document brings in through @type holds for a single node
+    and is not followed as such.
     """
-    outer = outer or {}
-    visible = {**outer, **old}
-    changed = []
-    for term in sorted(old.keys() | new.keys()):
-        where = f"{at} > {term}" if at else term
-        before, after = old.get(term, _MISSING), new.get(term, _MISSING)
-        if before is _MISSING:
-            hides = outer.get(term) is not None and after != outer[term]
-            if hides or _is_keyword(after):
-                changed.append(where)
-        elif before is None and after is not _MISSING:
-            if _is_keyword(after):
-                changed.append(where)
-        elif after is _MISSING or isinstance(before, dict) != isinstance(after, dict):
-            changed.append(where)
-        elif not isinstance(before, dict):
-            if before != after:
-                changed.append(where)
-        elif {k: v for k, v in before.items() if k != "@context"} != {
-            k: v for k, v in after.items() if k != "@context"
-        }:
-            changed.append(where)
-        else:
-            changed += _context_changes(before.get("@context") or {}, after.get("@context") or {}, where, visible)
-    return changed
+    was, now = _places(old), _places(new)
+    # The terms whose definition depends on the keys around them. The others are the same wherever they are defined.
+    varying = [
+        term
+        for term in was.keys() | now.keys()
+        if was.get(term) != now.get(term)
+        or len(set(was[term].values())) > 1
+        or '"@context"' in "".join(was[term].values())
+    ]
+    changed: dict[tuple[str, int, int], str] = {}
+    seen = set()
+    todo = deque([(old, new, "")])
+    while todo:
+        before, after, at = todo.popleft()
+        state = tuple(id(terms.get(term, _MISSING)) for terms in (before, after) for term in varying)
+        if state in seen:
+            continue
+        seen.add(state)
+        for term in sorted(before.keys() | after.keys()):
+            earlier, later = before.get(term, _MISSING), after.get(term, _MISSING)
+            where = f"{at} > {term}" if at else term
+            if earlier is _MISSING:
+                differs = _is_keyword(later)
+            elif earlier is None:
+                differs = later is _MISSING or (later is not None and (_is_keyword(later) or _limits_value(later)))
+            else:
+                (own, inside), (later_own, later_inside) = _split(earlier), _split(later)
+                differs = own != later_own
+                if not differs and (inside or later_inside):
+                    todo.append(({**before, **inside}, {**after, **later_inside}, where))
+            if differs:
+                changed.setdefault((term, id(earlier), id(later)), where)
+    return list(changed.values())
 
 
 def _check_files(release: Release, vocabulary: Vocabulary, def_dir: Path) -> tuple[dict[str, Any] | None, list[str]]:
@@ -681,6 +729,7 @@ def check(def_dir: Path = DEF_DIR) -> list[str]:
         deprecated_in: dict[str, str] = {}  # each deprecated local name, and the first release that deprecates it
         blamed: set[str] = set()  # the backport terms already reported
         contexts: dict[str, dict[str, Any]] = {}  # the context of each final release that has one
+        blamed_contexts: set[str] = set()  # the backports whose context is already reported
         for release in in_prefix:
             where = _shown(release.path, def_dir)
             try:
@@ -694,15 +743,26 @@ def check(def_dir: Path = DEF_DIR) -> list[str]:
             if "-" not in release.version and not in_files:
                 beside = f"def/{prefix}/{release.version}/{CONTEXT_FILE}"
                 for version, earlier in contexts.items():
+                    changed = [] if context is None else _context_changes(earlier, context)
+                    if context is not None and not changed:
+                        continue
+                    if _is_backport(version, release.version):
+                        if version not in blamed_contexts:
+                            blamed_contexts.add(version)
+                            differs = f"reads {', '.join(changed)} otherwise than" if changed else "is not in"
+                            problems.append(
+                                f"def/{prefix}/{version}/{CONTEXT_FILE}: {differs} the later release "
+                                f"{release.version}; the context of a backport holds only what later releases have"
+                            )
+                        continue
                     if context is None:
                         problems.append(f"{where}: has no {CONTEXT_FILE}, which release {version} has")
-                        break
-                    if changed := _context_changes(earlier, context):
+                    else:
                         problems.append(
                             f"{beside}: reads {', '.join(changed)} otherwise than release {version}; a later "
                             "context only adds terms"
                         )
-                        break
+                    break
                 if context is not None:
                     contexts[release.version] = context
             if vocabulary.ontologies == (DEF_BASE + prefix,):

@@ -937,9 +937,12 @@ def test_a_backport_adds_no_context_the_later_release_lacks_or_reads_otherwise(t
     def_dir = _copy(tmp_path)
     _backport(def_dir)
     _json(def_dir, "1000/1.0.1/context.jsonld", _with())
-    assert any("has no context.jsonld, which release 1.0.1 has" in problem for problem in check.check(def_dir))
+    rule = "the context of a backport holds only what later releases have"
+    assert check.check(def_dir) == [f"def/1000/1.0.1/context.jsonld: is not in the later release 1.1.0; {rule}"]
     _json(def_dir, "1000/1.1.0/context.jsonld", _with(Sample="ex:hasHolder"))
-    assert any("reads Sample otherwise than release 1.0.1" in problem for problem in check.check(def_dir))
+    assert check.check(def_dir) == [
+        f"def/1000/1.0.1/context.jsonld: reads Sample otherwise than the later release 1.1.0; {rule}"
+    ]
     _json(def_dir, "1000/1.1.0/context.jsonld", _with())
     assert check.check(def_dir) == []
 
@@ -971,6 +974,71 @@ def test_a_later_context_never_takes_a_statement_away(tmp_path: Path, later: dic
     _json(def_dir, "1000/1.1.0/context.jsonld", later)
     problems = check.check(def_dir)
     assert any(f"reads {key} otherwise than release 1.0.0" in problem for problem in problems), problems
+
+
+def _changes(old: dict, new: dict) -> list[str]:
+    return check._context_changes({"ex": "https://example.org/", **old}, {"ex": "https://example.org/", **new})
+
+
+A_B = {
+    "A": {"@id": "ex:a", "@context": {"Size": "ex:sizeOfA"}},
+    "B": {"@id": "ex:b", "@context": {"Other": "ex:other"}},
+}
+
+
+@pytest.mark.parametrize(
+    ("old", "changes", "key"),
+    [
+        # B stands under A, where Size is A's
+        (A_B, {"B": {"@id": "ex:b", "@context": {"Other": "ex:other", "Size": "ex:sizeOfB"}}}, "A > B > Size"),
+        (A_B, {"B": {"@id": "ex:b", "@context": {"Other": "ex:other", "Size": None}}}, "A > B > Size"),
+        # Q gets a scoped context, and can stand under A
+        ({"A": A_B["A"], "Q": {"@id": "ex:q"}}, {"Q": {"@id": "ex:q", "@context": {"Size": None}}}, "A > Q > Size"),
+        # a null key can hold a number, which these refuse
+        ({"Z": None}, {"Z": "@nest"}, "Z"),
+        ({"Z": None}, {"Z": {"@id": "ex:z", "@container": "@language"}}, "Z"),
+        ({"Z": None}, {"Z": {"@id": "ex:z", "@container": ["@id", "@set"]}}, "Z"),
+        ({"Z": None, "Y": "ex:y"}, {"Z": {"@id": "ex:z", "@container": "@type"}}, "Z"),
+    ],
+)
+def test_a_key_is_compared_under_the_keys_it_can_stand_under(old: dict, changes: dict, key: str) -> None:
+    assert _changes(old, {**old, **changes}) == [key]
+
+
+def test_blocks_that_hide_each_other_can_change_apart() -> None:
+    """Each block maps the other to null, so a key of one is never read in the other."""
+    old = {
+        "A": {"@id": "ex:a", "@context": {"Size": "ex:sizeOfA", "A": None, "B": None}},
+        "B": {"@id": "ex:b", "@context": {"Other": "ex:other", "A": None, "B": None}},
+    }
+    later = {"@id": "ex:b", "@context": {**old["B"]["@context"], "Size": "ex:sizeOfB"}}
+    assert _changes(old, {**old, "B": later}) == []
+    assert _changes(old, {**old, "C": "@nest", "D": {"@id": "ex:d", "@context": {"Size": "ex:sizeOfD"}}}) == []
+
+
+def test_many_blocks_are_compared_in_a_moment() -> None:
+    """The keys of one block reach every other, so the chains of keys are countless but the definitions are few."""
+
+    def blocks(**more: object) -> dict:
+        scope = {i: {f"Own {i}": f"ex:own{i}", "Size": f"ex:size{i}"} for i in range(40)}
+        scope[3].update(more)
+        return {f"Block {i}": {"@id": f"ex:block{i}", "@context": keys} for i, keys in scope.items()}
+
+    assert _changes(blocks(), blocks(More="ex:more")) == []
+    assert "Block 5 > Block 3 > Own 5" in _changes(blocks(), blocks(**{"Own 5": "ex:more"}))
+
+
+def test_a_prefix_may_use_another_prefix(tmp_path: Path) -> None:
+    def_dir = _copy(tmp_path, ("1.0.0",))
+    head, _, tail = f"{ONTOLOGY}/".partition("def/")
+    for far in ("far:def/" + tail, {"@id": "far:def/" + tail, "@prefix": True}):
+        context = {"far": head, "near": far, "Sample": "near:Sample"}
+        _json(def_dir, "1000/1.0.0/context.jsonld", {"@context": context})
+        assert check.check(def_dir) == []
+        context["Deep"] = {"@id": "near:Sample", "@context": {"inner": "near:", "X": "inner:Unknown"}}
+        _json(def_dir, "1000/1.0.0/context.jsonld", {"@context": context})
+        problems = check.check(def_dir)
+        assert any(f"Deep > X: uses <{ONTOLOGY}/Unknown>" in problem for problem in problems), problems
 
 
 @pytest.mark.parametrize(
