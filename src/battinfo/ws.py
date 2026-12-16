@@ -7402,17 +7402,21 @@ class AuthoringWorkspace:
                     }
                 }
 
-            payload = _cell_instance_submission_payload(
-                raw,
-                wid=wid,
-                pid=pid,
-                ver=ver,
-                source_local_id=source_local_id,
-                title=label,
-                spec_record=spec_record,
-                related_resources=related,
-                preview=preview,
-            )
+            try:
+                payload = _cell_instance_submission_payload(
+                    raw,
+                    wid=wid,
+                    pid=pid,
+                    ver=ver,
+                    source_local_id=source_local_id,
+                    title=label,
+                    spec_record=spec_record,
+                    related_resources=related,
+                    preview=preview,
+                )
+            except ValueError as exc:  # its export failed after the up-front check, as above
+                outcomes.append(_unbuilt_submission(label, source_local_id, raw, exc))
+                continue
             outcomes.append(
                 _journaled_submit(
                     journal,
@@ -7446,18 +7450,22 @@ class AuthoringWorkspace:
                 for t_iri in spec_tests.get(self_iri, [])
             ]
 
-            payload = _simple_submission_payload(
-                raw,
-                resource_type="test_spec",
-                rdf_type="TestSpec",
-                record_key="test_spec",
-                wid=wid,
-                pid=pid,
-                ver=ver,
-                source_local_id=source_local_id,
-                title=title,
-                related_resources=related,
-            )
+            try:
+                payload = _simple_submission_payload(
+                    raw,
+                    resource_type="test_spec",
+                    rdf_type="TestSpec",
+                    record_key="test_spec",
+                    wid=wid,
+                    pid=pid,
+                    ver=ver,
+                    source_local_id=source_local_id,
+                    title=title,
+                    related_resources=related,
+                )
+            except ValueError as exc:  # its export failed after the up-front check, as above
+                outcomes.append(_unbuilt_submission(title, source_local_id, raw, exc))
+                continue
             outcomes.append(
                 _journaled_submit(
                     journal,
@@ -7491,18 +7499,22 @@ class AuthoringWorkspace:
                     {"relationship": "conformsTo", "resource_type": "test_spec", "canonical_iri": test["protocol_id"]}
                 )
 
-            payload = _simple_submission_payload(
-                raw,
-                resource_type="test",
-                rdf_type="BatteryTest",
-                record_key="test",
-                wid=wid,
-                pid=pid,
-                ver=ver,
-                source_local_id=source_local_id,
-                title=title,
-                related_resources=related,
-            )
+            try:
+                payload = _simple_submission_payload(
+                    raw,
+                    resource_type="test",
+                    rdf_type="BatteryTest",
+                    record_key="test",
+                    wid=wid,
+                    pid=pid,
+                    ver=ver,
+                    source_local_id=source_local_id,
+                    title=title,
+                    related_resources=related,
+                )
+            except ValueError as exc:  # its export failed after the up-front check, as above
+                outcomes.append(_unbuilt_submission(title, source_local_id, raw, exc))
+                continue
             outcomes.append(
                 _journaled_submit(
                     journal,
@@ -7555,20 +7567,24 @@ class AuthoringWorkspace:
             if png_dist and png_dist.get("access_url"):
                 preview = {"image": {"src": png_dist["access_url"], "alt": f"{title} preview"}}
 
-            payload = _simple_submission_payload(
-                raw,
-                resource_type="dataset",
-                rdf_type="Dataset",
-                record_key="dataset",
-                wid=wid,
-                pid=pid,
-                ver=ver,
-                source_local_id=source_local_id,
-                title=title,
-                distributions=top_dists,
-                related_resources=related,
-                preview=preview,
-            )
+            try:
+                payload = _simple_submission_payload(
+                    raw,
+                    resource_type="dataset",
+                    rdf_type="Dataset",
+                    record_key="dataset",
+                    wid=wid,
+                    pid=pid,
+                    ver=ver,
+                    source_local_id=source_local_id,
+                    title=title,
+                    distributions=top_dists,
+                    related_resources=related,
+                    preview=preview,
+                )
+            except ValueError as exc:  # its export failed after the up-front check, as above
+                outcomes.append(_unbuilt_submission(title, source_local_id, raw, exc))
+                continue
             outcomes.append(
                 _journaled_submit(
                     journal,
@@ -14847,6 +14863,12 @@ def _do_submit(
             # log is flagged.)
             display_status = next((s for s in _DISPLAY_STATUSES if s == status), "unknown")
             print(f"  {title}  [{display_status}]")
+            report = resources[0].get("record_jsonld_report") if resources else None
+            jsonld_reason = report.get("reason") if isinstance(report, dict) else None
+            if jsonld_reason:
+                print(
+                    "    NOTE: the registry does not serve this record's own JSON-LD; the outcome's jsonld_reason says why."
+                )
             return {
                 "title": title,
                 "source_local_id": source_local_id,
@@ -14856,6 +14878,7 @@ def _do_submit(
                 "error": None,
                 "result": result,
                 "version_bumped": bumped_version,
+                "jsonld_reason": jsonld_reason,
             }
         except RuntimeError as exc:
             # Parse the structured 409 (status code + JSON body) over matching the

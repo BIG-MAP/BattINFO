@@ -368,13 +368,13 @@ plan node with the published characterisation-method class where the protocol's 
 one: `GalvanostaticIntermittentTitrationTechnique` (gitt),
 `PseudoOpenCircuitVoltageMethod` (quasi_ocv), `ElectrochemicalImpedanceSpectroscopy`
 (eis/impedance), `HPPC`, `CyclingTest`, `CRateTest`, `CapacityTest`, `FormationCycling`,
-`ReferencePerformanceTest` (rpt), `StorageTest` (calendar_ageing) and
+`ICI`, `DirectCurrentInternalResistance` (dcir), `ReferencePerformanceTest` (rpt), `StorageTest` (calendar_ageing) and
 `ScanningElectronMicroscopy` (sem). A test record of the kind takes the same class beside
 `BatteryTest`.
 The map is `battinfo.jsonld.TEST_METHOD_CLASS`; the IRIs are read from the bundled
 domain-battery context rather than hard-coded, so the emitter, the hosted records context
 and the validator allowlist cannot drift apart. Kinds with no published class
-(`ici`, `pitt`, `dcir`, the drive cycles, `field`, `characterization`) keep the untyped
+(`pitt`, the drive cycles, `field`, `characterization`) keep the untyped
 `prov:Plan` / `schema:HowTo` node — those are the open candidates if upstream wants them.
 
 This closes readiness finding **M5** (test protocols were the last record type without

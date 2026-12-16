@@ -912,6 +912,8 @@
     "value_text": "schema:description",
     "ReferencePerformanceTest": "https://w3id.org/emmo/domain/electrochemistry#electrochemistry_c7e37e88_ed86_4acd_99ee_b6a2a5fcbd24",
     "StorageTest": "https://w3id.org/emmo/domain/electrochemistry#electrochemistry_c91164b8_5e56_4c94_bad1_d7ada576b0e7",
-    "ScanningElectronMicroscopy": "https://w3id.org/emmo/domain/characterisation-methodology/chameo#ScanningElectronMicroscopy"
+    "ScanningElectronMicroscopy": "https://w3id.org/emmo/domain/characterisation-methodology/chameo#ScanningElectronMicroscopy",
+    "ICI": "https://w3id.org/emmo/domain/characterisation-methodology/chameo#ICI",
+    "DirectCurrentInternalResistance": "https://w3id.org/emmo/domain/characterisation-methodology/chameo#DirectCurrentInternalResistance"
   }
 }

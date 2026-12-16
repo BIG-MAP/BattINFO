@@ -24,6 +24,7 @@ import battinfo
 from battinfo import jsonld as bi_jsonld
 from battinfo.jsonld import record_to_jsonld
 from battinfo.validate import validate_record_report
+from battinfo.ws import AuthoringWorkspace
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "src" / "battinfo" / "data" / "examples" / "test-protocol"
 
@@ -56,6 +57,8 @@ def test_protocol_types_itself_with_its_method_class() -> None:
         ("rpt", "ReferencePerformanceTest"),
         ("calendar_ageing", "StorageTest"),
         ("sem", "ScanningElectronMicroscopy"),
+        ("ici", "ICI"),
+        ("dcir", "DirectCurrentInternalResistance"),
         ("capacity_check", "CapacityTest"),
     ],
 )
@@ -65,14 +68,13 @@ def test_a_protocol_and_its_tests_share_the_class_of_their_kind(kind: str, metho
     assert bi_jsonld.test_node_types(kind) == ["BatteryTest", method_class, "schema:Action", "prov:Activity"]
 
 
-@pytest.mark.parametrize("kind", ["dcir", "characterization", "wltp", "other", None])
+@pytest.mark.parametrize("kind", ["pitt", "characterization", "wltp", "other", None])
 def test_a_kind_with_no_published_class_leaves_a_plain_battery_test(kind: str | None) -> None:
     assert bi_jsonld.test_node_types(kind) == ["BatteryTest", "schema:Action", "prov:Activity"]
 
 
-def test_every_emitter_types_a_test_by_its_kind() -> None:
+def test_the_export_and_the_resolver_type_a_test_by_its_kind() -> None:
     from battinfo.api._resolver import _resolver_jsonld  # noqa: PLC0415
-    from battinfo.publication import _test_jsonld_node  # noqa: PLC0415
 
     record = {
         "test": {
@@ -85,7 +87,23 @@ def test_every_emitter_types_a_test_by_its_kind() -> None:
     expected = bi_jsonld.test_node_types("rpt")
     assert record_to_jsonld(record, "test")["@type"] == expected
     assert _resolver_jsonld(record)["@type"] == expected
-    assert _test_jsonld_node(record, "https://w3id.org/battinfo/dataset/0rp6-kncv-cyem-qwcd")["@type"] == expected
+
+
+def test_a_deposit_types_each_test_by_its_kind(tmp_path: Path) -> None:
+    ws = AuthoringWorkspace(root=tmp_path, registry_url=None)
+    ws.license("cc-by-4.0")
+    (tmp_path / "C01.csv").write_text(
+        "Test Time / s,Voltage / V,Current / A\n0,3.0,0.1\n60,3.5,0.1\n", encoding="utf-8"
+    )
+    spec = battinfo.CellSpec(manufacturer="Example Lab", model="R2032", format="coin", chemistry="li-ion")
+    ws.add("cell", spec=spec, serial_numbers=["C01"])
+    ws.add("test", type="capacity_check", cell="C01", data="C01.csv")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        ws.save()
+        graph = json.loads(ws.preview_jsonld().read_text(encoding="utf-8"))["@graph"]
+    [test] = [node for node in graph if "BatteryTest" in (node.get("@type") or [])]
+    assert test["@type"] == ["BatteryTest", "CapacityTest", "schema:Action", "prov:Activity"]
 
 
 def test_unmapped_kind_keeps_the_plan_node_untyped() -> None:

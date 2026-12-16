@@ -104,6 +104,7 @@ class FakeRegistry:
         self.held: dict[str, str] = {}
         self.lookups: list[str] = []
         self.posted: list[dict] = []
+        self.report: dict | None = None
 
     def __call__(self, request: Any, timeout: float | None = None) -> _Reply:
         url = request.full_url if isinstance(request, urllib.request.Request) else str(request)
@@ -112,7 +113,8 @@ class FakeRegistry:
         path = urllib.parse.urlparse(url).path
         if method == "POST" and path == "/publication-packages":
             self.posted.append(json.loads(request.data))
-            return _Reply({"status": "validated", "resources": [{"canonical_iri": "iri"}]})
+            resource = {"canonical_iri": "iri", **({"record_jsonld_report": self.report} if self.report else {})}
+            return _Reply({"status": "validated", "resources": [resource]})
         self.lookups.append(path)
         key = path.removeprefix("/resources/")
         if key in self.held:
@@ -398,3 +400,60 @@ def test_an_export_that_fails_after_the_iri_lookups_fails_that_record_only(
     assert "cannot be exported as JSON-LD" in failed["error"]
     assert registry.resources("cell_spec") == []
     assert [len(registry.resources(kind)) for kind in ("parameter_set", "cell")] == [1, 1]
+
+
+@pytest.mark.parametrize("late_kind", ["cell-instance", "test-protocol", "test", "dataset"])
+def test_a_late_export_failure_of_any_kind_is_reported_and_the_batch_goes_on(
+    tmp_path: Path, registry: FakeRegistry, monkeypatch: pytest.MonkeyPatch, late_kind: str
+) -> None:
+    ws = _workspace(tmp_path)
+    (tmp_path / "C01.csv").write_text(
+        "Test Time / s,Voltage / V,Current / A\n0,3.0,0.1\n60,3.5,0.1\n", encoding="utf-8"
+    )
+    ws.add("test", type="capacity_check", cell="C01", data="C01.csv")
+    ws.save()
+    protocols = tmp_path / ".battinfo" / "records" / "test-protocol"
+    protocols.mkdir(parents=True, exist_ok=True)
+    (protocols / "p.json").write_text(json.dumps(_example("test-protocol")), encoding="utf-8")
+    exported = battinfo.jsonld.record_to_jsonld
+    seen: list[str] = []
+
+    def broken_the_second_time(record: dict, record_type: str, **kwargs: Any) -> dict:
+        seen.append(record_type)
+        if record_type == late_kind and seen.count(late_kind) > 1:
+            raise TypeError("cannot read the record")
+        return exported(record, record_type, **kwargs)
+
+    monkeypatch.setattr(battinfo.jsonld, "record_to_jsonld", broken_the_second_time)
+
+    later = AuthoringWorkspace(root=tmp_path, registry_url=REGISTRY)  # a new session submits what is on disk
+    outcomes = later.submit(**CREDS, allow_partial=True, allow_local_files=True, submit_all=True)
+
+    sent = {"cell-instance": "cell", "test-protocol": "test_spec"}
+    (failed,) = [outcome for outcome in outcomes if not outcome["ok"]]
+    assert failed["status"] == "invalid" and "cannot be exported as JSON-LD" in failed["error"]
+    assert registry.resources(sent.get(late_kind, late_kind)) == []
+    posted = {p["resource"]["resource_type"] for p in registry.posted}
+    everything = {"cell_spec", "cell", "test_spec", "test", "dataset", "parameter_set"}
+    assert posted == everything - {sent.get(late_kind, late_kind)}
+
+
+def test_the_outcome_says_why_the_registry_serves_no_export(
+    tmp_path: Path, registry: FakeRegistry, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ws = _workspace(tmp_path)
+    registry.report = {"reason": "record_jsonld is 300000 bytes, more than the limit"}
+    outcomes = ws.submit(**CREDS)
+    assert {outcome["jsonld_reason"] for outcome in outcomes} == {"record_jsonld is 300000 bytes, more than the limit"}
+    shown = capsys.readouterr().out
+    assert shown.count("does not serve this record's own JSON-LD") == len(outcomes)
+    assert "300000" not in shown  # no registry text in the log
+
+
+def test_an_export_the_registry_serves_gives_no_reason(
+    tmp_path: Path, registry: FakeRegistry, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ws = _workspace(tmp_path)
+    registry.report = {"reason": None, "unmapped_keys": []}
+    assert {outcome["jsonld_reason"] for outcome in ws.submit(**CREDS)} == {None}
+    assert "does not serve" not in capsys.readouterr().out

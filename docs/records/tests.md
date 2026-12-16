@@ -2867,7 +2867,8 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": [
     "prov:Plan",
-    "schema:HowTo"
+    "schema:HowTo",
+    "DirectCurrentInternalResistance"
   ],
   "@id": "https://w3id.org/battinfo/spec/ev9g-3eje-xfg8-n19f",
   "schema:name": "DCIR — 10 s Pulse Resistance at 50% SOC, 25 C",

@@ -155,7 +155,7 @@ Each member points at it twice, once in DCAT (`dcat:inSeries`) and once for data
 
 The single-record emitter (`battinfo.record_to_jsonld(record, "dataset")`) writes the same two membership edges and the same series type as the deposit graph.
 
-The registry records each member's `series_id` in its index, so a registry query by collection lists the members and the collection's page shows them. The RDF it serves at a dataset's IRI carries `dcat:inSeries`, `schema:isPartOf` and the `dcat:DatasetSeries` type for a dataset that was submitted with its own JSON-LD, as `ws.submit()` sends it. For one published before that, read membership from the deposit graph or from `record_to_jsonld`.
+The registry records each member's `series_id` in its index, so a registry query by collection lists the members and the collection's page shows them. The RDF it serves at a dataset's IRI carries `dcat:inSeries`, `schema:isPartOf` and the `dcat:DatasetSeries` type for a dataset that was submitted with its own JSON-LD, as `ws.submit()` sends it. The registry does not serve an export over its size limit (256 KiB by default, a dataset of roughly 570 files). For such a dataset, or one published before that, read membership from the deposit graph or from `record_to_jsonld`.
 
 ## Rules that keep the links stable
 

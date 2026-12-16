@@ -156,6 +156,8 @@ def _load_test_method_context_terms() -> dict:
 # imports chameo) and resolves in the bundled domain-battery context.
 TEST_METHOD_CLASS: dict[str, str] = {
     "gitt": "GalvanostaticIntermittentTitrationTechnique",
+    "ici": "ICI",
+    "dcir": "DirectCurrentInternalResistance",
     "quasi_ocv": "PseudoOpenCircuitVoltageMethod",
     "cyclic_voltammetry": "CyclicVoltammetry",
     "eis": "ElectrochemicalImpedanceSpectroscopy",
@@ -2232,8 +2234,7 @@ def record_to_jsonld(record: dict, record_type: str, *, context: str = "url") ->
         by the bundled copy. ``"inline"`` embeds the full records ``@context``
         so the document is self-contained — use it for archival exports that
         must validate with no network (Zenodo packages inline). Both expand to
-        the same graph. Records that emit a domain-battery (EMMO) context —
-        materials and components — are unaffected by ``"url"``.
+        the same graph.
 
     Returns
     -------
