@@ -596,7 +596,8 @@ def _context_problems(context: dict[str, Any], space: str, subjects: Iterable[st
 
 
 _MISSING = object()
-MAX_STATES = 2000
+MAX_STATES = 2000  # when two contexts are compared
+MAX_STATES_ALONE = 500  # for one context, which leaves room for the keys of later releases
 
 
 def _is_keyword(definition: Any) -> bool:
@@ -633,7 +634,7 @@ def _places(context: dict[str, Any], at: tuple[str, ...] = ()) -> dict[str, dict
     return found
 
 
-def _context_changes(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
+def _context_changes(old: dict[str, Any], new: dict[str, Any], limit: int | None = None) -> list[str]:
     """The keys that a document written with the context *old* would read otherwise under *new*, and so lose a statement.
 
     A scoped context adds to the definitions around it, so what a key means depends on the keys it stands under. The
@@ -646,7 +647,7 @@ def _context_changes(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
     Scoped contexts are followed under keys. One that a document brings in through @type holds for a single node
     and is not followed as such.
 
-    Raises ``ValueError`` when the blocks read each other's keys in more than ``MAX_STATES`` ways.
+    Raises ``ValueError`` when the blocks read each other's keys in more than *limit* ways, by default ``MAX_STATES``.
     """
     was, now = _places(old), _places(new)
     # The terms whose definition depends on the keys around them. The others are the same wherever they are defined.
@@ -666,7 +667,7 @@ def _context_changes(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
         state = (at[-1:], definitions)
         if state in seen:
             continue
-        if len(seen) == MAX_STATES:
+        if len(seen) == (limit or MAX_STATES):
             raise ValueError(
                 "its blocks define the same keys and see each other's, in too many combinations to check; "
                 "map each block to null in the scoped contexts of the others"
@@ -713,11 +714,13 @@ def _check_files(release: Release, vocabulary: Vocabulary, def_dir: Path) -> tup
                 problems.append(f"{where}: is not a JSON-LD 1.1 context: {refused}")
                 continue
             context = document["@context"]
-            try:
-                _context_changes(context, context)
-            except ValueError as exc:
-                problems.append(f"{where}: {exc}")
-            problems += [f"{where}: {p}" for p in _context_problems(context, space, vocabulary.subjects, {})]
+            broken = _context_problems(context, space, vocabulary.subjects, {})
+            if not broken:
+                try:
+                    _context_changes(context, context, MAX_STATES_ALONE)
+                except ValueError as exc:
+                    broken = [str(exc)]
+            problems += [f"{where}: {problem}" for problem in broken]
         else:
             address = f"{space}{release.version}/{path.name}"
             if "$schema" not in document:

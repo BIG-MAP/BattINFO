@@ -1104,6 +1104,7 @@ def test_a_prefix_may_use_another_prefix(tmp_path: Path) -> None:
         ({"a": {"@id": "ex:Sample", "@container": "@bag"}}, "is not a JSON-LD 1.1 context"),
         ({"a": "b:c", "b": "a:c"}, "is not a JSON-LD 1.1 context"),
         ({"a": {"@id": "ex:Sample", "@context": "https://example.org/context.jsonld"}}, "invalid scoped context"),
+        ({"a": {"@id": "ex:Sample", "@context": [{"b": "ex:Sample"}]}}, "a: its scoped @context is not one object"),
         ({"a": "other:term"}, "a: the prefix of 'other:term' is not declared"),
         ({"ex:Unknown": {"@type": "@id"}}, f"uses <{ONTOLOGY}/Unknown>"),
         ({"a": {"@id": "ex:Sample", "@type": "ex:Unknown"}}, f"a: uses <{ONTOLOGY}/Unknown>"),
