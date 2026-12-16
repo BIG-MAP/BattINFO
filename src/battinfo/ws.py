@@ -6720,7 +6720,9 @@ class AuthoringWorkspace:
         record fails (or a record file is unreadable) :class:`SubmitError` is raised
         — unless ``allow_partial=True``, in which case failures are returned in the
         outcome list instead.  Returns a list of per-record outcome dicts (``ok``,
-        ``status``, ``error``, ``iri`` …).  No git or filesystem dependency.
+        ``status``, ``error``, ``iri`` …).  ``jsonld_reason`` is the registry's reason
+        when it took the record but does not serve its JSON-LD, else ``None``.  No git
+        or filesystem dependency.
 
         Each record is sent with its own JSON-LD
         (:func:`battinfo.jsonld.record_to_jsonld`) as ``resource.record_jsonld``,
@@ -7603,6 +7605,8 @@ class AuthoringWorkspace:
 
         if outcomes:
             self._search_cache = None
+            for outcome in outcomes:
+                outcome.setdefault("jsonld_reason", None)  # only a record the registry answered can have one
             live = [o for o in outcomes if o.get("status") == "published"]
             staged = [o for o in outcomes if o.get("status") == "validated"]
             skipped = [o for o in outcomes if o.get("status") == "skipped_journal"]

@@ -432,6 +432,7 @@ def test_a_late_export_failure_of_any_kind_is_reported_and_the_batch_goes_on(
     sent = {"cell-instance": "cell", "test-protocol": "test_spec"}
     (failed,) = [outcome for outcome in outcomes if not outcome["ok"]]
     assert failed["status"] == "invalid" and "cannot be exported as JSON-LD" in failed["error"]
+    assert {outcome["jsonld_reason"] for outcome in outcomes} == {None}
     assert registry.resources(sent.get(late_kind, late_kind)) == []
     posted = {p["resource"]["resource_type"] for p in registry.posted}
     everything = {"cell_spec", "cell", "test_spec", "test", "dataset", "parameter_set"}
