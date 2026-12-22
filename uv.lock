@@ -365,7 +365,7 @@ requires-dist = [
     { name = "setuptools", marker = "extra == 'dev'", specifier = ">=83.0.0" },
     { name = "sphinx", marker = "extra == 'docs'", specifier = ">=7.3" },
     { name = "sphinx-copybutton", marker = "extra == 'docs'", specifier = ">=0.5" },
-    { name = "sphinx-design", marker = "extra == 'docs'", specifier = ">=0.6" },
+    { name = "sphinx-design", marker = "extra == 'docs'", specifier = ">=0.8" },
     { name = "twine", marker = "extra == 'dev'", specifier = ">=7.0.0" },
     { name = "typer", specifier = ">=0.27.0" },
     { name = "wheel", marker = "extra == 'dev'" },
