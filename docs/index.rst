@@ -63,15 +63,19 @@ states the facts, and **concepts** explain the design.
     .. grid-item-card::
         :link: pages/getting-started.html
 
-        :octicon:`rocket;1em;sd-text-info`  Get Started
-        ^^^^^^^^^^^
+        .. card-header::
+
+            :octicon:`rocket;1em;sd-text-info`  Get Started
+
         Install BattINFO and publish your first records in five minutes.
 
     .. grid-item-card::
         :link: pages/guides.html
 
-        :octicon:`book;1em;sd-text-info`  Tutorials
-        ^^^^^^^^^
+        .. card-header::
+
+            :octicon:`book;1em;sd-text-info`  Tutorials
+
         Six notebooks, one story — from the record model to a published, citable dataset.
 
 .. grid:: 2
@@ -79,15 +83,19 @@ states the facts, and **concepts** explain the design.
     .. grid-item-card::
         :link: pages/howto.html
 
-        :octicon:`checklist;1em;sd-text-info`  How-to guides
-        ^^^^^^^^^^^^^
+        .. card-header::
+
+            :octicon:`checklist;1em;sd-text-info`  How-to guides
+
         Task-shaped recipes: bulk ingest, fixing validation errors, resuming submissions, funding tags.
 
     .. grid-item-card::
         :link: pages/reference.html
 
-        :octicon:`code;1em;sd-text-info`  Reference
-        ^^^^^^^^^
+        .. card-header::
+
+            :octicon:`code;1em;sd-text-info`  Reference
+
         Python API, CLI commands, schemas, and the validation policy contract.
 
 .. grid:: 2
@@ -95,8 +103,10 @@ states the facts, and **concepts** explain the design.
     .. grid-item-card::
         :link: pages/concepts.html
 
-        :octicon:`gear;1em;sd-text-info`  Concepts
-        ^^^^^^^^
+        .. card-header::
+
+            :octicon:`gear;1em;sd-text-info`  Concepts
+
         How records read as linked data, the ontology architecture, and how BattINFO is built.
 
 .. grid:: 2
@@ -104,6 +114,8 @@ states the facts, and **concepts** explain the design.
     .. grid-item-card::
         :link: community/index.html
 
-        :octicon:`people;1em;sd-text-info`  Community
-        ^^^^^^^^^
+        .. card-header::
+
+            :octicon:`people;1em;sd-text-info`  Community
+
         Monthly office hours: slides, notes, and the questions raised on each call.
