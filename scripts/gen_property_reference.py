@@ -200,6 +200,35 @@ def build() -> str:
 
     lines += [
         "",
+        "## Electrode basis labels",
+        "",
+        "The recognised values of `positive_electrode_basis` and",
+        "`negative_electrode_basis` on a cell spec. Matching ignores case, so",
+        "`LFP` and `lfp` are the same label. A listed label gives the cell's",
+        "electrode node the class in the Electrode class column. It adds the",
+        "battery class to the cell only when the cell's chemistry is the label in",
+        "the Chemistry column, one broader than it or one narrower than it. A",
+        "value that is not listed stays in the record as text, gives the",
+        "electrode no class, and validation warns",
+        "`semantic.controlled_value_unmapped`.",
+    ]
+    for field, side in (("positive_electrode_basis", "Positive"), ("negative_electrode_basis", "Negative")):
+        bases = entity_map[field]
+        lines += [
+            "",
+            f"### {side} electrode basis ({len(bases)})",
+            "",
+            "| Label | Electrode class | Battery class | Chemistry |",
+            "|---|---|---|---|",
+        ]
+        for key, entry in bases.items():
+            node = class_link(entry["node_type"]) if entry.get("node_type") else ""
+            classes = ", ".join(class_link(name) for name in entry["battery_types"])
+            couple = f"`{entry['battery_types_chemistry']}`" if entry.get("battery_types_chemistry") else ""
+            lines.append(f"| `{key}` | {node} | {classes} | {couple} |")
+
+    lines += [
+        "",
         "Unknown keys and symbols are refused, not guessed — see the",
         "[validation contract](../guarantees.md#validation-contract) for how mapping gaps",
         "surface as machine-readable issues.",
