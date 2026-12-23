@@ -156,27 +156,35 @@ What to read next
     .. grid-item-card::
         :link: guides.html
 
-        :octicon:`book;1em;sd-text-info`  Tutorials
-        ^^^^^^^^^
+        .. card-header::
+
+            :octicon:`book;1em;sd-text-info`  Tutorials
+
         Six notebooks, one story — concepts, authoring, linked records, the semantic layer, and publishing.
 
     .. grid-item-card::
         :link: api-reference.html
 
-        :octicon:`code;1em;sd-text-info`  Python API
-        ^^^^^^^^^^
+        .. card-header::
+
+            :octicon:`code;1em;sd-text-info`  Python API
+
         How the Python surface is organized: the record classes, the workspace, and the ``api`` module.
 
     .. grid-item-card::
         :link: ../how-battinfo-is-built.html
 
-        :octicon:`gear;1em;sd-text-info`  How BattINFO is built
-        ^^^^^^^^^^^^^^^^^^^^^
+        .. card-header::
+
+            :octicon:`gear;1em;sd-text-info`  How BattINFO is built
+
         The orientation roadmap: layers, data flow, and where each module fits.
 
     .. grid-item-card::
         :link: ../guarantees.html#validation-contract
 
-        :octicon:`shield-check;1em;sd-text-info`  Validation
-        ^^^^^^^^^^
+        .. card-header::
+
+            :octicon:`shield-check;1em;sd-text-info`  Validation
+
         Validation policies and the machine-readable issue contract.

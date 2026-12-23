@@ -26,32 +26,32 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="_static/documentation_options.js?v=5929fcd5"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=f281be69"></script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'how-battinfo-is-built';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -626,7 +626,7 @@ third surface (the old top-level <code class="docutils literal notranslate"><spa
 everything shares.</p>
 </section>
 <section id="records-on-disk-the-actual-product">
-<h3>Records on disk — the actual product<a class="headerlink" href="#records-on-disk-the-actual-product" title="Link to this heading">#</a></h3>
+<span id="records-on-disk--the-actual-product"></span><h3>Records on disk — the actual product<a class="headerlink" href="#records-on-disk-the-actual-product" title="Link to this heading">#</a></h3>
 <p>A record is one JSON file: a <code class="docutils literal notranslate"><span class="pre">schema_version</span></code>, one discriminator key holding
 the body (<code class="docutils literal notranslate"><span class="pre">&quot;cell_spec&quot;:</span> <span class="pre">{...}</span></code>), and a <code class="docutils literal notranslate"><span class="pre">provenance</span></code> block (which also carries
 <code class="docutils literal notranslate"><span class="pre">battinfo_version</span></code>, stamping which library build wrote it). Files live under a
@@ -637,7 +637,7 @@ are minted <strong>deterministically</strong> from each record’s natural ident
 lands on the same files instead of duplicating them.</p>
 </section>
 <section id="validation-one-contract-three-consumers">
-<h3>Validation — one contract, three consumers<a class="headerlink" href="#validation-one-contract-three-consumers" title="Link to this heading">#</a></h3>
+<span id="validation--one-contract-three-consumers"></span><h3>Validation — one contract, three consumers<a class="headerlink" href="#validation-one-contract-three-consumers" title="Link to this heading">#</a></h3>
 <p>The canonical JSON Schemas (draft 2020-12) live in
 <code class="docutils literal notranslate"><span class="pre">src/battinfo/data/schemas/</span></code> and are enforced in three places, each with a CI
 drift gate: this package (<code class="docutils literal notranslate"><span class="pre">validate/</span></code> — schema, then semantic rules,
@@ -647,7 +647,7 @@ copy compiled with Ajv). Same record, same verdict, everywhere. Details in
 <a class="reference internal" href="guarantees.html#the-infrastructure-contract"><span class="std std-ref">the infrastructure contract</span></a>.</p>
 </section>
 <section id="the-semantic-layer-mapping-tables-not-magic">
-<h3>The semantic layer — mapping tables, not magic<a class="headerlink" href="#the-semantic-layer-mapping-tables-not-magic" title="Link to this heading">#</a></h3>
+<span id="the-semantic-layer--mapping-tables-not-magic"></span><h3>The semantic layer — mapping tables, not magic<a class="headerlink" href="#the-semantic-layer-mapping-tables-not-magic" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">record_to_jsonld()</span></code> (<code class="docutils literal notranslate"><span class="pre">jsonld.py</span></code> + <code class="docutils literal notranslate"><span class="pre">transform/</span></code>) turns a record into
 EMMO-aligned JSON-LD. It is <strong>table-driven</strong>: curated mapping files in
 <code class="docutils literal notranslate"><span class="pre">assets/mappings/domain-battery/</span></code> say that the key <code class="docutils literal notranslate"><span class="pre">nominal_capacity</span></code> <em>is</em>
@@ -661,7 +661,7 @@ time.</p>
 <p>Two files carry the EMMO annotations in Python. <code class="docutils literal notranslate"><span class="pre">bundle_generated.py</span></code> holds the IRI metadata. It was generated from the LinkML schema once and has been edited by hand since, so do not regenerate it; regenerating or retiring it is planned for 0.9. Most code reaches it through <code class="docutils literal notranslate"><span class="pre">bundle_adapter.py</span></code>.</p>
 </section>
 <section id="getting-data-in-and-out-interop-and-bdf">
-<h3>Getting data in and out — <code class="docutils literal notranslate"><span class="pre">interop/</span></code> and BDF<a class="headerlink" href="#getting-data-in-and-out-interop-and-bdf" title="Link to this heading">#</a></h3>
+<span id="getting-data-in-and-out--interop-and-bdf"></span><h3>Getting data in and out — <code class="docutils literal notranslate"><span class="pre">interop/</span></code> and BDF<a class="headerlink" href="#getting-data-in-and-out-interop-and-bdf" title="Link to this heading">#</a></h3>
 <p>Importers (<code class="docutils literal notranslate"><span class="pre">interop/</span></code>) accept records from other ecosystems — BPX, PyBaMM
 experiments, aurora-unicycler protocols, Battery Data Commons, converter
 JSON-LD, spreadsheet exports — as an adoption funnel: express your existing
@@ -670,7 +670,7 @@ concern: <code class="docutils literal notranslate"><span class="pre">ws.convert
 exports into one documented table format before any records exist.</p>
 </section>
 <section id="publishing-the-payoff">
-<h3>Publishing — the payoff<a class="headerlink" href="#publishing-the-payoff" title="Link to this heading">#</a></h3>
+<span id="publishing--the-payoff"></span><h3>Publishing — the payoff<a class="headerlink" href="#publishing-the-payoff" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">publication.py</span></code> builds the publication package (schema.org JSON-LD,
 RO-Crate, DataCite); <code class="docutils literal notranslate"><span class="pre">zenodo.py</span></code> archives it for a DOI; <code class="docutils literal notranslate"><span class="pre">api.py</span></code>’s registry
 client submits records to the Battery Genome registry (staged for curator
@@ -678,7 +678,7 @@ review), with retries, a resumable outcome journal, and structured conflict
 responses. <code class="docutils literal notranslate"><span class="pre">ws.publish()</span></code> is the one-call wrapper over all of it.</p>
 </section>
 <section id="the-cli-the-same-functions-spelled-differently">
-<h3>The CLI — the same functions, spelled differently<a class="headerlink" href="#the-cli-the-same-functions-spelled-differently" title="Link to this heading">#</a></h3>
+<span id="the-cli--the-same-functions-spelled-differently"></span><h3>The CLI — the same functions, spelled differently<a class="headerlink" href="#the-cli-the-same-functions-spelled-differently" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">cli.py</span></code> is a typer app; every command wraps a function from <code class="docutils literal notranslate"><span class="pre">api.py</span></code> or the
 workspace. Nothing exists “only in the CLI”, which is why the
 <a class="reference internal" href="pages/cli-reference.html"><span class="std std-doc">CLI reference</span></a> can be generated from the app itself.</p>
@@ -814,8 +814,8 @@ at every place the story is told — that is by design.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">

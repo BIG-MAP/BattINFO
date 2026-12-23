@@ -26,32 +26,32 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../_static/documentation_options.js?v=5929fcd5"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'howto/find-existing-records';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -585,7 +585,7 @@ an answer:</p>
 </table>
 </div>
 <section id="your-workspace-session-ws-list">
-<h2>Your workspace session: <code class="docutils literal notranslate"><span class="pre">ws.list</span></code><a class="headerlink" href="#your-workspace-session-ws-list" title="Link to this heading">#</a></h2>
+<span id="your-workspace-session-wslist"></span><h2>Your workspace session: <code class="docutils literal notranslate"><span class="pre">ws.list</span></code><a class="headerlink" href="#your-workspace-session-ws-list" title="Link to this heading">#</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">battinfo</span>
 
 <span class="n">ws</span> <span class="o">=</span> <span class="n">battinfo</span><span class="o">.</span><span class="n">workspace</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)</span>
@@ -602,7 +602,7 @@ Equipment and channel records are registered separately
 (<code class="docutils literal notranslate"><span class="pre">ws.add(&quot;equipment&quot;,</span> <span class="pre">...)</span></code>) and do not currently appear in <code class="docutils literal notranslate"><span class="pre">ws.list</span></code> output.</p>
 </section>
 <section id="a-library-folder-query">
-<h2>A library folder: <code class="docutils literal notranslate"><span class="pre">query_*</span></code><a class="headerlink" href="#a-library-folder-query" title="Link to this heading">#</a></h2>
+<span id="a-library-folder-query_"></span><h2>A library folder: <code class="docutils literal notranslate"><span class="pre">query_*</span></code><a class="headerlink" href="#a-library-folder-query" title="Link to this heading">#</a></h2>
 <p>Every <code class="docutils literal notranslate"><span class="pre">query_*</span></code> function takes the directory to search. <strong>Pass it explicitly</strong>
 — with no argument they read the example records packaged inside the BattINFO
 wheel, which look plausible but are not yours:</p>
@@ -630,7 +630,7 @@ option, so use the Python <code class="docutils literal notranslate"><span class
 </div>
 </section>
 <section id="the-registry-ws-search">
-<h2>The registry: <code class="docutils literal notranslate"><span class="pre">ws.search</span></code><a class="headerlink" href="#the-registry-ws-search" title="Link to this heading">#</a></h2>
+<span id="the-registry-wssearch"></span><h2>The registry: <code class="docutils literal notranslate"><span class="pre">ws.search</span></code><a class="headerlink" href="#the-registry-ws-search" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">ws.search</span></code> asks the live registry — the shared index of <em>published</em> records:</p>
 <!-- doc-snippet: skip -->
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">spec</span> <span class="o">=</span> <span class="n">ws</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">&quot;samsung inr21700 50e&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>        <span class="c1"># fuzzy: tolerates typos</span>
@@ -722,8 +722,8 @@ workspace id.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">

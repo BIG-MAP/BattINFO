@@ -26,32 +26,32 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../_static/documentation_options.js?v=5929fcd5"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'pages/cli-reference';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -619,14 +619,14 @@
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">input_path</span></code>: [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">input_path</span> <span class="pre">&lt;path&gt;</span></code>: [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">--profile</span> <span class="pre">&lt;str&gt;</span></code>: JSON Schema profile (used only for raw JSON, not full records).  [default: cell-spec]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--policy</span> <span class="pre">&lt;str&gt;</span></code>: Validation policy: default|strict|publisher|ingest.  [default: default]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">&lt;str&gt;</span></code>: Output format: text|json.  [default: text]</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">--source-root</span> <span class="pre">&lt;directory&gt;</span></code>: Canonical source root for cross-reference validation.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--source-root</span> <span class="pre">&lt;dir&gt;</span></code>: Canonical source root for cross-reference validation.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--shacl</span> <span class="pre">/</span> <span class="pre">--no-shacl</span></code>: Run SHACL shapes validation (cell-spec records only).  [default: shacl]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--help</span></code>: Show this message and exit.</p></li>
 </ul>
@@ -640,7 +640,7 @@
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">workspace_dir</span></code>: [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">workspace_dir</span> <span class="pre">&lt;path&gt;</span></code>: [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -660,7 +660,7 @@ with an error; emit them in Python with battinfo.record_to_jsonld.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">input_path</span></code>: [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">input_path</span> <span class="pre">&lt;path&gt;</span></code>: [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -689,7 +689,7 @@ battinfo config set zenodo_sandbox_token &lt;token&gt;</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">folder</span></code>: Folder containing raw data files or an existing batch.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">folder</span> <span class="pre">&lt;dir&gt;</span></code>: Folder containing raw data files or an existing batch.  [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -698,7 +698,7 @@ battinfo config set zenodo_sandbox_token &lt;token&gt;</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">--batch-id</span> <span class="pre">&lt;str&gt;</span></code>: Batch / lot identifier.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--lab</span> <span class="pre">&lt;str&gt;</span></code>: Lab name.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--operator</span> <span class="pre">&lt;str&gt;</span></code>: Operator name.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">-c,</span> <span class="pre">--creator</span> <span class="pre">&lt;str&gt;</span></code>: Creator: “Family, Given; Affiliation”. Falls back to config.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-c,</span> <span class="pre">--creator</span> <span class="pre">&lt;list[str]&gt;</span></code>: Creator: “Family, Given; Affiliation”. Falls back to config.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--token</span> <span class="pre">&lt;str&gt;</span></code>: Zenodo sandbox token, made on sandbox.zenodo.org. Falls back to ZENODO_SANDBOX_TOKEN, then zenodo_sandbox_token in the config file.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--sandbox</span></code>: Upload to sandbox.zenodo.org, with a token made there. Every upload needs it in this release.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--community</span> <span class="pre">&lt;str&gt;</span></code>: Zenodo community. Default: from config.</p></li>
@@ -725,7 +725,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">input_path</span></code>: Executable protocol file: UCP YAML, aurora-unicycler JSON, PyBaMM experiment (text or to_config JSON), or bmgen EMMO JSON-LD.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">input_path</span> <span class="pre">&lt;file&gt;</span></code>: Executable protocol file: UCP YAML, aurora-unicycler JSON, PyBaMM experiment (text or to_config JSON), or bmgen EMMO JSON-LD.  [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -1021,7 +1021,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">--source-dir</span> <span class="pre">&lt;directory&gt;</span></code>: One or more source directories. If omitted, API defaults are used.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--source-dir</span> <span class="pre">&lt;list[Path]&gt;</span></code>: One or more source directories. If omitted, API defaults are used.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--target-root</span> <span class="pre">&lt;path&gt;</span></code>: Output artifact root directory.  [default: .battinfo/resolver-site]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--glob</span> <span class="pre">&lt;str&gt;</span></code>: File glob for batch inputs.  [default: *.json]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--build-jsonld</span> <span class="pre">/</span> <span class="pre">--no-build-jsonld</span></code>: Generate JSON-LD output.  [default: build-jsonld]</p></li>
@@ -1058,7 +1058,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">--source-root</span> <span class="pre">&lt;directory&gt;</span></code>: Root directory containing cell-spec, cell-instances, and dataset subdirectories.  [default: examples]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--source-root</span> <span class="pre">&lt;dir&gt;</span></code>: Root directory containing cell-spec, cell-instances, and dataset subdirectories.  [default: examples]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--out</span> <span class="pre">&lt;path&gt;</span></code>: Output index JSON path.  [default: .battinfo/index.json]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--glob</span> <span class="pre">&lt;str&gt;</span></code>: File glob to include in index build.  [default: *.json]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--validate</span> <span class="pre">/</span> <span class="pre">--no-validate</span></code>: Validate records while indexing.  [default: no-validate]</p></li>
@@ -1138,7 +1138,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">--source-dir</span> <span class="pre">&lt;directory&gt;</span></code>: One or more source directories. If omitted, API defaults are used.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--source-dir</span> <span class="pre">&lt;list[Path]&gt;</span></code>: One or more source directories. If omitted, API defaults are used.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--source-root</span> <span class="pre">&lt;path&gt;</span></code>: Root directory containing canonical resources for save targets.  [default: examples]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--glob</span> <span class="pre">&lt;str&gt;</span></code>: File glob for batch inputs.  [default: *.json]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--mode</span> <span class="pre">&lt;str&gt;</span></code>: Save mode: create_only|upsert.  [default: create_only]</p></li>
@@ -1200,7 +1200,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">--input</span> <span class="pre">&lt;file&gt;</span></code>: Draft or canonical JSON.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--cell-spec-id</span> <span class="pre">&lt;str&gt;</span></code>: Canonical cell-spec IRI (required when –input omitted).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--serial-number</span> <span class="pre">&lt;str&gt;</span></code>: Optional serial metadata.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">--dataset-id</span> <span class="pre">&lt;str&gt;</span></code>: Optional linked dataset IRI. Repeat for multiple.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--dataset-id</span> <span class="pre">&lt;list[str]&gt;</span></code>: Optional linked dataset IRI. Repeat for multiple.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--source-type</span> <span class="pre">&lt;str&gt;</span></code>: Source type: measurement|lab|bms|other.  [default: measurement]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--uid</span> <span class="pre">&lt;str&gt;</span></code>: Optional 16-char UID (dashed or undashed).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--source-root</span> <span class="pre">&lt;path&gt;</span></code>: Save source root.  [default: examples]</p></li>
@@ -1232,8 +1232,8 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">--data-format</span> <span class="pre">&lt;str&gt;</span></code>: Dataset format string.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--access-url</span> <span class="pre">&lt;str&gt;</span></code>: Dataset access URL.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--source-type</span> <span class="pre">&lt;str&gt;</span></code>: Source type: measurement|lab|simulation|external|other.  [default: other]</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">--related-cell-id</span> <span class="pre">&lt;str&gt;</span></code>: Related cell IRI. Repeat for multiple.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">--related-test-id</span> <span class="pre">&lt;str&gt;</span></code>: Related test IRI. Repeat for multiple.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--related-cell-id</span> <span class="pre">&lt;list[str]&gt;</span></code>: Related cell IRI. Repeat for multiple.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--related-test-id</span> <span class="pre">&lt;list[str]&gt;</span></code>: Related test IRI. Repeat for multiple.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--checksum-algorithm</span> <span class="pre">&lt;str&gt;</span></code>: Checksum algorithm (sha256|sha512|md5|other).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--checksum-value</span> <span class="pre">&lt;str&gt;</span></code>: Checksum value.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--uid</span> <span class="pre">&lt;str&gt;</span></code>: Optional 16-char UID (dashed or undashed).</p></li>
@@ -1328,7 +1328,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">--protocol-name</span> <span class="pre">&lt;str&gt;</span></code>: Optional protocol name.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--protocol-url</span> <span class="pre">&lt;str&gt;</span></code>: Optional protocol URL.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--instrument-name</span> <span class="pre">&lt;str&gt;</span></code>: Optional instrument name.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">--dataset-id</span> <span class="pre">&lt;str&gt;</span></code>: Linked dataset IRI. Repeat for multiple.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--dataset-id</span> <span class="pre">&lt;list[str]&gt;</span></code>: Linked dataset IRI. Repeat for multiple.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--source-type</span> <span class="pre">&lt;str&gt;</span></code>: Source type: measurement|lab|simulation|manual|other.  [default: measurement]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--uid</span> <span class="pre">&lt;str&gt;</span></code>: Optional 16-char UID (dashed or undashed).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--source-root</span> <span class="pre">&lt;path&gt;</span></code>: Save source root.  [default: examples]</p></li>
@@ -1441,8 +1441,8 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">--title</span> <span class="pre">&lt;str&gt;</span></code>: Dataset title.  [default: Example Dataset]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--source-type</span> <span class="pre">&lt;str&gt;</span></code>: Source type: measurement|lab|simulation|external|other.  [default: other]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--uid</span> <span class="pre">&lt;str&gt;</span></code>: Optional 16-char UID that pins the IRI. Without it the template has no id, and saving the filled-in record mints one.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">--related-cell-id</span> <span class="pre">&lt;str&gt;</span></code>: Related cell IRI. Repeat for multiple.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">--related-test-id</span> <span class="pre">&lt;str&gt;</span></code>: Related test IRI. Repeat for multiple.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--related-cell-id</span> <span class="pre">&lt;list[str]&gt;</span></code>: Related cell IRI. Repeat for multiple.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--related-test-id</span> <span class="pre">&lt;list[str]&gt;</span></code>: Related test IRI. Repeat for multiple.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--out</span> <span class="pre">&lt;path&gt;</span></code>: Optional output JSON path.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">&lt;str&gt;</span></code>: Output format: table|json.  [default: json]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--help</span></code>: Show this message and exit.</p></li>
@@ -1498,7 +1498,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">--kind</span> <span class="pre">&lt;str&gt;</span></code>: Test kind.  [default: other]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--source-type</span> <span class="pre">&lt;str&gt;</span></code>: Source type: measurement|lab|simulation|manual|other.  [default: measurement]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--uid</span> <span class="pre">&lt;str&gt;</span></code>: Optional 16-char UID that pins the IRI. Without it the template has no id, and saving the filled-in record mints one.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">--dataset-id</span> <span class="pre">&lt;str&gt;</span></code>: Linked dataset IRI. Repeat for multiple.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--dataset-id</span> <span class="pre">&lt;list[str]&gt;</span></code>: Linked dataset IRI. Repeat for multiple.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--out</span> <span class="pre">&lt;path&gt;</span></code>: Optional output JSON path.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">&lt;str&gt;</span></code>: Output format: table|json.  [default: json]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--help</span></code>: Show this message and exit.</p></li>
@@ -1532,7 +1532,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">--input-dir</span> <span class="pre">&lt;directory&gt;</span></code>: Directory containing reusable library cell-specification JSON files.  [default: .battinfo/library/cell-spec]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--input-dir</span> <span class="pre">&lt;dir&gt;</span></code>: Directory containing reusable library cell-specification JSON files.  [default: .battinfo/library/cell-spec]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--output-jsonld-dir</span> <span class="pre">&lt;path&gt;</span></code>: Directory for per-record domain-battery JSON-LD artifacts.  [default: .battinfo/library-rdf/cell-spec]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--aggregate-jsonld</span> <span class="pre">&lt;path&gt;</span></code>: Path for the aggregated library JSON-LD file.  [default: .battinfo/library/cell-spec.jsonld]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--manifest-json</span> <span class="pre">&lt;path&gt;</span></code>: Path for the generated library manifest JSON.  [default: .battinfo/library-rdf/cell-spec.index.json]</p></li>
@@ -1727,7 +1727,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">--input-dir</span> <span class="pre">&lt;directory&gt;</span></code>: Directory of staging JSON drafts.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--input-dir</span> <span class="pre">&lt;dir&gt;</span></code>: Directory of staging JSON drafts.  [required]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--glob</span> <span class="pre">&lt;str&gt;</span></code>: Glob for staging drafts.  [default: *.json]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--validation-policy</span> <span class="pre">&lt;str&gt;</span></code>: Validation policy: default|strict|publisher|ingest.  [default: default]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">&lt;str&gt;</span></code>: Output format: table|json.  [default: json]</p></li>
@@ -1761,7 +1761,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">--input-dir</span> <span class="pre">&lt;directory&gt;</span></code>: Directory of staging JSON drafts.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--input-dir</span> <span class="pre">&lt;dir&gt;</span></code>: Directory of staging JSON drafts.  [required]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--curated-root</span> <span class="pre">&lt;path&gt;</span></code>: Curated cell-spec root.  [default: records/cell-spec]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--glob</span> <span class="pre">&lt;str&gt;</span></code>: Glob for staging drafts.  [default: *.json]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--validation-policy</span> <span class="pre">&lt;str&gt;</span></code>: Validation policy: default|strict|publisher|ingest.  [default: default]</p></li>
@@ -1794,7 +1794,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">--input-dir</span> <span class="pre">&lt;directory&gt;</span></code>: Directory of staging dataset records.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--input-dir</span> <span class="pre">&lt;dir&gt;</span></code>: Directory of staging dataset records.  [required]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--glob</span> <span class="pre">&lt;str&gt;</span></code>: Glob for staging records.  [default: *.json]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--validation-policy</span> <span class="pre">&lt;str&gt;</span></code>: Validation policy: default|strict|publisher|ingest.  [default: default]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">&lt;str&gt;</span></code>: Output format: table|json.  [default: json]</p></li>
@@ -1828,7 +1828,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">--input-dir</span> <span class="pre">&lt;directory&gt;</span></code>: Directory of staging dataset records.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--input-dir</span> <span class="pre">&lt;dir&gt;</span></code>: Directory of staging dataset records.  [required]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--curated-root</span> <span class="pre">&lt;path&gt;</span></code>: Curated dataset root.  [default: records/dataset]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--glob</span> <span class="pre">&lt;str&gt;</span></code>: Glob for staging records.  [default: *.json]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--validation-policy</span> <span class="pre">&lt;str&gt;</span></code>: Validation policy: default|strict|publisher|ingest.  [default: default]</p></li>
@@ -1916,7 +1916,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">workspace_dir</span></code>: [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">workspace_dir</span> <span class="pre">&lt;path&gt;</span></code>: [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -1934,7 +1934,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">workspace_dir</span></code>: [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">workspace_dir</span> <span class="pre">&lt;dir&gt;</span></code>: [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -1952,7 +1952,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">workspace_dir</span></code>: [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">workspace_dir</span> <span class="pre">&lt;dir&gt;</span></code>: [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -1986,7 +1986,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">--workspace-root</span> <span class="pre">&lt;directory&gt;</span></code>: [default: .]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--workspace-root</span> <span class="pre">&lt;dir&gt;</span></code>: [default: .]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--venv-path</span> <span class="pre">&lt;path&gt;</span></code>: Relative or absolute venv root.  [default: .venv]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--clear-local-runtime</span> <span class="pre">/</span> <span class="pre">--keep-local-runtime</span></code>: Remove local .jupyter-runtime-test state after stopping kernels.  [default: clear-local-runtime]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--force-kill</span> <span class="pre">/</span> <span class="pre">--no-force-kill</span></code>: Force-kill repo-local notebook kernels that do not exit after terminate().  [default: force-kill]</p></li>
@@ -2020,7 +2020,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">root</span></code>: [default: .battinfo/demo-e2e]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">root</span> <span class="pre">&lt;path&gt;</span></code>: [default: .battinfo/demo-e2e]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2041,7 +2041,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">root</span></code>: [default: .battinfo/demo-e2e]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">root</span> <span class="pre">&lt;path&gt;</span></code>: [default: .battinfo/demo-e2e]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2088,7 +2088,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">ingest_root</span></code>: [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ingest_root</span> <span class="pre">&lt;dir&gt;</span></code>: [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2114,7 +2114,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">ingest_root</span></code>: [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ingest_root</span> <span class="pre">&lt;dir&gt;</span></code>: [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2141,7 +2141,7 @@ the other form of its IRI, the record keeps the IRI it has there.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">ingest_root</span></code>: [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ingest_root</span> <span class="pre">&lt;dir&gt;</span></code>: [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2182,7 +2182,7 @@ BATTINFO_STORAGE_PUBLIC_BASE_URL  public CDN base URL for artifact links</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">ingest_root</span></code>: [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ingest_root</span> <span class="pre">&lt;dir&gt;</span></code>: [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2290,7 +2290,7 @@ e.g. 2026-03-05__ici__25degC.csv</p></li>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">output</span></code>: Path for the new contribution folder.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">output</span> <span class="pre">&lt;path&gt;</span></code>: Path for the new contribution folder.  [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2314,7 +2314,7 @@ sub-folders are processed automatically.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">folder</span></code>: [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">folder</span> <span class="pre">&lt;dir&gt;</span></code>: [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2343,7 +2343,7 @@ Required scopes: deposit:write</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">folder</span></code>: [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">folder</span> <span class="pre">&lt;dir&gt;</span></code>: [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2402,7 +2402,7 @@ cell its IRI again.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">output_dir</span></code>: Directory to create for this batch.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">output_dir</span> <span class="pre">&lt;path&gt;</span></code>: Directory to create for this batch.  [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2433,7 +2433,7 @@ Updates the count in batch.yaml automatically.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">batch_dir</span></code>: Existing batch directory.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">batch_dir</span> <span class="pre">&lt;dir&gt;</span></code>: Existing batch directory.  [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2459,7 +2459,7 @@ status, and what to run next.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">batch_dir</span></code>: Batch directory.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">batch_dir</span> <span class="pre">&lt;dir&gt;</span></code>: Batch directory.  [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2486,12 +2486,12 @@ battinfo batch upload &lt;staging-dir&gt; –token $ZENODO_TOKEN –sandbox</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">batch_dir</span></code>: Batch directory created by <code class="docutils literal notranslate"><span class="pre">batch</span> <span class="pre">init</span></code>.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">batch_dir</span> <span class="pre">&lt;dir&gt;</span></code>: Batch directory created by <code class="docutils literal notranslate"><span class="pre">batch</span> <span class="pre">init</span></code>.  [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">-s,</span> <span class="pre">--staging</span> <span class="pre">&lt;path&gt;</span></code>: Output directory for the Zenodo package. Default: &lt;batch-dir&gt;/staging/.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">-c,</span> <span class="pre">--creator</span> <span class="pre">&lt;str&gt;</span></code>: Creator: “Family, Given; Affiliation”. Repeat for multiple. Falls back to <code class="docutils literal notranslate"><span class="pre">battinfo</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">creator</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-c,</span> <span class="pre">--creator</span> <span class="pre">&lt;list[str]&gt;</span></code>: Creator: “Family, Given; Affiliation”. Repeat for multiple. Falls back to <code class="docutils literal notranslate"><span class="pre">battinfo</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">creator</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--community</span> <span class="pre">&lt;str&gt;</span></code>: Zenodo community. Default: value from config or battinfo-reference.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--no-community</span></code>: Skip community submission.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--placeholder</span> <span class="pre">&lt;str&gt;</span></code>: Placeholder token for Zenodo record ID in URLs.  [default: ZENODO_RECORD_ID]</p></li>
@@ -2521,7 +2521,7 @@ battinfo.workspace().</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">staging_dir</span></code>: Staging directory produced by <code class="docutils literal notranslate"><span class="pre">batch</span> <span class="pre">package</span></code>.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">staging_dir</span> <span class="pre">&lt;dir&gt;</span></code>: Staging directory produced by <code class="docutils literal notranslate"><span class="pre">batch</span> <span class="pre">package</span></code>.  [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2529,7 +2529,7 @@ battinfo.workspace().</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">--sandbox</span></code>: Upload to the Zenodo sandbox (sandbox.zenodo.org), with a token made there. Required in this release.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--community</span> <span class="pre">&lt;str&gt;</span></code>: Zenodo community. Default: value from config or battinfo-reference.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--no-community</span></code>: Skip community submission.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">-c,</span> <span class="pre">--creator</span> <span class="pre">&lt;str&gt;</span></code>: Creator: “Family, Given; Affiliation”. Repeat for multiple. Falls back to <code class="docutils literal notranslate"><span class="pre">battinfo</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">creator</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-c,</span> <span class="pre">--creator</span> <span class="pre">&lt;list[str]&gt;</span></code>: Creator: “Family, Given; Affiliation”. Repeat for multiple. Falls back to <code class="docutils literal notranslate"><span class="pre">battinfo</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">creator</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--publish</span></code>: Publish immediately (default: leave as draft).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--placeholder</span> <span class="pre">&lt;str&gt;</span></code>: Placeholder token used in package.  [default: ZENODO_RECORD_ID]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--json</span></code>: Emit machine-readable JSON to stdout.</p></li>
@@ -2573,8 +2573,8 @@ A config file that is not valid YAML is left as it is: fix it by hand first.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">key</span></code>: Config key: creator, license, community, zenodo_token, zenodo_sandbox_token.  [required]</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">value</span></code>: Value to store.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">&lt;str&gt;</span></code>: Config key: creator, license, community, zenodo_token, zenodo_sandbox_token.  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">value</span> <span class="pre">&lt;str&gt;</span></code>: Value to store.  [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2635,7 +2635,7 @@ nothing when they are shorter than 12 characters.</p>
 </div>
 <p><strong>Arguments</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: Spec property name (e.g. nominal_capacity).  [required]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span> <span class="pre">&lt;str&gt;</span></code>: Spec property name (e.g. nominal_capacity).  [required]</p></li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul class="simple">
@@ -2838,8 +2838,8 @@ nothing when they are shorter than 12 characters.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">

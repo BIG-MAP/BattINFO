@@ -26,32 +26,32 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../_static/documentation_options.js?v=5929fcd5"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'records/tests';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -597,8 +597,8 @@
 <h3>The protocol<a class="headerlink" href="#the-protocol" title="Link to this heading">#</a></h3>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-0">
-Python</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">battinfo</span><span class="w"> </span><span class="kn">import</span> <span class="n">TestSpec</span>
 
 <span class="n">protocol</span> <span class="o">=</span> <span class="n">TestSpec</span><span class="p">(</span>
@@ -620,8 +620,8 @@ Python</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-1">
-Canonical record</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
+Canonical record</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;test_spec&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -744,8 +744,8 @@ Canonical record</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-2">
-JSON-LD</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-2-content" class="sd-tab-label" for="sd-tab-item-2">
+JSON-LD</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
 <p>Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://w3id.org/battinfo/context/records/v1.json&quot;</span><span class="p">,</span>
@@ -886,8 +886,8 @@ JSON-LD</label><div class="sd-tab-content docutils">
 <h3>The execution<a class="headerlink" href="#the-execution" title="Link to this heading">#</a></h3>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-3" name="sd-tab-set-1" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-3">
-Python</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-3-content" class="sd-tab-label" for="sd-tab-item-3">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">battinfo</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cell</span><span class="p">,</span> <span class="n">CellSpec</span><span class="p">,</span> <span class="n">Test</span><span class="p">,</span> <span class="n">TestSpec</span>
 
 <span class="n">cell</span> <span class="o">=</span> <span class="n">Cell</span><span class="p">(</span>
@@ -923,8 +923,8 @@ Python</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-4" name="sd-tab-set-1" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-4">
-Canonical record</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-4-content" class="sd-tab-label" for="sd-tab-item-4">
+Canonical record</label><div class="sd-tab-content docutils" id="sd-tab-item-4-content">
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;test&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -956,8 +956,8 @@ Canonical record</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-5" name="sd-tab-set-1" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-5">
-JSON-LD</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-5-content" class="sd-tab-label" for="sd-tab-item-5">
+JSON-LD</label><div class="sd-tab-content docutils" id="sd-tab-item-5-content">
 <p>Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://w3id.org/battinfo/context/records/v1.json&quot;</span><span class="p">,</span>
@@ -1033,9 +1033,9 @@ JSON-LD</label><div class="sd-tab-content docutils">
 <span class="sd-summary-text">1C Cycle Life at 25 C (test-protocol)</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-6" name="sd-tab-set-2" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-6">
-Python</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">The record ships in the installed wheel — load it as a starting point:</p>
+<label aria-controls="sd-tab-item-6-content" class="sd-tab-label" for="sd-tab-item-6">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-6-content">
+<p>The record ships in the installed wheel — load it as a starting point:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
 
@@ -1048,8 +1048,8 @@ Python</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-7" name="sd-tab-set-2" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-7">
-Canonical record</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-7-content" class="sd-tab-label" for="sd-tab-item-7">
+Canonical record</label><div class="sd-tab-content docutils" id="sd-tab-item-7-content">
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;test_spec&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -1112,9 +1112,9 @@ Canonical record</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-8" name="sd-tab-set-2" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-8">
-JSON-LD</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
+<label aria-controls="sd-tab-item-8-content" class="sd-tab-label" for="sd-tab-item-8">
+JSON-LD</label><div class="sd-tab-content docutils" id="sd-tab-item-8-content">
+<p>Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://w3id.org/battinfo/context/records/v1.json&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;@type&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -1221,9 +1221,9 @@ JSON-LD</label><div class="sd-tab-content docutils">
 <span class="sd-summary-text">Capacity Check — C/10 at 25 C (test-protocol)</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-9" name="sd-tab-set-3" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-9">
-Python</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">The record ships in the installed wheel — load it as a starting point:</p>
+<label aria-controls="sd-tab-item-9-content" class="sd-tab-label" for="sd-tab-item-9">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-9-content">
+<p>The record ships in the installed wheel — load it as a starting point:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
 
@@ -1236,8 +1236,8 @@ Python</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-10" name="sd-tab-set-3" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-10">
-Canonical record</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-10-content" class="sd-tab-label" for="sd-tab-item-10">
+Canonical record</label><div class="sd-tab-content docutils" id="sd-tab-item-10-content">
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;test_spec&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -1351,9 +1351,9 @@ Canonical record</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-11" name="sd-tab-set-3" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-11">
-JSON-LD</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
+<label aria-controls="sd-tab-item-11-content" class="sd-tab-label" for="sd-tab-item-11">
+JSON-LD</label><div class="sd-tab-content docutils" id="sd-tab-item-11-content">
+<p>Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://w3id.org/battinfo/context/records/v1.json&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;@type&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -1476,9 +1476,9 @@ JSON-LD</label><div class="sd-tab-content docutils">
 <span class="sd-summary-text">Rate Capability: C/10 to 5C Discharge at 25°C (test-protocol)</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-12" name="sd-tab-set-4" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-12">
-Python</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">The record ships in the installed wheel — load it as a starting point:</p>
+<label aria-controls="sd-tab-item-12-content" class="sd-tab-label" for="sd-tab-item-12">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-12-content">
+<p>The record ships in the installed wheel — load it as a starting point:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
 
@@ -1491,8 +1491,8 @@ Python</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-13" name="sd-tab-set-4" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-13">
-Canonical record</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-13-content" class="sd-tab-label" for="sd-tab-item-13">
+Canonical record</label><div class="sd-tab-content docutils" id="sd-tab-item-13-content">
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;test_spec&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -2041,9 +2041,9 @@ Canonical record</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-14" name="sd-tab-set-4" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-14">
-JSON-LD</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
+<label aria-controls="sd-tab-item-14-content" class="sd-tab-label" for="sd-tab-item-14">
+JSON-LD</label><div class="sd-tab-content docutils" id="sd-tab-item-14-content">
+<p>Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://w3id.org/battinfo/context/records/v1.json&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;@type&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -2809,9 +2809,9 @@ JSON-LD</label><div class="sd-tab-content docutils">
 <span class="sd-summary-text">Formation — Slow First Cycles at 25 C (test-protocol)</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-15" name="sd-tab-set-5" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-15">
-Python</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">The record ships in the installed wheel — load it as a starting point:</p>
+<label aria-controls="sd-tab-item-15-content" class="sd-tab-label" for="sd-tab-item-15">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-15-content">
+<p>The record ships in the installed wheel — load it as a starting point:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
 
@@ -2824,8 +2824,8 @@ Python</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-16" name="sd-tab-set-5" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-16">
-Canonical record</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-16-content" class="sd-tab-label" for="sd-tab-item-16">
+Canonical record</label><div class="sd-tab-content docutils" id="sd-tab-item-16-content">
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;test_spec&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -2987,9 +2987,9 @@ Canonical record</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-17" name="sd-tab-set-5" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-17">
-JSON-LD</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
+<label aria-controls="sd-tab-item-17-content" class="sd-tab-label" for="sd-tab-item-17">
+JSON-LD</label><div class="sd-tab-content docutils" id="sd-tab-item-17-content">
+<p>Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://w3id.org/battinfo/context/records/v1.json&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;@type&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -3179,9 +3179,9 @@ JSON-LD</label><div class="sd-tab-content docutils">
 <span class="sd-summary-text">HPPC — Pulse Power Characterisation at 25°C (test-protocol)</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-18" name="sd-tab-set-6" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-18">
-Python</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">The record ships in the installed wheel — load it as a starting point:</p>
+<label aria-controls="sd-tab-item-18-content" class="sd-tab-label" for="sd-tab-item-18">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-18-content">
+<p>The record ships in the installed wheel — load it as a starting point:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
 
@@ -3194,8 +3194,8 @@ Python</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-19" name="sd-tab-set-6" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-19">
-Canonical record</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-19-content" class="sd-tab-label" for="sd-tab-item-19">
+Canonical record</label><div class="sd-tab-content docutils" id="sd-tab-item-19-content">
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;test_spec&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -3883,9 +3883,9 @@ Canonical record</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-20" name="sd-tab-set-6" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-20">
-JSON-LD</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
+<label aria-controls="sd-tab-item-20-content" class="sd-tab-label" for="sd-tab-item-20">
+JSON-LD</label><div class="sd-tab-content docutils" id="sd-tab-item-20-content">
+<p>Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://w3id.org/battinfo/context/records/v1.json&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;@type&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -4969,9 +4969,9 @@ JSON-LD</label><div class="sd-tab-content docutils">
 <span class="sd-summary-text">DCIR — 10 s Pulse Resistance at 50% SOC, 25 C (test-protocol)</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-21" name="sd-tab-set-7" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-21">
-Python</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">The record ships in the installed wheel — load it as a starting point:</p>
+<label aria-controls="sd-tab-item-21-content" class="sd-tab-label" for="sd-tab-item-21">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-21-content">
+<p>The record ships in the installed wheel — load it as a starting point:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
 
@@ -4984,8 +4984,8 @@ Python</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-22" name="sd-tab-set-7" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-22">
-Canonical record</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-22-content" class="sd-tab-label" for="sd-tab-item-22">
+Canonical record</label><div class="sd-tab-content docutils" id="sd-tab-item-22-content">
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;test_spec&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -5097,9 +5097,9 @@ Canonical record</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-23" name="sd-tab-set-7" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-23">
-JSON-LD</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
+<label aria-controls="sd-tab-item-23-content" class="sd-tab-label" for="sd-tab-item-23">
+JSON-LD</label><div class="sd-tab-content docutils" id="sd-tab-item-23-content">
+<p>Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://w3id.org/battinfo/context/records/v1.json&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;@type&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -5251,9 +5251,9 @@ JSON-LD</label><div class="sd-tab-content docutils">
 <span class="sd-summary-text">GITT — Galvanostatic Intermittent Titration at 25°C (test-protocol)</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-24" name="sd-tab-set-8" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-24">
-Python</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">The record ships in the installed wheel — load it as a starting point:</p>
+<label aria-controls="sd-tab-item-24-content" class="sd-tab-label" for="sd-tab-item-24">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-24-content">
+<p>The record ships in the installed wheel — load it as a starting point:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
 
@@ -5266,8 +5266,8 @@ Python</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-25" name="sd-tab-set-8" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-25">
-Canonical record</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-25-content" class="sd-tab-label" for="sd-tab-item-25">
+Canonical record</label><div class="sd-tab-content docutils" id="sd-tab-item-25-content">
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;test_spec&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -5395,9 +5395,9 @@ Canonical record</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-26" name="sd-tab-set-8" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-26">
-JSON-LD</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
+<label aria-controls="sd-tab-item-26-content" class="sd-tab-label" for="sd-tab-item-26">
+JSON-LD</label><div class="sd-tab-content docutils" id="sd-tab-item-26-content">
+<p>Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://w3id.org/battinfo/context/records/v1.json&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;@type&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -5579,9 +5579,9 @@ JSON-LD</label><div class="sd-tab-content docutils">
 <span class="sd-summary-text">PITT — Potentiostatic Intermittent Titration at 25°C (test-protocol)</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-27" name="sd-tab-set-9" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-27">
-Python</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">The record ships in the installed wheel — load it as a starting point:</p>
+<label aria-controls="sd-tab-item-27-content" class="sd-tab-label" for="sd-tab-item-27">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-27-content">
+<p>The record ships in the installed wheel — load it as a starting point:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
 
@@ -5594,8 +5594,8 @@ Python</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-28" name="sd-tab-set-9" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-28">
-Canonical record</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-28-content" class="sd-tab-label" for="sd-tab-item-28">
+Canonical record</label><div class="sd-tab-content docutils" id="sd-tab-item-28-content">
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;test_spec&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -5680,9 +5680,9 @@ Canonical record</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-29" name="sd-tab-set-9" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-29">
-JSON-LD</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
+<label aria-controls="sd-tab-item-29-content" class="sd-tab-label" for="sd-tab-item-29">
+JSON-LD</label><div class="sd-tab-content docutils" id="sd-tab-item-29-content">
+<p>Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://w3id.org/battinfo/context/records/v1.json&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;@type&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -5815,9 +5815,9 @@ JSON-LD</label><div class="sd-tab-content docutils">
 <span class="sd-summary-text">EIS Impedance — 100 kHz to 10 mHz at 50% SOC, 25 C (test-protocol)</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-30" name="sd-tab-set-10" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-30">
-Python</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">The record ships in the installed wheel — load it as a starting point:</p>
+<label aria-controls="sd-tab-item-30-content" class="sd-tab-label" for="sd-tab-item-30">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-30-content">
+<p>The record ships in the installed wheel — load it as a starting point:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
 
@@ -5830,8 +5830,8 @@ Python</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-31" name="sd-tab-set-10" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-31">
-Canonical record</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-31-content" class="sd-tab-label" for="sd-tab-item-31">
+Canonical record</label><div class="sd-tab-content docutils" id="sd-tab-item-31-content">
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;test_spec&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -5894,9 +5894,9 @@ Canonical record</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-32" name="sd-tab-set-10" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-32">
-JSON-LD</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
+<label aria-controls="sd-tab-item-32-content" class="sd-tab-label" for="sd-tab-item-32">
+JSON-LD</label><div class="sd-tab-content docutils" id="sd-tab-item-32-content">
+<p>Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://w3id.org/battinfo/context/records/v1.json&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;@type&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -5954,9 +5954,9 @@ JSON-LD</label><div class="sd-tab-content docutils">
 <span class="sd-summary-text">Cyclic Voltammetry — 0.1 mV/s, 3.0–4.3 V (test-protocol)</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-33" name="sd-tab-set-11" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-33">
-Python</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">The record ships in the installed wheel — load it as a starting point:</p>
+<label aria-controls="sd-tab-item-33-content" class="sd-tab-label" for="sd-tab-item-33">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-33-content">
+<p>The record ships in the installed wheel — load it as a starting point:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
 
@@ -5969,8 +5969,8 @@ Python</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-34" name="sd-tab-set-11" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-34">
-Canonical record</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-34-content" class="sd-tab-label" for="sd-tab-item-34">
+Canonical record</label><div class="sd-tab-content docutils" id="sd-tab-item-34-content">
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;test_spec&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -6052,9 +6052,9 @@ Canonical record</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-35" name="sd-tab-set-11" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-35">
-JSON-LD</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
+<label aria-controls="sd-tab-item-35-content" class="sd-tab-label" for="sd-tab-item-35">
+JSON-LD</label><div class="sd-tab-content docutils" id="sd-tab-item-35-content">
+<p>Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://w3id.org/battinfo/context/records/v1.json&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;@type&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -6161,9 +6161,9 @@ JSON-LD</label><div class="sd-tab-content docutils">
 <span class="sd-summary-text">Quasi-OCV — C/25 Discharge at 25 C (test-protocol)</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-36" name="sd-tab-set-12" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-36">
-Python</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">The record ships in the installed wheel — load it as a starting point:</p>
+<label aria-controls="sd-tab-item-36-content" class="sd-tab-label" for="sd-tab-item-36">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-36-content">
+<p>The record ships in the installed wheel — load it as a starting point:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
 
@@ -6176,8 +6176,8 @@ Python</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-37" name="sd-tab-set-12" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-37">
-Canonical record</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-37-content" class="sd-tab-label" for="sd-tab-item-37">
+Canonical record</label><div class="sd-tab-content docutils" id="sd-tab-item-37-content">
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;test_spec&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -6268,9 +6268,9 @@ Canonical record</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-38" name="sd-tab-set-12" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-38">
-JSON-LD</label><div class="sd-tab-content docutils">
-<p class="sd-card-text">Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
+<label aria-controls="sd-tab-item-38-content" class="sd-tab-label" for="sd-tab-item-38">
+JSON-LD</label><div class="sd-tab-content docutils" id="sd-tab-item-38-content">
+<p>Emitted by <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, hosted-context mode.</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://w3id.org/battinfo/context/records/v1.json&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;@type&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -6720,8 +6720,8 @@ JSON-LD</label><div class="sd-tab-content docutils">
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">

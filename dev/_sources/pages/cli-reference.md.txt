@@ -49,14 +49,14 @@ $ battinfo validate [OPTIONS] {input_path}
 
 **Arguments**:
 
-* `input_path`: [required]
+* `input_path <path>`: [required]
 
 **Options**:
 
 * `--profile <str>`: JSON Schema profile (used only for raw JSON, not full records).  [default: cell-spec]
 * `--policy <str>`: Validation policy: default|strict|publisher|ingest.  [default: default]
 * `--format <str>`: Output format: text|json.  [default: text]
-* `--source-root <directory>`: Canonical source root for cross-reference validation.
+* `--source-root <dir>`: Canonical source root for cross-reference validation.
 * `--shacl / --no-shacl`: Run SHACL shapes validation (cell-spec records only).  [default: shacl]
 * `--help`: Show this message and exit.
 
@@ -72,7 +72,7 @@ $ battinfo init [OPTIONS] {workspace_dir}
 
 **Arguments**:
 
-* `workspace_dir`: [required]
+* `workspace_dir <path>`: [required]
 
 **Options**:
 
@@ -95,7 +95,7 @@ $ battinfo map [OPTIONS] {input_path}
 
 **Arguments**:
 
-* `input_path`: [required]
+* `input_path <path>`: [required]
 
 **Options**:
 
@@ -131,7 +131,7 @@ $ battinfo push [OPTIONS] {folder}
 
 **Arguments**:
 
-* `folder`: Folder containing raw data files or an existing batch.  [required]
+* `folder <dir>`: Folder containing raw data files or an existing batch.  [required]
 
 **Options**:
 
@@ -140,7 +140,7 @@ $ battinfo push [OPTIONS] {folder}
 * `--batch-id <str>`: Batch / lot identifier.
 * `--lab <str>`: Lab name.
 * `--operator <str>`: Operator name.
-* `-c, --creator <str>`: Creator: &quot;Family, Given; Affiliation&quot;. Falls back to config.
+* `-c, --creator <list[str]>`: Creator: &quot;Family, Given; Affiliation&quot;. Falls back to config.
 * `--token <str>`: Zenodo sandbox token, made on sandbox.zenodo.org. Falls back to ZENODO_SANDBOX_TOKEN, then zenodo_sandbox_token in the config file.
 * `--sandbox`: Upload to sandbox.zenodo.org, with a token made there. Every upload needs it in this release.
 * `--community <str>`: Zenodo community. Default: from config.
@@ -171,7 +171,7 @@ $ battinfo import-protocol [OPTIONS] {input_path}
 
 **Arguments**:
 
-* `input_path`: Executable protocol file: UCP YAML, aurora-unicycler JSON, PyBaMM experiment (text or to_config JSON), or bmgen EMMO JSON-LD.  [required]
+* `input_path <file>`: Executable protocol file: UCP YAML, aurora-unicycler JSON, PyBaMM experiment (text or to_config JSON), or bmgen EMMO JSON-LD.  [required]
 
 **Options**:
 
@@ -494,7 +494,7 @@ $ battinfo publish batch [OPTIONS]
 
 **Options**:
 
-* `--source-dir <directory>`: One or more source directories. If omitted, API defaults are used.
+* `--source-dir <list[Path]>`: One or more source directories. If omitted, API defaults are used.
 * `--target-root <path>`: Output artifact root directory.  [default: .battinfo/resolver-site]
 * `--glob <str>`: File glob for batch inputs.  [default: *.json]
 * `--build-jsonld / --no-build-jsonld`: Generate JSON-LD output.  [default: build-jsonld]
@@ -535,7 +535,7 @@ $ battinfo index build [OPTIONS]
 
 **Options**:
 
-* `--source-root <directory>`: Root directory containing cell-spec, cell-instances, and dataset subdirectories.  [default: examples]
+* `--source-root <dir>`: Root directory containing cell-spec, cell-instances, and dataset subdirectories.  [default: examples]
 * `--out <path>`: Output index JSON path.  [default: .battinfo/index.json]
 * `--glob <str>`: File glob to include in index build.  [default: *.json]
 * `--validate / --no-validate`: Validate records while indexing.  [default: no-validate]
@@ -623,7 +623,7 @@ $ battinfo save batch [OPTIONS]
 
 **Options**:
 
-* `--source-dir <directory>`: One or more source directories. If omitted, API defaults are used.
+* `--source-dir <list[Path]>`: One or more source directories. If omitted, API defaults are used.
 * `--source-root <path>`: Root directory containing canonical resources for save targets.  [default: examples]
 * `--glob <str>`: File glob for batch inputs.  [default: *.json]
 * `--mode <str>`: Save mode: create_only|upsert.  [default: create_only]
@@ -689,7 +689,7 @@ $ battinfo save cell-instance [OPTIONS]
 * `--input <file>`: Draft or canonical JSON.
 * `--cell-spec-id <str>`: Canonical cell-spec IRI (required when --input omitted).
 * `--serial-number <str>`: Optional serial metadata.
-* `--dataset-id <str>`: Optional linked dataset IRI. Repeat for multiple.
+* `--dataset-id <list[str]>`: Optional linked dataset IRI. Repeat for multiple.
 * `--source-type <str>`: Source type: measurement|lab|bms|other.  [default: measurement]
 * `--uid <str>`: Optional 16-char UID (dashed or undashed).
 * `--source-root <path>`: Save source root.  [default: examples]
@@ -723,8 +723,8 @@ $ battinfo save dataset [OPTIONS]
 * `--data-format <str>`: Dataset format string.
 * `--access-url <str>`: Dataset access URL.
 * `--source-type <str>`: Source type: measurement|lab|simulation|external|other.  [default: other]
-* `--related-cell-id <str>`: Related cell IRI. Repeat for multiple.
-* `--related-test-id <str>`: Related test IRI. Repeat for multiple.
+* `--related-cell-id <list[str]>`: Related cell IRI. Repeat for multiple.
+* `--related-test-id <list[str]>`: Related test IRI. Repeat for multiple.
 * `--checksum-algorithm <str>`: Checksum algorithm (sha256|sha512|md5|other).
 * `--checksum-value <str>`: Checksum value.
 * `--uid <str>`: Optional 16-char UID (dashed or undashed).
@@ -825,7 +825,7 @@ $ battinfo save test [OPTIONS]
 * `--protocol-name <str>`: Optional protocol name.
 * `--protocol-url <str>`: Optional protocol URL.
 * `--instrument-name <str>`: Optional instrument name.
-* `--dataset-id <str>`: Linked dataset IRI. Repeat for multiple.
+* `--dataset-id <list[str]>`: Linked dataset IRI. Repeat for multiple.
 * `--source-type <str>`: Source type: measurement|lab|simulation|manual|other.  [default: measurement]
 * `--uid <str>`: Optional 16-char UID (dashed or undashed).
 * `--source-root <path>`: Save source root.  [default: examples]
@@ -948,8 +948,8 @@ $ battinfo template dataset [OPTIONS]
 * `--title <str>`: Dataset title.  [default: Example Dataset]
 * `--source-type <str>`: Source type: measurement|lab|simulation|external|other.  [default: other]
 * `--uid <str>`: Optional 16-char UID that pins the IRI. Without it the template has no id, and saving the filled-in record mints one.
-* `--related-cell-id <str>`: Related cell IRI. Repeat for multiple.
-* `--related-test-id <str>`: Related test IRI. Repeat for multiple.
+* `--related-cell-id <list[str]>`: Related cell IRI. Repeat for multiple.
+* `--related-test-id <list[str]>`: Related test IRI. Repeat for multiple.
 * `--out <path>`: Optional output JSON path.
 * `--format <str>`: Output format: table|json.  [default: json]
 * `--help`: Show this message and exit.
@@ -1011,7 +1011,7 @@ $ battinfo template test [OPTIONS]
 * `--kind <str>`: Test kind.  [default: other]
 * `--source-type <str>`: Source type: measurement|lab|simulation|manual|other.  [default: measurement]
 * `--uid <str>`: Optional 16-char UID that pins the IRI. Without it the template has no id, and saving the filled-in record mints one.
-* `--dataset-id <str>`: Linked dataset IRI. Repeat for multiple.
+* `--dataset-id <list[str]>`: Linked dataset IRI. Repeat for multiple.
 * `--out <path>`: Optional output JSON path.
 * `--format <str>`: Output format: table|json.  [default: json]
 * `--help`: Show this message and exit.
@@ -1049,7 +1049,7 @@ $ battinfo library build-rdf [OPTIONS]
 
 **Options**:
 
-* `--input-dir <directory>`: Directory containing reusable library cell-specification JSON files.  [default: .battinfo/library/cell-spec]
+* `--input-dir <dir>`: Directory containing reusable library cell-specification JSON files.  [default: .battinfo/library/cell-spec]
 * `--output-jsonld-dir <path>`: Directory for per-record domain-battery JSON-LD artifacts.  [default: .battinfo/library-rdf/cell-spec]
 * `--aggregate-jsonld <path>`: Path for the aggregated library JSON-LD file.  [default: .battinfo/library/cell-spec.jsonld]
 * `--manifest-json <path>`: Path for the generated library manifest JSON.  [default: .battinfo/library-rdf/cell-spec.index.json]
@@ -1262,7 +1262,7 @@ $ battinfo editorial validate-staging-cell-spec-batch [OPTIONS]
 
 **Options**:
 
-* `--input-dir <directory>`: Directory of staging JSON drafts.  [required]
+* `--input-dir <dir>`: Directory of staging JSON drafts.  [required]
 * `--glob <str>`: Glob for staging drafts.  [default: *.json]
 * `--validation-policy <str>`: Validation policy: default|strict|publisher|ingest.  [default: default]
 * `--format <str>`: Output format: table|json.  [default: json]
@@ -1300,7 +1300,7 @@ $ battinfo editorial promote-staging-cell-spec-batch [OPTIONS]
 
 **Options**:
 
-* `--input-dir <directory>`: Directory of staging JSON drafts.  [required]
+* `--input-dir <dir>`: Directory of staging JSON drafts.  [required]
 * `--curated-root <path>`: Curated cell-spec root.  [default: records/cell-spec]
 * `--glob <str>`: Glob for staging drafts.  [default: *.json]
 * `--validation-policy <str>`: Validation policy: default|strict|publisher|ingest.  [default: default]
@@ -1337,7 +1337,7 @@ $ battinfo editorial validate-staging-dataset-batch [OPTIONS]
 
 **Options**:
 
-* `--input-dir <directory>`: Directory of staging dataset records.  [required]
+* `--input-dir <dir>`: Directory of staging dataset records.  [required]
 * `--glob <str>`: Glob for staging records.  [default: *.json]
 * `--validation-policy <str>`: Validation policy: default|strict|publisher|ingest.  [default: default]
 * `--format <str>`: Output format: table|json.  [default: json]
@@ -1375,7 +1375,7 @@ $ battinfo editorial promote-staging-dataset-batch [OPTIONS]
 
 **Options**:
 
-* `--input-dir <directory>`: Directory of staging dataset records.  [required]
+* `--input-dir <dir>`: Directory of staging dataset records.  [required]
 * `--curated-root <path>`: Curated dataset root.  [default: records/dataset]
 * `--glob <str>`: Glob for staging records.  [default: *.json]
 * `--validation-policy <str>`: Validation policy: default|strict|publisher|ingest.  [default: default]
@@ -1471,7 +1471,7 @@ $ battinfo workspace init [OPTIONS] {workspace_dir}
 
 **Arguments**:
 
-* `workspace_dir`: [required]
+* `workspace_dir <path>`: [required]
 
 **Options**:
 
@@ -1491,7 +1491,7 @@ $ battinfo workspace validate [OPTIONS] {workspace_dir}
 
 **Arguments**:
 
-* `workspace_dir`: [required]
+* `workspace_dir <dir>`: [required]
 
 **Options**:
 
@@ -1511,7 +1511,7 @@ $ battinfo workspace bundle [OPTIONS] {workspace_dir}
 
 **Arguments**:
 
-* `workspace_dir`: [required]
+* `workspace_dir <dir>`: [required]
 
 **Options**:
 
@@ -1549,7 +1549,7 @@ $ battinfo notebook recover [OPTIONS]
 
 **Options**:
 
-* `--workspace-root <directory>`: [default: .]
+* `--workspace-root <dir>`: [default: .]
 * `--venv-path <path>`: Relative or absolute venv root.  [default: .venv]
 * `--clear-local-runtime / --keep-local-runtime`: Remove local .jupyter-runtime-test state after stopping kernels.  [default: clear-local-runtime]
 * `--force-kill / --no-force-kill`: Force-kill repo-local notebook kernels that do not exit after terminate().  [default: force-kill]
@@ -1587,7 +1587,7 @@ $ battinfo demo setup [OPTIONS] [root]
 
 **Arguments**:
 
-* `root`: [default: .battinfo/demo-e2e]
+* `root <path>`: [default: .battinfo/demo-e2e]
 
 **Options**:
 
@@ -1610,7 +1610,7 @@ $ battinfo demo verify [OPTIONS] [root]
 
 **Arguments**:
 
-* `root`: [default: .battinfo/demo-e2e]
+* `root <path>`: [default: .battinfo/demo-e2e]
 
 **Options**:
 
@@ -1661,7 +1661,7 @@ $ battinfo ingest inspect [OPTIONS] {ingest_root}
 
 **Arguments**:
 
-* `ingest_root`: [required]
+* `ingest_root <dir>`: [required]
 
 **Options**:
 
@@ -1689,7 +1689,7 @@ $ battinfo ingest init [OPTIONS] {ingest_root}
 
 **Arguments**:
 
-* `ingest_root`: [required]
+* `ingest_root <dir>`: [required]
 
 **Options**:
 
@@ -1718,7 +1718,7 @@ $ battinfo ingest build [OPTIONS] {ingest_root}
 
 **Arguments**:
 
-* `ingest_root`: [required]
+* `ingest_root <dir>`: [required]
 
 **Options**:
 
@@ -1764,7 +1764,7 @@ $ battinfo ingest publish [OPTIONS] {ingest_root}
 
 **Arguments**:
 
-* `ingest_root`: [required]
+* `ingest_root <dir>`: [required]
 
 **Options**:
 
@@ -1883,7 +1883,7 @@ $ battinfo dataset init [OPTIONS] {output}
 
 **Arguments**:
 
-* `output`: Path for the new contribution folder.  [required]
+* `output <path>`: Path for the new contribution folder.  [required]
 
 **Options**:
 
@@ -1910,7 +1910,7 @@ $ battinfo dataset process [OPTIONS] {folder}
 
 **Arguments**:
 
-* `folder`: [required]
+* `folder <dir>`: [required]
 
 **Options**:
 
@@ -1945,7 +1945,7 @@ $ battinfo dataset publish [OPTIONS] {folder}
 
 **Arguments**:
 
-* `folder`: [required]
+* `folder <dir>`: [required]
 
 **Options**:
 
@@ -2012,7 +2012,7 @@ $ battinfo batch init [OPTIONS] {output_dir}
 
 **Arguments**:
 
-* `output_dir`: Directory to create for this batch.  [required]
+* `output_dir <path>`: Directory to create for this batch.  [required]
 
 **Options**:
 
@@ -2047,7 +2047,7 @@ $ battinfo batch add [OPTIONS] {batch_dir}
 
 **Arguments**:
 
-* `batch_dir`: Existing batch directory.  [required]
+* `batch_dir <dir>`: Existing batch directory.  [required]
 
 **Options**:
 
@@ -2076,7 +2076,7 @@ $ battinfo batch status [OPTIONS] {batch_dir}
 
 **Arguments**:
 
-* `batch_dir`: Batch directory.  [required]
+* `batch_dir <dir>`: Batch directory.  [required]
 
 **Options**:
 
@@ -2109,12 +2109,12 @@ $ battinfo batch package [OPTIONS] {batch_dir}
 
 **Arguments**:
 
-* `batch_dir`: Batch directory created by `batch init`.  [required]
+* `batch_dir <dir>`: Batch directory created by `batch init`.  [required]
 
 **Options**:
 
 * `-s, --staging <path>`: Output directory for the Zenodo package. Default: &lt;batch-dir&gt;/staging/.
-* `-c, --creator <str>`: Creator: &quot;Family, Given; Affiliation&quot;. Repeat for multiple. Falls back to `battinfo config set creator`.
+* `-c, --creator <list[str]>`: Creator: &quot;Family, Given; Affiliation&quot;. Repeat for multiple. Falls back to `battinfo config set creator`.
 * `--community <str>`: Zenodo community. Default: value from config or battinfo-reference.
 * `--no-community`: Skip community submission.
 * `--placeholder <str>`: Placeholder token for Zenodo record ID in URLs.  [default: ZENODO_RECORD_ID]
@@ -2149,7 +2149,7 @@ $ battinfo batch upload [OPTIONS] {staging_dir}
 
 **Arguments**:
 
-* `staging_dir`: Staging directory produced by `batch package`.  [required]
+* `staging_dir <dir>`: Staging directory produced by `batch package`.  [required]
 
 **Options**:
 
@@ -2157,7 +2157,7 @@ $ battinfo batch upload [OPTIONS] {staging_dir}
 * `--sandbox`: Upload to the Zenodo sandbox (sandbox.zenodo.org), with a token made there. Required in this release.
 * `--community <str>`: Zenodo community. Default: value from config or battinfo-reference.
 * `--no-community`: Skip community submission.
-* `-c, --creator <str>`: Creator: &quot;Family, Given; Affiliation&quot;. Repeat for multiple. Falls back to `battinfo config set creator`.
+* `-c, --creator <list[str]>`: Creator: &quot;Family, Given; Affiliation&quot;. Repeat for multiple. Falls back to `battinfo config set creator`.
 * `--publish`: Publish immediately (default: leave as draft).
 * `--placeholder <str>`: Placeholder token used in package.  [default: ZENODO_RECORD_ID]
 * `--json`: Emit machine-readable JSON to stdout.
@@ -2209,8 +2209,8 @@ $ battinfo config set [OPTIONS] {key} {value}
 
 **Arguments**:
 
-* `key`: Config key: creator, license, community, zenodo_token, zenodo_sandbox_token.  [required]
-* `value`: Value to store.  [required]
+* `key <str>`: Config key: creator, license, community, zenodo_token, zenodo_sandbox_token.  [required]
+* `value <str>`: Value to store.  [required]
 
 **Options**:
 
@@ -2280,7 +2280,7 @@ $ battinfo properties show [OPTIONS] {name}
 
 **Arguments**:
 
-* `name`: Spec property name (e.g. nominal_capacity).  [required]
+* `name <str>`: Spec property name (e.g. nominal_capacity).  [required]
 
 **Options**:
 

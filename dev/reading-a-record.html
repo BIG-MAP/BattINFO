@@ -26,32 +26,32 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="_static/documentation_options.js?v=5929fcd5"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=f281be69"></script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'reading-a-record';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -547,7 +547,7 @@
                 <article class="bd-article">
                   
   <section id="anatomy-of-a-published-battinfo-record-battinfo-json">
-<h1>Anatomy of a published BattINFO record (<code class="docutils literal notranslate"><span class="pre">battinfo.json</span></code>)<a class="headerlink" href="#anatomy-of-a-published-battinfo-record-battinfo-json" title="Link to this heading">#</a></h1>
+<span id="anatomy-of-a-published-battinfo-record-battinfojson"></span><h1>Anatomy of a published BattINFO record (<code class="docutils literal notranslate"><span class="pre">battinfo.json</span></code>)<a class="headerlink" href="#anatomy-of-a-published-battinfo-record-battinfo-json" title="Link to this heading">#</a></h1>
 <p>A published record is a single JSON-LD document: an inlined <code class="docutils literal notranslate"><span class="pre">&#64;context</span></code> plus a <code class="docutils literal notranslate"><span class="pre">&#64;graph</span></code>
 of typed nodes. It is designed so a consumer fluent in <strong>any one</strong> of schema.org, DCAT,
 PROV, EMMO, or DQV/EARL can traverse it end-to-end. This page maps the vocabularies,
@@ -648,7 +648,7 @@ Registry IRI resolution (<code class="docutils literal notranslate"><span class=
 handled by the BattINFO registry deployment. What a record’s IRI serves today is the record body expanded with the records context, not the graph this page describes; see the <a class="reference internal" href="scope.html#known-limitations-in-0-8-0"><span class="std std-ref">known limitations</span></a>.</p>
 </section>
 <section id="round-trip-fidelity-ws-import">
-<h2>Round-trip fidelity (<code class="docutils literal notranslate"><span class="pre">ws.import_</span></code>)<a class="headerlink" href="#round-trip-fidelity-ws-import" title="Link to this heading">#</a></h2>
+<span id="round-trip-fidelity-wsimport_"></span><h2>Round-trip fidelity (<code class="docutils literal notranslate"><span class="pre">ws.import_</span></code>)<a class="headerlink" href="#round-trip-fidelity-ws-import" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">import_()</span></code> reconstructs the <strong>structural core</strong> — cell specs, cell instances, tests
 (kind, protocol name, instrument), datasets and distributions — losslessly.
 Every record keeps the IRI it was published under, and a test that produced several data files comes back as one test with one dataset per file. A dataset that several tests list as an output comes back once, related to each of them.</p>
@@ -733,8 +733,8 @@ tracked enhancement.)</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">

@@ -26,32 +26,32 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../_static/documentation_options.js?v=5929fcd5"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'pages/troubleshooting';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -563,7 +563,7 @@
 here reflects the current release; several of these edges are actively being
 smoothed.</p>
 <section id="ws-search-returns-nothing">
-<h2><code class="docutils literal notranslate"><span class="pre">ws.search(...)</span></code> returns nothing<a class="headerlink" href="#ws-search-returns-nothing" title="Link to this heading">#</a></h2>
+<span id="wssearch-returns-nothing"></span><h2><code class="docutils literal notranslate"><span class="pre">ws.search(...)</span></code> returns nothing<a class="headerlink" href="#ws-search-returns-nothing" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">ws.search</span></code> queries the <strong>live registry</strong> — only <em>published</em> records exist
 there. Your own unsaved/unpublished records will never show up in search;
 inspect them with <code class="docutils literal notranslate"><span class="pre">ws.list(verbose=True)</span></code> or the <code class="docutils literal notranslate"><span class="pre">query_*</span></code> functions instead
@@ -574,7 +574,7 @@ repository if configured — otherwise you get an empty list. An empty result
 while offline proves nothing about what exists.</p>
 </section>
 <section id="i-don-t-have-an-api-key">
-<h2>“I don’t have an API key”<a class="headerlink" href="#i-don-t-have-an-api-key" title="Link to this heading">#</a></h2>
+<span id="i-dont-have-an-api-key"></span><h2>“I don’t have an API key”<a class="headerlink" href="#i-don-t-have-an-api-key" title="Link to this heading">#</a></h2>
 <p>Reading needs no key: <code class="docutils literal notranslate"><span class="pre">ws.search</span></code>, resolving IRIs, and all local authoring
 work without an account. A key (<code class="docutils literal notranslate"><span class="pre">ws.login(api_key=&quot;bk_...&quot;)</span></code>) is only needed
 to <strong>publish</strong> to the registry (battery-genome.org). During the soft launch,
@@ -583,7 +583,7 @@ page yet; contact the Battery Genome team for publish access. <code class="docut
 also needs a login, because it asks the registry about <em>your</em> workspace.</p>
 </section>
 <section id="ws-template-test-spec-output-won-t-load">
-<h2><code class="docutils literal notranslate"><span class="pre">ws.template(&quot;test-spec&quot;)</span></code> output won’t load<a class="headerlink" href="#ws-template-test-spec-output-won-t-load" title="Link to this heading">#</a></h2>
+<span id="wstemplatetest-spec-output-wont-load"></span><h2><code class="docutils literal notranslate"><span class="pre">ws.template(&quot;test-spec&quot;)</span></code> output won’t load<a class="headerlink" href="#ws-template-test-spec-output-won-t-load" title="Link to this heading">#</a></h2>
 <p>Fixed as of the current release: the template now round-trips through
 <code class="docutils literal notranslate"><span class="pre">ws.load()</span></code> once you fill in the values. Condition placeholders use
 <code class="docutils literal notranslate"><span class="pre">{&quot;value&quot;:</span> <span class="pre">...,</span> <span class="pre">&quot;unit&quot;:</span> <span class="pre">...}</span></code> maps, windows use
@@ -635,7 +635,7 @@ structured method:</p>
 </div>
 </section>
 <section id="my-record-s-iri-opens-a-sign-in-page">
-<h2>My record’s IRI opens a sign-in page<a class="headerlink" href="#my-record-s-iri-opens-a-sign-in-page" title="Link to this heading">#</a></h2>
+<span id="my-records-iri-opens-a-sign-in-page"></span><h2>My record’s IRI opens a sign-in page<a class="headerlink" href="#my-record-s-iri-opens-a-sign-in-page" title="Link to this heading">#</a></h2>
 <p>Content negotiation is doing its job. A <code class="docutils literal notranslate"><span class="pre">https://w3id.org/battinfo/...</span></code> IRI
 serves <strong>two representations</strong>: machine clients asking for
 <code class="docutils literal notranslate"><span class="pre">application/ld+json</span></code> (or <code class="docutils literal notranslate"><span class="pre">text/turtle</span></code>) get the record data — publicly, no
@@ -776,8 +776,8 @@ validators’ machine-readable output is designed to be pasted.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">

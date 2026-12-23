@@ -26,32 +26,32 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../_static/documentation_options.js?v=5929fcd5"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'howto/build-a-cell-from-components';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -568,7 +568,7 @@ because every record here gets its IRI from what identifies it.</p>
 from <a class="reference internal" href="register-materials.html"><span class="std std-doc">Register materials</span></a>. All the <code class="docutils literal notranslate"><span class="pre">create_*</span></code>/<code class="docutils literal notranslate"><span class="pre">save_*</span></code>
 functions live in <code class="docutils literal notranslate"><span class="pre">battinfo.api</span></code>.</p>
 <section id="register-the-parts-and-harvest-their-iris">
-<h2>1. Register the parts and harvest their IRIs<a class="headerlink" href="#register-the-parts-and-harvest-their-iris" title="Link to this heading">#</a></h2>
+<span id="1-register-the-parts-and-harvest-their-iris"></span><h2>1. Register the parts and harvest their IRIs<a class="headerlink" href="#register-the-parts-and-harvest-their-iris" title="Link to this heading">#</a></h2>
 <p>Every <code class="docutils literal notranslate"><span class="pre">save_*</span></code> call returns a dict whose <code class="docutils literal notranslate"><span class="pre">&quot;id&quot;</span></code> is the record’s permanent IRI —
 capture it, it is how the next layer refers to this one:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">battinfo.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_material_spec</span><span class="p">,</span> <span class="n">save_material_spec</span>
@@ -589,8 +589,8 @@ capture it, it is how the next layer refers to this one:</p>
 </pre></div>
 </div>
 </section>
-<section id="the-electrodes-a-96-2-2-coating-by-iri">
-<span id="electrode-recipe"></span><h2>2. The electrodes — a 96/2/2 coating, by IRI<a class="headerlink" href="#the-electrodes-a-96-2-2-coating-by-iri" title="Link to this heading">#</a></h2>
+<section id="electrode-recipe">
+<span id="the-electrodes-a-96-2-2-coating-by-iri"></span><span id="2-the-electrodes--a-9622-coating-by-iri"></span><h2>2. The electrodes — a 96/2/2 coating, by IRI<a class="headerlink" href="#electrode-recipe" title="Link to this heading">#</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">battinfo.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_electrode_spec</span><span class="p">,</span> <span class="n">save_electrode_spec</span>
 
 <span class="n">cathode</span> <span class="o">=</span> <span class="n">create_electrode_spec</span><span class="p">(</span>
@@ -634,7 +634,7 @@ grade, active-material kind and processing route: the IRI
 — when in doubt, open one and copy its structure.</p>
 </section>
 <section id="electrolyte-separator-housing">
-<h2>3. Electrolyte, separator, housing<a class="headerlink" href="#electrolyte-separator-housing" title="Link to this heading">#</a></h2>
+<span id="3-electrolyte-separator-housing"></span><h2>3. Electrolyte, separator, housing<a class="headerlink" href="#electrolyte-separator-housing" title="Link to this heading">#</a></h2>
 <p>These three do not mint from a natural key yet: without a <code class="docutils literal notranslate"><span class="pre">uid=</span></code> or <code class="docutils literal notranslate"><span class="pre">id=</span></code>,
 <code class="docutils literal notranslate"><span class="pre">create_component_spec</span></code> gives each a random IRI, a new one on every call, so a
 second run would save a second copy. Derive each uid from what identifies the
@@ -696,7 +696,7 @@ in 0.9. Until then, give every record you will save a uid, as above; the
 <a class="reference internal" href="../scope.html#identifiers"><span class="std std-ref">known limitations</span></a> list this.</p>
 </section>
 <section id="the-cell-spec-all-five-references">
-<h2>4. The cell spec — all five references<a class="headerlink" href="#the-cell-spec-all-five-references" title="Link to this heading">#</a></h2>
+<span id="4-the-cell-spec--all-five-references"></span><h2>4. The cell spec — all five references<a class="headerlink" href="#the-cell-spec-all-five-references" title="Link to this heading">#</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">battinfo</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">battinfo.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">save_cell_spec</span>
 
@@ -722,7 +722,7 @@ see <a class="reference internal" href="../records/separators.html"><span class=
 <a class="reference internal" href="../records/housings.html"><span class="std std-doc">Housings</span></a>).</p>
 </section>
 <section id="the-physical-cells">
-<h2>5. The physical cells<a class="headerlink" href="#the-physical-cells" title="Link to this heading">#</a></h2>
+<span id="5-the-physical-cells"></span><h2>5. The physical cells<a class="headerlink" href="#the-physical-cells" title="Link to this heading">#</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">battinfo.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">save_cell_instance</span>
 
 <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;B7-01&quot;</span><span class="p">,</span> <span class="s2">&quot;B7-02&quot;</span><span class="p">,</span> <span class="s2">&quot;B7-03&quot;</span><span class="p">):</span>
@@ -734,8 +734,8 @@ see <a class="reference internal" href="../records/separators.html"><span class=
 <code class="docutils literal notranslate"><span class="pre">ws.add(&quot;cell&quot;,</span> <span class="pre">spec=...,</span> <span class="pre">names=[...])</span></code> does the same thing; see
 <a class="reference internal" href="label-your-cells.html"><span class="std std-doc">Label your cells</span></a>.)</p>
 </section>
-<section id="validate-the-whole-set">
-<span id="validate-the-set"></span><h2>6. Validate the whole set<a class="headerlink" href="#validate-the-whole-set" title="Link to this heading">#</a></h2>
+<section id="validate-the-set">
+<span id="validate-the-whole-set"></span><span id="6-validate-the-whole-set"></span><h2>6. Validate the whole set<a class="headerlink" href="#validate-the-set" title="Link to this heading">#</a></h2>
 <p>Saves check references by default, so a typo in an IRI normally fails at
 <code class="docutils literal notranslate"><span class="pre">save_*</span></code> time. Finish every build session by sweeping the library under the
 strict policy anyway: it also catches a reference that went missing after the
@@ -821,11 +821,11 @@ to query what you have built.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#register-the-parts-and-harvest-their-iris">1. Register the parts and harvest their IRIs</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-electrodes-a-96-2-2-coating-by-iri">2. The electrodes — a 96/2/2 coating, by IRI</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#electrode-recipe">2. The electrodes — a 96/2/2 coating, by IRI</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#electrolyte-separator-housing">3. Electrolyte, separator, housing</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-cell-spec-all-five-references">4. The cell spec — all five references</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-physical-cells">5. The physical cells</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validate-the-whole-set">6. Validate the whole set</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validate-the-set">6. Validate the whole set</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-you-have-now">What you have now</a></li>
 </ul>
   </nav></div>
@@ -843,8 +843,8 @@ to query what you have built.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
