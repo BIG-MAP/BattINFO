@@ -119,7 +119,7 @@ docs = [
   "myst-parser>=3.0",
   "nbsphinx>=0.9",
   "ipython>=9.15.0",   # provides the 'ipython3' Pygments lexer nbsphinx needs for notebook cells
-  "sphinx-design>=0.6",
+  "sphinx-design>=0.8",  # card-header directive
 ]
 
 # An index keeps these as uploaded. The docs root forwards to stable/, the
