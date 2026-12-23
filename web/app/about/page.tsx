@@ -37,7 +37,7 @@ const ecosystem: { name: string; href: string; role: ReactNode }[] = [
   },
   {
     name: "battinfo-records",
-    href: "https://github.com/BIG-MAP/battinfo-records",
+    href: "https://github.com/battery-genome/battinfo-records",
     role: "The canonical record library: curated cell specs and organizations that anchor the registry.",
   },
   {
@@ -47,7 +47,7 @@ const ecosystem: { name: string; href: string; role: ReactNode }[] = [
   },
   {
     name: "Battery Data Alliance",
-    href: "https://pypi.org/project/batterydf/",
+    href: "https://batterydataalliance.energy/",
     role: (
       <>
         Home of the Battery Data Format (<G>BDF</G>), the tidy tabular layer
