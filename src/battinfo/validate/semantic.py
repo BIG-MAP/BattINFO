@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import difflib
 import json
 import math
 import re
@@ -687,6 +688,102 @@ def _validate_schema_version(doc: dict[str, Any], issues: list[ValidationIssue])
     )
 
 
+# The cell-spec fields the controlled vocabulary covers, by stored name, with the
+# section of entity_type_map.json each is read against. CellSpec authors the
+# stored cell_format as format.
+_CONTROLLED_VALUE_FIELDS: dict[str, str] = {
+    "cell_format": "format",
+    "chemistry": "chemistry",
+    "positive_electrode_basis": "positive_electrode_basis",
+    "negative_electrode_basis": "negative_electrode_basis",
+}
+_AUTHORING_FIELD_NAMES = {"cell_format": "format"}
+
+# What the JSON-LD export does with a value outside the vocabulary
+# (transform/cell_spec_node.py and json_to_jsonld.py), by section. An electrode
+# basis gets at most a generic Electrode node, labelled with the value when the
+# record has no composition for that electrode.
+_UNMAPPED_BASIS_CONSEQUENCE = (
+    "The record keeps it as text; the JSON-LD export takes no specific electrode class and no battery class from it."
+)
+_UNMAPPED_JSONLD_CONSEQUENCE = {
+    "format": "The JSON-LD export takes no format class from it.",
+    "chemistry": (
+        "The JSON-LD export carries it as text only (a schema:PropertyValue with propertyID "
+        "'chemistry') and takes no battery class from it."
+    ),
+    "positive_electrode_basis": _UNMAPPED_BASIS_CONSEQUENCE,
+    "negative_electrode_basis": _UNMAPPED_BASIS_CONSEQUENCE,
+}
+
+# A did-you-mean is offered for a likely misspelling only: a label at least this
+# similar (difflib ratio) and at most this many characters longer or shorter, so
+# a value that adds to a label ('graphite/Si') is not offered the label alone.
+_SUGGESTION_MIN_RATIO = 0.8
+_SUGGESTION_MAX_LENGTH_DIFFERENCE = 2
+
+
+def _controlled_value_labels(mapping_key: str) -> list[str]:
+    """The labels of one vocabulary section, in vocabulary order, older spellings left out."""
+    aliases = _controlled_value_aliases().get(mapping_key, {})
+    entries = _load_mapping_json("entity_type_map.json").get("mappings", {}).get(mapping_key, {})
+    return [str(name).strip().lower() for name in entries if str(name).strip().lower() not in aliases]
+
+
+def _controlled_value_suggestion(mapping_key: str, value: str) -> str | None:
+    """The label a misspelled *value* most likely means, or None when no label is close.
+
+    Compares *value*, without case, to every key and older spelling of the
+    vocabulary section; an older spelling gives the label it points at.
+    """
+    query = value.strip().lower()
+    best: tuple[float, str] | None = None
+    for candidate in sorted(_controlled_value_map().get(mapping_key, set())):
+        if abs(len(candidate) - len(query)) > _SUGGESTION_MAX_LENGTH_DIFFERENCE:
+            continue
+        ratio = difflib.SequenceMatcher(None, query, candidate).ratio()
+        if ratio >= _SUGGESTION_MIN_RATIO and (best is None or ratio > best[0]):
+            best = (ratio, candidate)
+    if best is None:
+        return None
+    superseded = _controlled_value_aliases().get(mapping_key, {}).get(best[1])
+    return superseded[0] if superseded is not None else best[1]
+
+
+def _controlled_value_unmapped_message(field: str, mapping_key: str, value: str) -> str:
+    """The semantic.controlled_value_unmapped message for *value* in the cell-spec *field*.
+
+    Names the field as CellSpec authors it, offers the label a misspelling most
+    likely means, and says what the JSON-LD export does with the value. A value
+    the export already reads as a label once spaces, underscores, commas and
+    slashes are written as hyphens ('hard carbon') is told the label to write.
+    """
+    from battinfo.transform.json_to_jsonld import _entity_key  # noqa: PLC0415
+
+    authoring = _AUTHORING_FIELD_NAMES.get(field, field)
+    named = f"{authoring} '{value}'" if authoring == field else f"{authoring} '{value}' (cell_spec.{field})"
+    read_as = _entity_key(mapping_key, value)
+    if read_as is not None:
+        superseded = _controlled_value_aliases().get(mapping_key, {}).get(read_as)
+        label = superseded[0] if superseded is not None else read_as
+        return (
+            f"{named} is not written as a label; write '{label}'. The JSON-LD export reads it as "
+            f"'{read_as}' already, but the record stores it as written."
+        )
+    noun = "cell format" if mapping_key == "format" else f"{mapping_key.replace('_', ' ')} label"
+    parts = [f"{named} is not a recognised {noun}."]
+    suggestion = _controlled_value_suggestion(mapping_key, value)
+    if suggestion is not None:
+        parts.append(f"Did you mean '{suggestion}'?")
+    parts.append(_UNMAPPED_JSONLD_CONSEQUENCE[mapping_key])
+    if mapping_key == "chemistry":
+        if suggestion is None:
+            parts.append("The chemistry labels are listed in the docs, under Properties and units.")
+    else:
+        parts.append(f"Recognised labels: {', '.join(_controlled_value_labels(mapping_key))}.")
+    return " ".join(parts)
+
+
 def _validate_controlled_values(
     doc: dict[str, Any],
     issues: list[ValidationIssue],
@@ -696,13 +793,7 @@ def _validate_controlled_values(
     if not isinstance(product, Mapping):
         return
     value_map = _controlled_value_map()
-    field_map = {
-        "cell_format": "format",
-        "chemistry": "chemistry",
-        "positive_electrode_basis": "positive_electrode_basis",
-        "negative_electrode_basis": "negative_electrode_basis",
-    }
-    for field, mapping_key in field_map.items():
+    for field, mapping_key in _CONTROLLED_VALUE_FIELDS.items():
         value = product.get(field)
         if not isinstance(value, str):
             continue
@@ -714,8 +805,8 @@ def _validate_controlled_values(
                 issues,
                 code="semantic.controlled_value_unmapped",
                 severity="warning",
-                path=f"product.{field}",
-                message=f"value '{value}' is not present in the controlled mapping for '{mapping_key}'.",
+                path=f"cell_spec.{field}",
+                message=_controlled_value_unmapped_message(field, mapping_key, value),
                 resource_type=resource_type,
             )
             continue
@@ -726,7 +817,7 @@ def _validate_controlled_values(
                 issues,
                 code="semantic.controlled_value_superseded",
                 severity="warning",
-                path=f"product.{field}",
+                path=f"cell_spec.{field}",
                 message=(
                     f"value '{value}' still resolves, but '{use_instead}' is the label to use for "
                     f"'{mapping_key}'. {why}"
@@ -1021,8 +1112,8 @@ def _validate_size_code(
             issues,
             code="semantic.size_code_invalid",
             severity=issue_severity,
-            path="product.size_code",
-            message="sizeCode must start with 'R' or 'P', for example 'R26650', 'P20/50/50', or 'P20-50-50'.",
+            path="cell_spec.size_code",
+            message="size_code must start with 'R' or 'P', for example 'R26650', 'P20/50/50', or 'P20-50-50'.",
             resource_type=resource_type,
         )
         return
@@ -1042,8 +1133,8 @@ def _validate_size_code(
             issues,
             code="semantic.size_code_prefix_mismatch",
             severity=issue_severity,
-            path="product.size_code",
-            message=f"sizeCode '{size_code}' must start with '{expected_prefix}' for cellFormat '{format_value}'.",
+            path="cell_spec.size_code",
+            message=f"size_code '{size_code}' must start with '{expected_prefix}' for format '{format_value}'.",
             resource_type=resource_type,
         )
 
