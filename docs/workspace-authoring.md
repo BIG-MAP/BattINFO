@@ -16,8 +16,9 @@ import battinfo
 ws = battinfo.workspace(".")
 
 # 1. One-time: log in. Publishing goes to the Battery Genome registry
-#    (battery-genome.org); during the soft launch API keys are granted by
-#    the registry operators — there is no self-service key page yet.
+#    (battery-genome.org).
+#    Registry publishing is by invitation during the soft launch.
+#    A Zenodo deposit needs no registry key.
 ws.login(api_key="YOUR_KEY")        # or ws.setup() to see options
 
 # 2. Tag this work with the project that funded it (optional, once per
@@ -38,8 +39,9 @@ ws.add("cell", spec=spec, serial_numbers=["MYLAB-50E-001", "MYLAB-50E-002", "MYL
 # 6. Attach a test + data to a cell (explicit)
 ws.add("test", type="cycling", cell="MYLAB-50E-001", data="bdf/MYLAB-50E-001.bdf.csv")
 
-# 7. Publish (add zenodo=True for a citable DOI)
+# 7. Save, deposit on Zenodo, then publish to the registry
 ws.save()
+ws.zenodo()                          # Zenodo draft; publishing it mints the DOI
 ws.publish(note="My cycling campaign, 2026")
 
 ws.status()                          # see it live

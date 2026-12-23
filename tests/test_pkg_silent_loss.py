@@ -721,15 +721,16 @@ def test_no_phantom_specs_list_command_in_source() -> None:
     assert not offenders, f"phantom command 'battinfo specs list' still referenced in {offenders}"
 
 
-def test_publish_no_key_error_points_at_battinfo_publish(tmp_path: Path, monkeypatch) -> None:
+def test_publish_no_key_error_states_registry_access(tmp_path: Path, monkeypatch) -> None:
     for var in ("BATTINFO_API_KEY", "BATTINFO_WORKSPACE_ID", "BATTINFO_PUBLISHER_ID", "BATTINFO_REGISTRY_URL"):
         monkeypatch.delenv(var, raising=False)
     ws = AuthoringWorkspace(root=tmp_path, registry_url=None)
     with pytest.raises(RuntimeError) as exc:
         ws.submit(registry_url="https://registry.example")
     msg = str(exc.value)
-    assert "https://battinfo.org/publish" in msg
-    assert "battery-genome.org" not in msg
+    assert "Registry publishing is by invitation during the soft launch." in msg
+    assert "A Zenodo deposit needs no registry key." in msg
+    assert "http" not in msg
 
 
 # ── Item 9: registry conflict is detected from the structured 409, not a string ─
