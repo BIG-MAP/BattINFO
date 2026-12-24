@@ -4659,9 +4659,12 @@ class AuthoringWorkspace:
             "# 6. Attach a test + data to a cell (explicit)\n"
             'ws.add("test", type="cycling", cell="MYLAB-50E-001", data="bdf/MYLAB-50E-001.bdf.csv")\n'
             "\n"
-            "# 7. Save, deposit on Zenodo, then publish to the registry\n"
+            "# 7. Save, then deposit on Zenodo. ws.zenodo() leaves a draft for review.\n"
+            "#    Publish it on Zenodo, or run ws.zenodo(publish=True), to mint the DOI.\n"
             "ws.save()\n"
-            "ws.zenodo()                          # Zenodo draft; publishing it mints the DOI\n"
+            "ws.zenodo()\n"
+            "\n"
+            "# 8. With a registry key, submit the records once the deposit is published\n"
             'ws.publish(note="My cycling campaign, 2026")\n'
             "\n"
             "ws.status()                          # see it live\n"

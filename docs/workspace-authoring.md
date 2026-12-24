@@ -39,9 +39,12 @@ ws.add("cell", spec=spec, serial_numbers=["MYLAB-50E-001", "MYLAB-50E-002", "MYL
 # 6. Attach a test + data to a cell (explicit)
 ws.add("test", type="cycling", cell="MYLAB-50E-001", data="bdf/MYLAB-50E-001.bdf.csv")
 
-# 7. Save, deposit on Zenodo, then publish to the registry
+# 7. Save, then deposit on Zenodo. ws.zenodo() leaves a draft for review.
+#    Publish it on Zenodo, or run ws.zenodo(publish=True), to mint the DOI.
 ws.save()
-ws.zenodo()                          # Zenodo draft; publishing it mints the DOI
+ws.zenodo()
+
+# 8. With a registry key, submit the records once the deposit is published
 ws.publish(note="My cycling campaign, 2026")
 
 ws.status()                          # see it live
