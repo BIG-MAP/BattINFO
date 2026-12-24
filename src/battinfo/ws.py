@@ -3429,10 +3429,11 @@ class AuthoringWorkspace:
             _write_private_text(cred_path, _CREDENTIALS_TEMPLATE)
             self._reload_file_credentials()
             print(f"Created: {cred_path}")
-        print("\n  Next: get an API key (no self-service page yet - request one from")
-        print("  the registry operator via https://www.battery-genome.org), then run")
+        print("\n  Next: with a registry API key, run")
         print('        ws.login(api_key="YOUR_KEY")')
-        print("  That fills in your workspace and publisher automatically - you do")
+        print("  Registry publishing is by invitation during the soft launch.")
+        print("  A Zenodo deposit needs no registry key.")
+        print("  login() fills in your workspace and publisher automatically - you do")
         print("  not need to know any IDs.  ws.quickstart() shows the full flow.")
         return cred_path
 
@@ -3667,10 +3668,9 @@ class AuthoringWorkspace:
 
         Fetches your publisher/workspace identity from the registry so you never
         have to know workspace or publisher IDs, and stores the key in
-        ``.battinfo/credentials`` (git-ignored) for future sessions.  There is
-        no self-service key page yet: request a key from the registry operator
-        (Battery Genome - https://www.battery-genome.org, or your team's
-        registry admin).
+        ``.battinfo/credentials`` (git-ignored) for future sessions.
+        Registry publishing is by invitation during the soft launch. A Zenodo
+        deposit needs no registry key.
 
         The key and identity belong to this workspace: they are kept on this
         instance and in its own credentials file, never in the environment.
@@ -3700,9 +3700,8 @@ class AuthoringWorkspace:
         api_key = (api_key or "").strip()
         if not api_key:
             raise ValueError(
-                "api_key is required. There is no self-service key page yet: "
-                "request a key from the registry operator (Battery Genome - "
-                "https://www.battery-genome.org, or your team's registry admin)."
+                "api_key is required. Registry publishing is by invitation during "
+                "the soft launch. A Zenodo deposit needs no registry key."
             )
         url = self._require_registry(registry_url, "ws.login()")
         url_source = self._registry_base(registry_url)[1]
@@ -4633,7 +4632,9 @@ class AuthoringWorkspace:
             "import battinfo\n"
             'ws = battinfo.workspace(".")\n'
             "\n"
-            "# 1. One-time: log in (request a key from the registry operator)\n"
+            "# 1. One-time: log in to the registry.\n"
+            "#    Registry publishing is by invitation during the soft launch.\n"
+            "#    A Zenodo deposit needs no registry key.\n"
             'ws.login(api_key="YOUR_KEY")        # or ws.setup() to see options\n'
             "\n"
             "# 2. Tag this work with the project that funded it (optional, once per\n"
@@ -4658,8 +4659,12 @@ class AuthoringWorkspace:
             "# 6. Attach a test + data to a cell (explicit)\n"
             'ws.add("test", type="cycling", cell="MYLAB-50E-001", data="bdf/MYLAB-50E-001.bdf.csv")\n'
             "\n"
-            "# 7. Publish (add zenodo=True for a citable DOI)\n"
+            "# 7. Save, then deposit on Zenodo. ws.zenodo() leaves a draft for review.\n"
+            "#    Publish it on Zenodo, or run ws.zenodo(publish=True), to mint the DOI.\n"
             "ws.save()\n"
+            "ws.zenodo()\n"
+            "\n"
+            "# 8. With a registry key, submit the records once the deposit is published\n"
             'ws.publish(note="My cycling campaign, 2026")\n'
             "\n"
             "ws.status()                          # see it live\n"
@@ -6827,8 +6832,8 @@ class AuthoringWorkspace:
         if not key:
             raise RuntimeError(
                 "api_key is required. Run ws.login(api_key=...) first, or set "
-                "BATTINFO_API_KEY. No self-service key page exists yet - see "
-                "https://battinfo.org/publish for how to request one."
+                "BATTINFO_API_KEY. Registry publishing is by invitation during "
+                "the soft launch. A Zenodo deposit needs no registry key."
             )
         if not wid:
             raise RuntimeError("workspace_id is required. Pass it or set BATTINFO_WORKSPACE_ID.")

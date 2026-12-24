@@ -25,7 +25,7 @@ ws.add("test", type="cycling", cell="MYLAB-P45B-001",
        data="bdf/MYLAB-P45B-001.bdf.csv")
 
 ws.save()                             # validated records + stable IRIs
-ws.publish(zenodo=True)               # citable DOI + registry`;
+ws.zenodo()                           # Zenodo draft; publishing it mints the DOI`;
 
 // A deliberately friendly, single-record snippet — plain authored JSON, NOT
 // JSON-LD. Used where we show how readable the authored records are; the
