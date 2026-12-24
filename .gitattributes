@@ -11,5 +11,5 @@ src/battinfo/data/examples/** text eol=lf
 def/** text eol=lf
 
 # The identifier test vectors are published as written; check them out with LF
-# everywhere so the working copy matches the file the test compares.
+# everywhere so every checkout serves the same bytes.
 docs/_static/identifier-test-vectors.json text eol=lf
