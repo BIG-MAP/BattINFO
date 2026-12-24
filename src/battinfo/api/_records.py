@@ -39,6 +39,7 @@ from battinfo.api._shared import (
     REGISTER_MODE_CREATE_ONLY,
     REGISTER_MODE_UPSERT,
     REGISTER_MODES,
+    TEMPLATE_CELL_SPEC_ID,
     TEST_IRI_RE,
     TEST_PROTOCOL_IRI_RE,
     PathLike,
@@ -95,8 +96,8 @@ from battinfo.namespace import (
     record_iri_forms,
     same_record,
 )
-from battinfo.validate.core import DEFAULT_POLICY, ValidationPolicy
-from battinfo.validate.friendly import format_report_errors, warning_items, warnings_by_code
+from battinfo.validate.core import DEFAULT_POLICY, ValidationIssue, ValidationPolicy
+from battinfo.validate.friendly import format_report_errors, render_warning, warning_items, warnings_by_code
 from battinfo.validate.pydantic import validate_json
 from battinfo.validate.references import validate_references_report
 from battinfo.workflows.map import run_mapping
@@ -1162,6 +1163,53 @@ def _record_from_cell_spec(
             raise ValueError(f"{field_name} must match {record_iri_forms('spec')}.")
     # Mint / validate the canonical IRI — the one piece of canonicalization the model does not do.
     return _mint_cell_spec_record(spec, source_root=source_root, base=base)
+
+
+# The checks that read only a cell spec's own values, so they can run before the
+# spec has an IRI: its format, chemistry and electrode bases against the
+# controlled vocabulary, and the units of its quantities.
+_CELL_SPEC_DRAFT_CODES = frozenset(
+    {
+        "semantic.controlled_value_unmapped",
+        "semantic.controlled_value_superseded",
+        "semantic.unit_unmapped",
+        "semantic.unit_mismatch",
+    }
+)
+
+
+def _cell_spec_draft_issues(spec: CellSpec, *, policy: ValidationPolicy | str = "strict") -> list[ValidationIssue]:
+    """The controlled-value and unit findings of *spec*, with no IRI minted and nothing written.
+
+    The checks read a copy of the spec under the placeholder IRI. A spec whose
+    record cannot be built gives no findings here; its save reports the problem.
+    """
+    from battinfo.validate.semantic import validate_semantic_report  # noqa: PLC0415
+
+    draft = spec.model_copy(deep=True)
+    if not draft.id:
+        draft.id = TEMPLATE_CELL_SPEC_ID
+    try:
+        report = validate_semantic_report(draft.to_record(), policy=policy)
+    except Exception:  # noqa: BLE001 - authoring goes on; the save validates the record
+        return []
+    return [issue for issue in report.issues if issue.code in _CELL_SPEC_DRAFT_CODES]
+
+
+def _print_cell_spec_draft_issues(
+    spec: CellSpec, *, policy: ValidationPolicy | str = "strict"
+) -> list[ValidationIssue]:
+    """Print the controlled-value and unit findings of *spec* under its name, and return them.
+
+    Nothing is refused: the save validates the record again under its own policy.
+    """
+    issues = _cell_spec_draft_issues(spec, policy=policy)
+    if issues:
+        print(f"  Cell spec {spec.name or 'without a name'}, checked before its IRI is minted:")
+        for issue in issues:
+            item = {"code": issue.code, "path": issue.path, "message": issue.message}
+            print(f"      {issue.severity} {render_warning(item)}")
+    return issues
 
 
 def _seed_part(value: str | None, fallback: str = "") -> str:
