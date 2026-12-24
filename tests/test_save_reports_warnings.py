@@ -125,6 +125,7 @@ def test_the_stored_record_is_unchanged_by_reporting(tmp_path: Path) -> None:
 def test_ws_save_prints_the_warnings_under_the_record(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     ws = battinfo.workspace(tmp_path, registry_url=None)
     ws.add("cell", spec=_spec(), serial_numbers=["EX-0001"])
+    capsys.readouterr()  # what ws.add() printed; only the save's output is read below
     summary = ws.save()
     out = capsys.readouterr().out.splitlines()
 
@@ -150,6 +151,7 @@ def test_ws_save_counts_warnings_per_code_past_ten_records(tmp_path: Path, capsy
     ws = battinfo.workspace(tmp_path, registry_url=None)
     for i in range(11):
         ws.add("cell", spec=_spec(model=f"EX-{i:02d}"), serial_numbers=[f"EX-{i:02d}-1"])
+    capsys.readouterr()  # what ws.add() printed; only the save's output is read below
     summary = ws.save()
     out = capsys.readouterr().out.splitlines()
 

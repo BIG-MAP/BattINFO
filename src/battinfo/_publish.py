@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from battinfo._workspace import Workspace
 from battinfo.api import build_curated_cell_spec_submission, submit_publication_package
-from battinfo.api._records import _record_from_cell_spec
+from battinfo.api._records import _PUBLISH_FIX_HINT, _print_cell_spec_draft_issues, _record_from_cell_spec
 from battinfo.bundle import Cell, CellSpec, Dataset, Test, TestSpec
 from battinfo.config import resolve_destination_config
 from battinfo.entities import held_record_iri
@@ -103,6 +103,12 @@ def publish(
     for a ``Cell``, ``save_test_spec`` for a ``TestSpec``, ``save_test`` for a
     ``Test`` and ``save_dataset`` for a ``Dataset``. To save and publish
     linked cells, tests and datasets, use ``battinfo.workspace()``.
+
+    Before the IRI is minted or a file is written, the spec's format,
+    chemistry and electrode bases are checked against the controlled
+    vocabulary and its units against the unit map, and the findings are
+    printed. Nothing is refused at that point; the save validates the record
+    under ``validation_policy``.
 
     Parameters
     ----------
@@ -266,6 +272,13 @@ def _publish_cell_spec(
         source_version=source_version,
     )
 
+    # The spec's controlled values and units are checked before its IRI is
+    # minted or a file is written. Nothing is refused here: the save below
+    # validates the record under validation_policy.
+    # force=True rebuilds the local folder only and takes nothing back from a
+    # registry, so only a local destination gets the hint.
+    fix_hint = _PUBLISH_FIX_HINT if config.mode == "local" else None
+    _print_cell_spec_draft_issues(cell_spec, policy=validation_policy, fix_hint=fix_hint)
     workspace_root = Path(root) if root is not None else default_publish_root(cell_spec)
     if cell_spec.id is None:
         # A spec the folder already holds keeps its IRI, in either form, even

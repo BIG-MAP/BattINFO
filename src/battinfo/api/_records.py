@@ -39,6 +39,7 @@ from battinfo.api._shared import (
     REGISTER_MODE_CREATE_ONLY,
     REGISTER_MODE_UPSERT,
     REGISTER_MODES,
+    TEMPLATE_CELL_SPEC_ID,
     TEST_IRI_RE,
     TEST_PROTOCOL_IRI_RE,
     PathLike,
@@ -95,8 +96,14 @@ from battinfo.namespace import (
     record_iri_forms,
     same_record,
 )
-from battinfo.validate.core import DEFAULT_POLICY, ValidationPolicy
-from battinfo.validate.friendly import format_report_errors, warning_items, warnings_by_code
+from battinfo.validate.core import DEFAULT_POLICY, ValidationIssue, ValidationPolicy, get_validation_policy
+from battinfo.validate.friendly import (
+    format_report_errors,
+    print_line,
+    render_warning,
+    warning_items,
+    warnings_by_code,
+)
 from battinfo.validate.pydantic import validate_json
 from battinfo.validate.references import validate_references_report
 from battinfo.workflows.map import run_mapping
@@ -1162,6 +1169,75 @@ def _record_from_cell_spec(
             raise ValueError(f"{field_name} must match {record_iri_forms('spec')}.")
     # Mint / validate the canonical IRI — the one piece of canonicalization the model does not do.
     return _mint_cell_spec_record(spec, source_root=source_root, base=base)
+
+
+# The checks that read only a cell spec's own values, so they can run before the
+# spec has an IRI: its format, chemistry and electrode bases against the
+# controlled vocabulary, and the units of its quantities.
+_CELL_SPEC_DRAFT_CODES = frozenset(
+    {
+        "semantic.controlled_value_unmapped",
+        "semantic.controlled_value_superseded",
+        "semantic.unit_unmapped",
+        "semantic.unit_mismatch",
+    }
+)
+
+
+# The closing line under the findings. A session corrects the spec it holds;
+# publish(force=True) rebuilds the local folder from the corrected spec.
+_SESSION_FIX_HINT = (
+    "To fix a value, set it on this spec before ws.save(); a new CellSpec would be saved as a second one."
+)
+_PUBLISH_FIX_HINT = (
+    "To fix a value, correct the spec and publish again with force=True, so the folder holds the corrected spec only."
+)
+
+
+def _cell_spec_draft_issues(spec: CellSpec, *, policy: ValidationPolicy | str = "strict") -> list[ValidationIssue]:
+    """The controlled-value and unit findings of *spec*, with no IRI minted and nothing written.
+
+    The checks read a copy of the spec under the placeholder IRI. A spec whose
+    record cannot be built yet gives no findings here; its save reports the problem.
+    """
+    from battinfo.validate.semantic import validate_semantic_report  # noqa: PLC0415
+
+    draft = spec.model_copy(deep=True)
+    if not draft.id:
+        draft.id = TEMPLATE_CELL_SPEC_ID
+    try:
+        record = draft.to_record()
+    except (ValueError, TypeError, AttributeError):
+        return []  # not serializable yet; the save reports it
+    try:
+        report = validate_semantic_report(record, policy=policy)
+    except Exception as exc:  # noqa: BLE001 - authoring goes on; the save validates the record
+        warnings.warn(f"The check of cell spec {spec.name!r} before its save did not run: {exc!r}", stacklevel=3)
+        return []
+    return [issue for issue in report.issues if issue.code in _CELL_SPEC_DRAFT_CODES]
+
+
+def _print_cell_spec_draft_issues(
+    spec: CellSpec, *, policy: ValidationPolicy | str = "strict", fix_hint: str | None = None
+) -> list[ValidationIssue]:
+    """Print the controlled-value and unit findings of *spec* under its name, and return them.
+
+    Nothing is refused: the save validates the record again under *policy*. When a
+    finding is an error under it, a line says the save refuses it; *fix_hint*, when
+    given, closes the findings.
+    """
+    issues = _cell_spec_draft_issues(spec, policy=policy)
+    if issues:
+        print_line(f"  Cell spec {spec.name or 'without a name'}, checked before it is saved:")
+        for issue in issues:
+            item = {"code": issue.code, "path": issue.path, "message": issue.message}
+            print_line(f"      {issue.severity} {render_warning(item)}")
+        if any(issue.severity == "error" for issue in issues):
+            name = get_validation_policy(policy).name if isinstance(policy, str) else policy.name
+            print_line(f"  Nothing is refused yet. The save refuses an error under the {name} policy.")
+        if fix_hint:
+            print_line(f"  {fix_hint}")
+    return issues
 
 
 def _seed_part(value: str | None, fallback: str = "") -> str:
