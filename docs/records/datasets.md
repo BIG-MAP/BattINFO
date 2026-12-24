@@ -168,7 +168,7 @@ record = dataset.to_record()
   "provenance": {
     "source_type": "measurement",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.2"
+    "battinfo_version": "0.8.3"
   }
 }
 ```
@@ -342,7 +342,7 @@ record = collection.to_record()
   "provenance": {
     "source_type": "catalog",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.2"
+    "battinfo_version": "0.8.3"
   }
 }
 ```
