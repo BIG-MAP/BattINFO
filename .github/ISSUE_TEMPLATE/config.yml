@@ -3,3 +3,9 @@ contact_links:
   - name: Security vulnerability
     url: https://github.com/BIG-MAP/BattINFO/security/advisories/new
     about: Report a security issue privately (do not open a public issue).
+  - name: New battery term
+    url: https://github.com/emmo-repo/domain-battery/issues/new?template=request-new-term.md
+    about: Ask for a new ontology term for batteries, cells or battery tests in EMMO domain-battery.
+  - name: New electrochemistry term
+    url: https://github.com/emmo-repo/domain-electrochemistry/issues/new?template=request-new-term.md
+    about: Ask for a new ontology term for electrodes, electrolytes, electrochemical quantities or methods in EMMO domain-electrochemistry.

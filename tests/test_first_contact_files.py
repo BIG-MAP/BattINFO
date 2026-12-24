@@ -210,6 +210,13 @@ def test_issue_chooser_sends_questions_to_a_template() -> None:
         assert any("question" in label for label in labels), "with blank issues off, a template must take questions"
 
 
+def test_issue_chooser_sends_new_terms_to_the_ontologies() -> None:
+    config = yaml.safe_load((ROOT / ".github" / "ISSUE_TEMPLATE" / "config.yml").read_text(encoding="utf-8"))
+    urls = {link["url"] for link in config.get("contact_links") or []}
+    for repository in ("domain-battery", "domain-electrochemistry"):
+        assert f"https://github.com/emmo-repo/{repository}/issues/new?template=request-new-term.md" in urls, urls
+
+
 def test_issue_templates_ask_for_commands_that_work(capsys: pytest.CaptureFixture[str]) -> None:
     folder = ROOT / ".github" / "ISSUE_TEMPLATE"
     for template in sorted(folder.glob("*.md")):

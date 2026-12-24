@@ -113,6 +113,8 @@ print(result.canonical_iri)
 # https://w3id.org/battinfo/id/1001/spec/xxxx-xxxx-xxxx-xxxx
 ```
 
+1001 is the prefix of Battery Genome, under which BattINFO mints new records ([identifiers](https://github.com/BIG-MAP/BattINFO/blob/main/docs/identifiers.md)).
+
 That IRI is **permanent, but not yet resolvable on the web** — opening it in a
 browser returns 404 for a record published locally. A local publish mints the
 identity; it becomes dereferenceable once you publish the record to the

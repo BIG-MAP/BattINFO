@@ -6,7 +6,9 @@ finding (battinfo-records#6 READINESS-REPORT.md) the model fixes.
 
 from __future__ import annotations
 
+import importlib
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -148,6 +150,12 @@ def test_unknown_kind_rejected_with_helpful_message() -> None:
     msg = str(exc.value)
     assert "Unknown material kind" in msg and "unobtanium" in msg
     assert "graphite" in msg  # lists valid keys
+    # Every function the message names exists where it says.
+    named = re.findall(r"(battinfo(?:\.\w+)+)\(\)", msg)
+    assert named
+    for dotted in named:
+        module, _, function = dotted.rpartition(".")
+        assert callable(getattr(importlib.import_module(module), function, None)), dotted
 
 
 def test_missing_kind_blocks_strict_save_only(tmp_path: Path) -> None:
