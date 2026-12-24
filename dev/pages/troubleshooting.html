@@ -577,10 +577,11 @@ while offline proves nothing about what exists.</p>
 <span id="i-dont-have-an-api-key"></span><h2>“I don’t have an API key”<a class="headerlink" href="#i-don-t-have-an-api-key" title="Link to this heading">#</a></h2>
 <p>Reading needs no key: <code class="docutils literal notranslate"><span class="pre">ws.search</span></code>, resolving IRIs, and all local authoring
 work without an account. A key (<code class="docutils literal notranslate"><span class="pre">ws.login(api_key=&quot;bk_...&quot;)</span></code>) is only needed
-to <strong>publish</strong> to the registry (battery-genome.org). During the soft launch,
-keys are granted by the registry operators — there is no self-service key
-page yet; contact the Battery Genome team for publish access. <code class="docutils literal notranslate"><span class="pre">ws.status()</span></code>
-also needs a login, because it asks the registry about <em>your</em> workspace.</p>
+to <strong>publish</strong> to the registry (battery-genome.org).
+Registry publishing is by invitation during the soft launch.
+A Zenodo deposit needs no registry key.
+<code class="docutils literal notranslate"><span class="pre">ws.status()</span></code> also needs a login, because it asks the registry about <em>your</em>
+workspace.</p>
 </section>
 <section id="ws-template-test-spec-output-won-t-load">
 <span id="wstemplatetest-spec-output-wont-load"></span><h2><code class="docutils literal notranslate"><span class="pre">ws.template(&quot;test-spec&quot;)</span></code> output won’t load<a class="headerlink" href="#ws-template-test-spec-output-won-t-load" title="Link to this heading">#</a></h2>
