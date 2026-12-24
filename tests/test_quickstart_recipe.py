@@ -4,8 +4,8 @@ Phase 1 put the guide notebooks under execution CI; this does the same for the
 recipe `ws.quickstart()` prints — the first thing a newcomer types. The
 search→add seam broke once without any test noticing (a search hit fed into
 the model tripped the unknown-kwarg check); this file keeps every step of the
-taught sequence runnable: convert → search → add cell → add test → save →
-export.
+taught sequence runnable: convert → search → add cell → add test → project →
+save → export.
 Registry-dependent steps (login/publish/status) are exercised elsewhere with a
 mocked registry.
 """
@@ -13,6 +13,7 @@ mocked registry.
 from __future__ import annotations
 
 import sys
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -52,7 +53,9 @@ def ws(tmp_path: Path) -> AuthoringWorkspace:
     return AuthoringWorkspace(root=tmp_path, records_repo=tmp_path / "records-clone")
 
 
-def test_quickstart_recipe_runs_offline(ws: AuthoringWorkspace, tmp_path: Path) -> None:
+def test_quickstart_recipe_runs_offline(
+    ws: AuthoringWorkspace, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     # Step 1: convert raw cycler files (generic CSV needs the explicit pattern).
     ws.convert("*.csv")
     bdf_files = sorted((tmp_path / "bdf").glob("*.csv"))
@@ -70,12 +73,20 @@ def test_quickstart_recipe_runs_offline(ws: AuthoringWorkspace, tmp_path: Path) 
     # Step 4: attach a test + data to a cell.
     ws.add("test", type="cycling", cell="MYLAB-P45B-001", data=str(bdf_files[0]))
 
-    # Step 5, ws.project(), asks OpenAIRE for the grant's title and is left out here.
+    # Step 5: tag the project. The title lookup is refused here, and the grant is stamped all the same.
+    def refuse(*args: object, **kwargs: object) -> None:
+        raise OSError("network refused in this test")
+
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
+    assert ws.project("123456789")["identifier"] == "123456789"
+
     # Step 6: save the linked records, and write the JSON-LD of each one.
     ws.save()
     examples = tmp_path / ".battinfo" / "records"
     kinds = {p.parent.name for p in examples.rglob("*.json")}
     assert "cell-instance" in kinds and "test" in kinds
+    cell_record = next((examples / "cell-instance").glob("*.json")).read_text(encoding="utf-8")
+    assert '"123456789"' in cell_record
     ws.export()
     assert {p.parent.name for p in examples.rglob("*.jsonld")} >= {"cell-instance", "test"}
 
@@ -98,7 +109,7 @@ def test_quickstart_describes_and_saves_before_any_online_step(tmp_path: Path) -
     text = _quickstart_text(tmp_path)
     first_screen = "\n".join(text.splitlines()[:24])
     assert not any(verb in first_screen for verb in _ONLINE_VERBS)
-    offline, marker, online = text.partition("# Optional, online")
+    offline, marker, online = text.partition("# Steps 7 and 8 are optional")
     assert marker, "the recipe ends with optional online steps"
     assert not any(verb in offline for verb in _ONLINE_VERBS)
     assert offline.index("ws.add(") < offline.index("ws.save()") < offline.index("ws.export()")

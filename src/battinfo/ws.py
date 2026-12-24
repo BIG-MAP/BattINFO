@@ -4661,7 +4661,7 @@ class AuthoringWorkspace:
             "ws.save()\n"
             "ws.export()                          # -> a .jsonld file beside each record\n"
             "\n"
-            "# Optional, online: steps 7 and 8 need a network.\n"
+            "# Steps 7 and 8 are optional and need a network.\n"
             "# Registry publishing is by invitation during the soft launch.\n"
             "# A Zenodo deposit needs no registry key.\n"
             "\n"
