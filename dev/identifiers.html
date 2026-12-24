@@ -578,6 +578,7 @@ being read aloud, handwritten on a cell wrapper, or retyped from a photo. It
 is displayed in four dash-separated groups (<code class="docutils literal notranslate"><span class="pre">pge5-wer6-2q82-v9k0</span></code>); the first
 six characters form the <code class="docutils literal notranslate"><span class="pre">short_id</span></code> used in filenames and for matching data
 files to cells (<code class="docutils literal notranslate"><span class="pre">ws.add(&quot;test&quot;,</span> <span class="pre">datasets=&quot;glob&quot;)</span></code>).</p>
+<p>A uid is the SHA-256 digest of the record’s identity seed, cut to 80 bits and written in that alphabet, as section 5.1 of the identifier policy says. The <a href="_static/identifier-test-vectors.json">identifier test vectors</a> give cell-spec seeds with the uids BattINFO mints from them, to check another implementation against.</p>
 </section>
 <section id="namespaces">
 <h2>Namespaces<a class="headerlink" href="#namespaces" title="Link to this heading">#</a></h2>
