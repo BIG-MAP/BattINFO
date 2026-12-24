@@ -123,7 +123,7 @@ record = create_electrolyte_spec(
   "provenance": {
     "source_type": "datasheet",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.2"
+    "battinfo_version": "0.8.3"
   }
 }
 ```
@@ -288,7 +288,7 @@ record = create_electrolyte(
   "provenance": {
     "source_type": "lab",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.2"
+    "battinfo_version": "0.8.3"
   }
 }
 ```

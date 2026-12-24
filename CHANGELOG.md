@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-24
+
+0.8.3 reports what a save leaves unmapped. `ws.save()`, the save functions and the CLI save commands report the validation warnings of the records they write, a new cell spec is checked before its IRI is minted, and the `semantic.controlled_value_unmapped` warning names the field and offers the label a spelling slip stands for. That warning, `semantic.controlled_value_superseded` and the two size-code checks give the path `cell_spec.<field>` where 0.8.2 gave `product.<field>`. Datasets validate against version 2 of the dataset schema, which adds `archived_at`, and `ws.submit()` refuses a dataset whose file URL downloads an archive or whose data or raw file is itself an archive, both of which 0.8.2 accepted. `ws.submit()` sends every record with its own JSON-LD, where 0.8.2 sent it for cell specs and parameter sets only. In the JSON-LD, times under PROV and Dublin Core terms are typed literals with the text under `@value`, and material, electrode and component records name the records context. `ws.quickstart()` starts with the steps that need no account or network. The v1 records context gains 26 terms and changes none, the 0.8.0 dataset schema keeps serving unchanged at its URL, and no seed or IRI moves.
+
 ### Added
 
 - `docs/_static/identifier-test-vectors.json`, served with the documentation, gives the fields, the identity seed and the uid of each cell-spec case in `tests/test_golden_iris.py`, one seed outside ASCII in its composed and decomposed spelling with its uid, and the chemistry table that 0.8.0 froze for cell-spec seeds (`entities.CHEMISTRY_SEED_KEYS`). `tests/test_identifier_test_vectors.py` fails when the file differs from the golden table or the frozen table, and computes each uid from the digest as the policy words it. Section 5.1 of the identifier policy states that a seed is encoded as UTF-8 and that a uid is the low 80 bits of the first 16 digest bytes read big-endian, and section 5.2 gives a cell spec's seed as a string (IDENTIFIER_POLICY v1.6). No seed or IRI changes.
