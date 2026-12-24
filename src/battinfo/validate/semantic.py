@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import difflib
 import json
 import math
 import re
@@ -716,11 +715,13 @@ _UNMAPPED_JSONLD_CONSEQUENCE = {
     "negative_electrode_basis": _UNMAPPED_BASIS_CONSEQUENCE,
 }
 
-# A did-you-mean is offered for a likely misspelling only: a label at least this
-# similar (difflib ratio) and at most this many characters longer or shorter, so
-# a value that adds to a label ('graphite/Si') is not offered the label alone.
-_SUGGESTION_MIN_RATIO = 0.8
-_SUGGESTION_MAX_LENGTH_DIFFERENCE = 2
+# A did-you-mean is offered for a spelling slip only, never for a value that may
+# name another chemistry or material ('Zn-ion' is not 'na-ion', 'NMC911' not
+# 'nmc111'): the value equals a label once case and these separators are ignored,
+# swaps two adjacent letters of it, or drops or adds one letter of a label at
+# least this long. A replaced character or a changed digit never qualifies.
+_SUGGESTION_SEPARATORS = re.compile(r"[\s_,/-]+")
+_SUGGESTION_MIN_LENGTH_FOR_ONE_LETTER = 6
 
 
 def _controlled_value_labels(mapping_key: str) -> list[str]:
@@ -730,31 +731,56 @@ def _controlled_value_labels(mapping_key: str) -> list[str]:
     return [str(name).strip().lower() for name in entries if str(name).strip().lower() not in aliases]
 
 
+def _swaps_two_letters(written: str, label: str) -> bool:
+    """Whether *written* is *label* with two adjacent letters swapped ('li-ino' for 'li-ion')."""
+    if len(written) != len(label):
+        return False
+    differs = [i for i, (got, want) in enumerate(zip(written, label)) if got != want]
+    if len(differs) != 2 or differs[1] != differs[0] + 1:
+        return False
+    first, second = differs
+    return (
+        written[first] == label[second]
+        and written[second] == label[first]
+        and written[first].isalpha()
+        and written[second].isalpha()
+    )
+
+
+def _drops_or_adds_one_letter(written: str, label: str) -> bool:
+    """Whether *written* is *label* with one letter left out or one letter added ('graphit')."""
+    if abs(len(written) - len(label)) != 1:
+        return False
+    longer, shorter = (written, label) if len(written) > len(label) else (label, written)
+    return any(longer[i].isalpha() and longer[:i] + longer[i + 1 :] == shorter for i in range(len(longer)))
+
+
 def _controlled_value_suggestion(mapping_key: str, value: str) -> str | None:
-    """The label a misspelled *value* most likely means, or None when no label is close.
+    """The label a spelling slip in *value* stands for, or None unless exactly one label fits.
 
     Compares *value*, without case, to every key and older spelling of the
-    vocabulary section; an older spelling gives the label it points at.
+    vocabulary section (see ``_SUGGESTION_SEPARATORS``); an older spelling
+    gives the label it points at.
     """
     query = value.strip().lower()
-    best: tuple[float, str] | None = None
-    for candidate in sorted(_controlled_value_map().get(mapping_key, set())):
-        if abs(len(candidate) - len(query)) > _SUGGESTION_MAX_LENGTH_DIFFERENCE:
-            continue
-        ratio = difflib.SequenceMatcher(None, query, candidate).ratio()
-        if ratio >= _SUGGESTION_MIN_RATIO and (best is None or ratio > best[0]):
-            best = (ratio, candidate)
-    if best is None:
-        return None
-    superseded = _controlled_value_aliases().get(mapping_key, {}).get(best[1])
-    return superseded[0] if superseded is not None else best[1]
+    bare_query = _SUGGESTION_SEPARATORS.sub("", query)
+    aliases = _controlled_value_aliases().get(mapping_key, {})
+    labels: set[str] = set()
+    for candidate in _controlled_value_map().get(mapping_key, set()):
+        if (
+            bare_query == _SUGGESTION_SEPARATORS.sub("", candidate)
+            or _swaps_two_letters(query, candidate)
+            or (len(candidate) >= _SUGGESTION_MIN_LENGTH_FOR_ONE_LETTER and _drops_or_adds_one_letter(query, candidate))
+        ):
+            labels.add(aliases[candidate][0] if candidate in aliases else candidate)
+    return labels.pop() if len(labels) == 1 else None
 
 
 def _controlled_value_unmapped_message(field: str, mapping_key: str, value: str) -> str:
     """The semantic.controlled_value_unmapped message for *value* in the cell-spec *field*.
 
-    Names the field as CellSpec authors it, offers the label a misspelling most
-    likely means, and says what the JSON-LD export does with the value. A value
+    Names the field as CellSpec authors it, offers the label a spelling slip
+    stands for, and says what the JSON-LD export does with the value. A value
     the export already reads as a label once spaces, underscores, commas and
     slashes are written as hyphens ('hard carbon') is told the label to write.
     """
@@ -765,9 +791,13 @@ def _controlled_value_unmapped_message(field: str, mapping_key: str, value: str)
     read_as = _entity_key(mapping_key, value)
     if read_as is not None:
         superseded = _controlled_value_aliases().get(mapping_key, {}).get(read_as)
-        label = superseded[0] if superseded is not None else read_as
+        if superseded is not None:
+            return (
+                f"{named} is not written as a label; write '{superseded[0]}'. The JSON-LD export reads it as "
+                f"'{read_as}', an older spelling of '{superseded[0]}', but the record stores it as written."
+            )
         return (
-            f"{named} is not written as a label; write '{label}'. The JSON-LD export reads it as "
+            f"{named} is not written as a label; write '{read_as}'. The JSON-LD export reads it as "
             f"'{read_as}' already, but the record stores it as written."
         )
     noun = "cell format" if mapping_key == "format" else f"{mapping_key.replace('_', ' ')} label"

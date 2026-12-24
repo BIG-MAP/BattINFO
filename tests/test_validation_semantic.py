@@ -163,16 +163,40 @@ def _unmapped_warning(field: str, value: str):
     ("field", "value", "label"),
     [
         ("chemistry", "Li-ino", "li-ion"),
-        ("chemistry", "Zn-Mn02", "zn-mno2"),
+        ("chemistry", "NiMH", "ni-mh"),
         ("negative_electrode_basis", "graphit", "graphite"),
         ("positive_electrode_basis", "NCM811", "nmc811"),
+        ("positive_electrode_basis", "NCMA", "nmca"),
+        ("positive_electrode_basis", "LMNO", "lnmo"),
     ],
 )
-def test_unmapped_controlled_value_offers_the_close_label(field: str, value: str, label: str) -> None:
+def test_unmapped_controlled_value_offers_the_label_of_a_spelling_slip(field: str, value: str, label: str) -> None:
     issue = _unmapped_warning(field, value)
     assert issue.message.startswith(f"{field} '{value}' is not a recognised")
     assert f"Did you mean '{label}'?" in issue.message
     assert "JSON-LD export" in issue.message
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        # Each is close to a label that names another chemistry or material.
+        ("chemistry", "Zn-ion"),
+        ("chemistry", "Al-ion"),
+        ("chemistry", "Zn-AgO"),
+        ("chemistry", "Li-SO2"),
+        ("chemistry", "Li-O2"),
+        ("chemistry", "Ni-H2"),
+        ("positive_electrode_basis", "NMC911"),
+        ("positive_electrode_basis", "LNO"),
+        ("negative_electrode_basis", "SiO"),
+        ("negative_electrode_basis", "SiC"),
+        # A value that adds to a label is not offered the label alone.
+        ("negative_electrode_basis", "Graphite/Si"),
+    ],
+)
+def test_unmapped_controlled_value_offers_no_other_label(field: str, value: str) -> None:
+    assert "Did you mean" not in _unmapped_warning(field, value).message
 
 
 def test_unmapped_chemistry_with_no_close_label_is_carried_as_text() -> None:
@@ -184,11 +208,11 @@ def test_unmapped_chemistry_with_no_close_label_is_carried_as_text() -> None:
 
 @pytest.mark.parametrize("field", ["positive_electrode_basis", "negative_electrode_basis"])
 def test_unmapped_electrode_basis_lists_the_labels(field: str) -> None:
-    # A value that adds to a label is not offered the label alone.
     issue = _unmapped_warning(field, "Graphite/Si")
-    assert "Did you mean" not in issue.message
     mapping = _load_json("src/battinfo/data/mappings/domain-battery/entity_type_map.json")["mappings"][field]
-    assert f"Recognised labels: {', '.join(mapping)}." in issue.message
+    labels = {name for name, entry in mapping.items() if "alias_of" not in entry}
+    listed = issue.message.split("Recognised labels: ", 1)[1].removesuffix(".").split(", ")
+    assert set(listed) == labels
     assert "no specific electrode class" in issue.message
 
 
@@ -196,6 +220,12 @@ def test_unmapped_value_the_export_reads_is_told_the_label() -> None:
     issue = _unmapped_warning("negative_electrode_basis", "hard carbon")
     assert "write 'hard-carbon'" in issue.message
     assert "reads it as 'hard-carbon' already" in issue.message
+
+
+def test_unmapped_older_spelling_the_export_reads_is_told_the_label() -> None:
+    issue = _unmapped_warning("chemistry", "li primary")
+    assert "write 'li-metal'" in issue.message
+    assert "reads it as 'li-primary', an older spelling of 'li-metal'" in issue.message
 
 
 def test_unmapped_format_names_the_authoring_field() -> None:
@@ -213,8 +243,11 @@ def test_unmapped_value_messages_match_the_jsonld_export() -> None:
         warnings.simplefilter("ignore")
         node = build_cell_spec_node(doc)
     described = node["isDescriptionFor"]
+    types = described["@type"]
+    types = {types} if isinstance(types, str) else set(types)
     assert node["schema:additionalProperty"]["schema:value"] == "NMC622 | Graphite"
-    assert not {"LithiumIonBattery", "LithiumIonGraphiteBattery"} & set(described["@type"])
+    assert "BatteryCell" in types
+    assert not {"LithiumIonBattery", "LithiumIonGraphiteBattery"} & types
     assert described["hasNegativeElectrode"]["@type"] == "Electrode"
 
 
