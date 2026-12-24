@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
 
 from battinfo.validate.core import ValidationIssue, ValidationReport
 
@@ -99,6 +101,64 @@ def render_issue(issue: ValidationIssue) -> str:
     if extras:
         line += " (" + "; ".join(extras) + ")"
     return line
+
+
+def warning_items(report: ValidationReport) -> list[dict[str, str]]:
+    """The report's warnings as ``{"code", "path", "message"}`` dicts, the form a save result carries."""
+    return [{"code": issue.code, "path": issue.path, "message": issue.message} for issue in report.warnings]
+
+
+def _located_message(item: Mapping[str, Any]) -> str:
+    path = item.get("path") or ""
+    message = str(item.get("message", ""))
+    return f"{path}: {message}" if path else message
+
+
+def render_warning(item: Mapping[str, Any]) -> str:
+    """One line for one warning item: ``[code] path: message``."""
+    return f"[{item.get('code', '')}] {_located_message(item)}"
+
+
+def warnings_by_code(per_record: Iterable[Sequence[Mapping[str, Any]]]) -> list[dict[str, Any]]:
+    """The warnings of many records counted per code, for a bulk save.
+
+    *per_record* holds the warning items of each record. Each entry gives the
+    ``code``, how many ``warnings`` and ``records`` carry it, and the ``path``
+    and ``message`` of its first warning.
+    """
+    summary: dict[str, dict[str, Any]] = {}
+    for items in per_record:
+        codes: set[str] = set()
+        for item in items:
+            code = str(item.get("code", ""))
+            entry = summary.setdefault(
+                code,
+                {
+                    "code": code,
+                    "warnings": 0,
+                    "records": 0,
+                    "path": item.get("path", ""),
+                    "message": item.get("message", ""),
+                },
+            )
+            entry["warnings"] += 1
+            if code not in codes:
+                entry["records"] += 1
+                codes.add(code)
+    return list(summary.values())
+
+
+def warning_summary_lines(per_record: Iterable[Sequence[Mapping[str, Any]]]) -> list[str]:
+    """One line per warning code over the warnings of many records (see :func:`warnings_by_code`)."""
+    return [render_warning_count(entry) for entry in warnings_by_code(per_record)]
+
+
+def render_warning_count(entry: Mapping[str, Any]) -> str:
+    """One line for one entry of :func:`warnings_by_code`."""
+    return (
+        f"[{entry['code']}] {entry['warnings']} warning(s) in {entry['records']} record(s), "
+        f"first: {_located_message(entry)}"
+    )
 
 
 def format_report_errors(report: ValidationReport, *, prefix: str = "Validation failed") -> str:

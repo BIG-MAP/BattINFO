@@ -31,7 +31,7 @@ from battinfo.entities import (
 )
 from battinfo.entities import UID_DASHED_RE as UID_DASHED_RE  # battinfo.api re-exports it
 from battinfo.namespace import UID_PATTERN, record_iri, record_iri_pattern
-from battinfo.validate.core import DEFAULT_POLICY, ValidationPolicy
+from battinfo.validate.core import DEFAULT_POLICY, ValidationPolicy, ValidationReport
 from battinfo.validate.friendly import format_report_errors
 from battinfo.validate.publication import validate_publication_report
 from battinfo.validate.record import validate_record_report
@@ -351,10 +351,11 @@ def _validate_canonical_record(
     *,
     source_root: Path | None = None,
     policy: ValidationPolicy | str = DEFAULT_POLICY,
-) -> None:
+) -> ValidationReport:
+    """Validate *doc* and raise ``ValueError`` on any error; return the report, warnings and all."""
     report = validate_record_report(doc, source_root=source_root, policy=policy)
     if report.ok:
-        return
+        return report
     first = report.errors[0]
     if first.code.startswith("schema."):
         prefix = "Schema validation failed"
