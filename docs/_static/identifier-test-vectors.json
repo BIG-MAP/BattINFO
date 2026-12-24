@@ -1,0 +1,72 @@
+{
+  "description": "Identity seeds and the uids BattINFO mints from them (IDENTIFIER_POLICY.md 5.1). Each vector gives the fields of a cell-spec case in tests/test_golden_iris.py, the seed section 5.2 builds from them and the uid of the IRI every minting path gives the case.",
+  "vectors": [
+    {
+      "case": "chemistry key",
+      "fields": {
+        "manufacturer": "Example Lab",
+        "model": "R2032 chemistry key",
+        "format": "coin",
+        "chemistry": "li-ion"
+      },
+      "seed": "Example Lab::R2032 chemistry key::coin::li-ion::",
+      "uid": "q7s6-mpfc-4bj0-hdm4"
+    },
+    {
+      "case": "chemistry case variant",
+      "fields": {
+        "manufacturer": "Example Lab",
+        "model": "R2032 chemistry case variant",
+        "format": "coin",
+        "chemistry": "Li-ion"
+      },
+      "seed": "Example Lab::R2032 chemistry case variant::coin::li-ion::",
+      "uid": "s08z-hw1a-r5bw-ejpn"
+    },
+    {
+      "case": "chemistry upper case",
+      "fields": {
+        "manufacturer": "Example Lab",
+        "model": "R2032 chemistry upper case",
+        "format": "coin",
+        "chemistry": "LI-ION"
+      },
+      "seed": "Example Lab::R2032 chemistry upper case::coin::li-ion::",
+      "uid": "pmda-v1sm-tv57-zrqt"
+    },
+    {
+      "case": "chemistry alias",
+      "fields": {
+        "manufacturer": "Example Lab",
+        "model": "R2032 chemistry alias",
+        "format": "coin",
+        "chemistry": "li-primary"
+      },
+      "seed": "Example Lab::R2032 chemistry alias::coin::li-metal::",
+      "uid": "vm5x-t3tk-5se8-xaqm"
+    },
+    {
+      "case": "chemistry outside the vocabulary",
+      "fields": {
+        "manufacturer": "Example Lab",
+        "model": "R2032 chemistry outside the vocabulary",
+        "format": "coin",
+        "chemistry": "LFP-Graphite"
+      },
+      "seed": "Example Lab::R2032 chemistry outside the vocabulary::coin::LFP-Graphite::",
+      "uid": "apcs-42yw-gdh2-akfp"
+    },
+    {
+      "case": "size code",
+      "fields": {
+        "manufacturer": "Example Lab",
+        "model": "R2032 size code",
+        "format": "coin",
+        "chemistry": "li-metal",
+        "size_code": "R2032"
+      },
+      "seed": "Example Lab::R2032 size code::coin::li-metal::R2032",
+      "uid": "m33w-vwx5-8spf-hgkf"
+    }
+  ]
+}
