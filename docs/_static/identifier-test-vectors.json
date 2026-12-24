@@ -1,5 +1,5 @@
 {
-  "description": "Identity seeds and the uids BattINFO mints from them (IDENTIFIER_POLICY.md 5.1). Each vector gives the fields of a cell-spec case in tests/test_golden_iris.py, the seed section 5.2 builds from them and the uid of the IRI every minting path gives the case.",
+  "description": "Identity seeds and the uids BattINFO mints from them (IDENTIFIER_POLICY.md 5.1). Each of the vectors gives the fields of a cell-spec case in tests/test_golden_iris.py, the seed section 5.2 builds from them and the uid of the IRI every minting path gives the case. The seed_vectors give one seed outside ASCII, composed and decomposed, with the uid both spellings mint. chemistry_seed_keys is the table that turns a cell spec's case-folded chemistry into the key it is seeded as, frozen with 0.8.0 (5.5); it is not the current chemistry vocabulary.",
   "vectors": [
     {
       "case": "chemistry key",
@@ -68,5 +68,55 @@
       "seed": "Example Lab::R2032 size code::coin::li-metal::R2032",
       "uid": "m33w-vwx5-8spf-hgkf"
     }
-  ]
+  ],
+  "seed_vectors": [
+    {
+      "case": "seed outside ASCII, composed",
+      "seed": "Soci\u00e9t\u00e9 Bleue::R2032::coin::li-ion::",
+      "uid": "nzkg-wk3g-q91n-m7q0"
+    },
+    {
+      "case": "the same seed, decomposed",
+      "seed": "Socie\u0301te\u0301 Bleue::R2032::coin::li-ion::",
+      "uid": "nzkg-wk3g-q91n-m7q0"
+    }
+  ],
+  "chemistry_seed_keys": {
+    "al-air": "al-air",
+    "alkaline": "alkaline-zn-mno2",
+    "alkaline-zn-mno2": "alkaline-zn-mno2",
+    "ca-ion": "ca-ion",
+    "fe-air": "fe-air",
+    "fe-flow": "fe-flow",
+    "k-ion": "k-ion",
+    "lead-acid": "lead-acid",
+    "leclanche": "leclanche",
+    "li-air": "li-air",
+    "li-cfx": "li-cfx",
+    "li-cuo": "li-cuo",
+    "li-fes2": "li-fes2",
+    "li-ion": "li-ion",
+    "li-metal": "li-metal",
+    "li-mno2": "li-mno2",
+    "li-primary": "li-metal",
+    "li-s": "li-s",
+    "li-socl2": "li-socl2",
+    "mg-air": "mg-air",
+    "mg-ion": "mg-ion",
+    "na-air": "na-air",
+    "na-ion": "na-ion",
+    "ni-cd": "ni-cd",
+    "ni-fe": "ni-fe",
+    "ni-mh": "ni-mh",
+    "ni-zn": "ni-zn",
+    "si-air": "si-air",
+    "vanadium-flow": "vanadium-flow",
+    "zinc-carbon": "zinc-carbon",
+    "zinc-chloride": "zinc-chloride",
+    "zn-air": "zn-air",
+    "zn-br-flow": "zn-br-flow",
+    "zn-hgo": "zn-hgo",
+    "zn-mno2": "zn-mno2",
+    "znmno2": "zn-mno2"
+  }
 }
