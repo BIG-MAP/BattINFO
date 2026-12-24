@@ -200,6 +200,42 @@ def build() -> str:
 
     lines += [
         "",
+        "## Electrode basis labels",
+        "",
+        # Emitted as one line, since a markdown paragraph is not hard-wrapped.
+        "The recognised values of `positive_electrode_basis` and `negative_electrode_basis` on a cell spec."
+        " Matching ignores case, so `LFP` and `lfp` are the same label."
+        " A listed label gives the cell's electrode node the class in the Electrode class column."
+        " Where that column is empty, the label has no electrode class and adds the battery class only."
+        " The battery class is added when the cell's chemistry is the label in the Chemistry column,"
+        " one broader than it or one narrower than it."
+        " The chemistry labels section above gives the one case in which a cell with an unlisted chemistry"
+        " still gets a class from its electrodes."
+        " A value that is not listed stays in the record as text, and validation warns"
+        " `semantic.controlled_value_unmapped`."
+        " Its electrode gets the general class Electrode, with that text as its label unless the spec also"
+        " describes that electrode under `positive_electrode` or `negative_electrode`."
+        " A value that differs from a listed label only by a space, underscore, comma or slash in place of a"
+        " hyphen, such as `hard carbon`, gets the same warning but the classes of the label."
+        " `unknown` states nothing and gives no electrode node and no warning.",
+    ]
+    for field, side in (("positive_electrode_basis", "Positive"), ("negative_electrode_basis", "Negative")):
+        bases = entity_map[field]
+        lines += [
+            "",
+            f"### {side} electrode basis ({len(bases)})",
+            "",
+            "| Label | Electrode class | Battery class | Chemistry |",
+            "|---|---|---|---|",
+        ]
+        for key, entry in bases.items():
+            node = class_link(entry["node_type"]) if entry.get("node_type") else ""
+            classes = ", ".join(class_link(name) for name in entry["battery_types"])
+            couple = f"`{entry['battery_types_chemistry']}`" if entry.get("battery_types_chemistry") else ""
+            lines.append(f"| `{key}` | {node} | {classes} | {couple} |")
+
+    lines += [
+        "",
         "Unknown keys and symbols are refused, not guessed — see the",
         "[validation contract](../guarantees.md#validation-contract) for how mapping gaps",
         "surface as machine-readable issues.",
