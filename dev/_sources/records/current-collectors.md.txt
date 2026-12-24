@@ -54,7 +54,7 @@ record = create_current_collector_spec(
   "provenance": {
     "source_type": "datasheet",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.2"
+    "battinfo_version": "0.8.3"
   }
 }
 ```
@@ -132,7 +132,7 @@ record = create_current_collector(
   "provenance": {
     "source_type": "lab",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.2"
+    "battinfo_version": "0.8.3"
   }
 }
 ```
