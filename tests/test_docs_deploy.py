@@ -365,15 +365,21 @@ REDIRECTS = {
 }
 
 
+STUB_MARK = "Redirect stub written by .github/workflows/docs-deploy.sh"
+
+
+@pytest.mark.parametrize("first", ["dev", "v0.8.0"])
 def test_main_and_a_final_release_write_redirect_stubs_and_leave_other_files_at_those_addresses(
-    site: tuple[Path, Path, dict[str, str]],
+    site: tuple[Path, Path, dict[str, str]], first: str
 ) -> None:
-    _add_to_site(site, {"resources.html": "a page of its own\n"})
+    stale = f"<!-- {STUB_MARK} -->\na stub with an earlier target\n"
+    _add_to_site(site, {"resources.html": "a page of its own\n", "tools.html": stale})
 
     _deploy(site, "v0.8.0rc1")
     assert not _is_published(site, "about.html")  # a pre-release writes none
+    assert _published(site, "tools.html") == stale.encode()
 
-    _deploy(site, "dev")
+    _deploy(site, first)
     for old, target in REDIRECTS.items():
         if old == "resources.html":
             continue
@@ -382,14 +388,21 @@ def test_main_and_a_final_release_write_redirect_stubs_and_leave_other_files_at_
         assert f'<link rel="canonical" href="{target}">' in page, old
         assert f'<a href="{target}">' in page, old
     assert _published(site, "resources.html") == b"a page of its own\n"
-    stub = _published(site, "about.html")
 
-    # A final release writes the same stubs, and a rerun changes nothing.
-    _deploy(site, "v0.8.0")
-    assert _published(site, "about.html") == stub
-    assert _published(site, "resources.html") == b"a page of its own\n"
-    proc = _deploy(site, "v0.8.0")
+    # A rerun changes nothing.
+    proc = _deploy(site, first)
     assert "No docs changes to deploy." in proc.stdout, proc.stdout + proc.stderr
+
+
+def test_redirect_targets_in_stable_are_pages_of_the_documentation() -> None:
+    prefix = "https://big-map.github.io/BattINFO/stable/"
+    for old, target in REDIRECTS.items():
+        if not target.startswith(prefix):
+            continue
+        page = target[len(prefix) :]
+        stem = page[: -len(".html")] if page.endswith(".html") else page + "index"
+        sources = [ROOT / "docs" / f"{stem}{suffix}" for suffix in (".md", ".rst")]
+        assert any(source.is_file() for source in sources), (old, target)
 
 
 def test_a_final_release_publishes_the_ontology_at_its_version_and_the_newest_at_the_root(
