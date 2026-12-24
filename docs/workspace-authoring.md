@@ -11,40 +11,49 @@ ws.quickstart()   # prints the copy-pasteable version of everything below
 
 ## The end-to-end flow
 
+Steps 1 to 6 describe your work and save it on your computer. They need no account and run without a network. Depositing on Zenodo and publishing to the registry come last, in steps 7 and 8, and they are optional.
+
 ```python
 import battinfo
 ws = battinfo.workspace(".")
 
-# 1. One-time: log in. Publishing goes to the Battery Genome registry
-#    (battery-genome.org).
-#    Registry publishing is by invitation during the soft launch.
-#    A Zenodo deposit needs no registry key.
-ws.login(api_key="YOUR_KEY")        # or ws.setup() to see options
-
-# 2. Tag this work with the project that funded it (optional, once per
-#    workspace). The grant is stamped onto every record you save.
-ws.project("101103997")              # e.g. an EU grant agreement number
-
-# 3. Convert raw cycler files (NEWARE/Biologic/Excel/... auto-detected)
+# 1. Convert raw cycler files (NEWARE/Biologic/Excel/... auto-detected)
 ws.convert()                         # -> bdf/*.bdf.csv
 
-# 4. Find your cell in the registry (fuzzy search)
-spec = ws.search("samsung inr21700 50e")[0]
+# 2. Find your cell in the registry (fuzzy search), or describe it yourself
+hits = ws.search("samsung inr21700 50e")   # [] if offline or no match
+spec = hits[0] if hits else battinfo.CellSpec(
+    manufacturer="Samsung SDI", model="INR21700-50E",
+    format="cylindrical", chemistry="Li-ion")
 
-# 5. Register the physical cells you tested, by the serials printed on
+# 3. Register the physical cells you tested, by the serials printed on
 #    them or labels only your lab uses: a cell's IRI comes from its spec
 #    and serial, so a bare "S1" mints the IRI of every other lab's "S1".
 ws.add("cell", spec=spec, serial_numbers=["MYLAB-50E-001", "MYLAB-50E-002", "MYLAB-50E-003"])
 
-# 6. Attach a test + data to a cell (explicit)
+# 4. Attach a test + data to a cell (explicit)
 ws.add("test", type="cycling", cell="MYLAB-50E-001", data="bdf/MYLAB-50E-001.bdf.csv")
 
-# 7. Save, then deposit on Zenodo. ws.zenodo() leaves a draft for review.
-#    Publish it on Zenodo, or run ws.zenodo(publish=True), to mint the DOI.
+# 5. Tag this work with the project that funded it (optional, once per
+#    workspace). The grant is stamped onto every record you save.
+ws.project("101103997")              # e.g. an EU grant agreement number
+
+# 6. Save the records, and write the JSON-LD of each one
 ws.save()
+ws.export()                          # -> a .jsonld file beside each record
+```
+
+### Depositing and publishing (optional)
+
+Steps 7 and 8 need a network. Publishing goes to the Battery Genome registry (battery-genome.org). Registry publishing is by invitation during the soft launch. A Zenodo deposit needs no registry key.
+
+```python
+# 7. Deposit on Zenodo. ws.zenodo() leaves a draft for review.
+#    Publish it on Zenodo, or run ws.zenodo(publish=True), to mint the DOI.
 ws.zenodo()
 
 # 8. With a registry key, submit the records once the deposit is published
+ws.login(api_key="YOUR_KEY")        # or ws.setup() to see options
 ws.publish(note="My cycling campaign, 2026")
 
 ws.status()                          # see it live
@@ -52,7 +61,7 @@ ws.status()                          # see it live
 
 Every verb is a method on the returned `AuthoringWorkspace` (also importable as
 `battinfo.AuthoringWorkspace`): `login`, `whoami`, `credentials_status`, `has_credential`,
-`project`, `convert`, `search`, `add`, `load`, `save`, `publish`, `submit`, `status`,
+`project`, `convert`, `search`, `add`, `load`, `save`, `export`, `publish`, `submit`, `status`,
 `zenodo`. Each has a docstring with examples —
 `help(ws.add)` is the fastest reference.
 
