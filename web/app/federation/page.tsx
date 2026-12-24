@@ -204,7 +204,11 @@ export default function FederationPage() {
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm text-brand-100">
             Describe your battery data once with BattINFO and it links into the
-            wider graph. Start with the docs, or convert a record in the browser.
+            wider graph. Start with the docs, or check a record in the{" "}
+            <Link href="/validate" className="underline hover:text-white">
+              browser validator
+            </Link>
+            .
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link

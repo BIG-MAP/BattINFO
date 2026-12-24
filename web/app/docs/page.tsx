@@ -137,7 +137,7 @@ export default function DocsPage() {
 
       {/* Tools */}
       <section className="mt-20">
-        <SectionHeading kicker="Tools" title="Validate and convert in the browser" />
+        <SectionHeading kicker="Tools" title="Validate a record, convert cycler data" />
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <Link href="/validate" className="prose-card transition hover:border-brand-300 hover:shadow-md">
             <h3 className="text-lg font-semibold text-ink">Validate a record</h3>
@@ -147,10 +147,10 @@ export default function DocsPage() {
             </p>
           </Link>
           <Link href="/convert" className="prose-card transition hover:border-brand-300 hover:shadow-md">
-            <h3 className="text-lg font-semibold text-ink">Convert to JSON-LD</h3>
+            <h3 className="text-lg font-semibold text-ink">Convert cycler data</h3>
             <p className="mt-1 text-sm text-ink-muted">
-              What ws.convert() supports for every cycler format, and how the
-              converted tables become linked records.
+              Which cycler formats ws.convert() turns into BDF tables on your
+              machine, and how a converted file joins a linked test record.
             </p>
           </Link>
         </div>
