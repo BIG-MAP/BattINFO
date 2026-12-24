@@ -49,7 +49,7 @@ def snippet_material():
 def snippet_electrode():
     from battinfo.authoring import bom, electrode, material
 
-    cathode = electrode(
+    positive_electrode = electrode(
         bom=bom(
             active_material=material("NMC811", mass_fraction={"value": 96, "unit": "%"}),
             binder=material("PVDF", mass_fraction={"value": 2, "unit": "%"}),
@@ -59,7 +59,7 @@ def snippet_electrode():
         calendered_density={"value": 3.4, "unit": "g/cm3"},
         current_collector="Aluminium foil",
     )
-    record = cathode.model_dump(exclude_none=True)
+    record = positive_electrode.model_dump(exclude_none=True)
     return record
 
 

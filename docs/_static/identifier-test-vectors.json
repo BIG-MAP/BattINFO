@@ -1,0 +1,122 @@
+{
+  "description": "Identity seeds and the uids BattINFO mints from them (IDENTIFIER_POLICY.md 5.1). Each of the vectors gives the fields of a cell-spec case in tests/test_golden_iris.py, the seed section 5.2 builds from them and the uid of the IRI every minting path gives the case. The seed_vectors give one seed outside ASCII, composed and decomposed, with the uid both spellings mint. chemistry_seed_keys is the table that turns a cell spec's case-folded chemistry into the key it is seeded as, frozen with 0.8.0 (5.5); it is not the current chemistry vocabulary.",
+  "vectors": [
+    {
+      "case": "chemistry key",
+      "fields": {
+        "manufacturer": "Example Lab",
+        "model": "R2032 chemistry key",
+        "format": "coin",
+        "chemistry": "li-ion"
+      },
+      "seed": "Example Lab::R2032 chemistry key::coin::li-ion::",
+      "uid": "q7s6-mpfc-4bj0-hdm4"
+    },
+    {
+      "case": "chemistry case variant",
+      "fields": {
+        "manufacturer": "Example Lab",
+        "model": "R2032 chemistry case variant",
+        "format": "coin",
+        "chemistry": "Li-ion"
+      },
+      "seed": "Example Lab::R2032 chemistry case variant::coin::li-ion::",
+      "uid": "s08z-hw1a-r5bw-ejpn"
+    },
+    {
+      "case": "chemistry upper case",
+      "fields": {
+        "manufacturer": "Example Lab",
+        "model": "R2032 chemistry upper case",
+        "format": "coin",
+        "chemistry": "LI-ION"
+      },
+      "seed": "Example Lab::R2032 chemistry upper case::coin::li-ion::",
+      "uid": "pmda-v1sm-tv57-zrqt"
+    },
+    {
+      "case": "chemistry alias",
+      "fields": {
+        "manufacturer": "Example Lab",
+        "model": "R2032 chemistry alias",
+        "format": "coin",
+        "chemistry": "li-primary"
+      },
+      "seed": "Example Lab::R2032 chemistry alias::coin::li-metal::",
+      "uid": "vm5x-t3tk-5se8-xaqm"
+    },
+    {
+      "case": "chemistry outside the vocabulary",
+      "fields": {
+        "manufacturer": "Example Lab",
+        "model": "R2032 chemistry outside the vocabulary",
+        "format": "coin",
+        "chemistry": "LFP-Graphite"
+      },
+      "seed": "Example Lab::R2032 chemistry outside the vocabulary::coin::LFP-Graphite::",
+      "uid": "apcs-42yw-gdh2-akfp"
+    },
+    {
+      "case": "size code",
+      "fields": {
+        "manufacturer": "Example Lab",
+        "model": "R2032 size code",
+        "format": "coin",
+        "chemistry": "li-metal",
+        "size_code": "R2032"
+      },
+      "seed": "Example Lab::R2032 size code::coin::li-metal::R2032",
+      "uid": "m33w-vwx5-8spf-hgkf"
+    }
+  ],
+  "seed_vectors": [
+    {
+      "case": "seed outside ASCII, composed",
+      "seed": "Soci\u00e9t\u00e9 Bleue::R2032::coin::li-ion::",
+      "uid": "nzkg-wk3g-q91n-m7q0"
+    },
+    {
+      "case": "the same seed, decomposed",
+      "seed": "Socie\u0301te\u0301 Bleue::R2032::coin::li-ion::",
+      "uid": "nzkg-wk3g-q91n-m7q0"
+    }
+  ],
+  "chemistry_seed_keys": {
+    "al-air": "al-air",
+    "alkaline": "alkaline-zn-mno2",
+    "alkaline-zn-mno2": "alkaline-zn-mno2",
+    "ca-ion": "ca-ion",
+    "fe-air": "fe-air",
+    "fe-flow": "fe-flow",
+    "k-ion": "k-ion",
+    "lead-acid": "lead-acid",
+    "leclanche": "leclanche",
+    "li-air": "li-air",
+    "li-cfx": "li-cfx",
+    "li-cuo": "li-cuo",
+    "li-fes2": "li-fes2",
+    "li-ion": "li-ion",
+    "li-metal": "li-metal",
+    "li-mno2": "li-mno2",
+    "li-primary": "li-metal",
+    "li-s": "li-s",
+    "li-socl2": "li-socl2",
+    "mg-air": "mg-air",
+    "mg-ion": "mg-ion",
+    "na-air": "na-air",
+    "na-ion": "na-ion",
+    "ni-cd": "ni-cd",
+    "ni-fe": "ni-fe",
+    "ni-mh": "ni-mh",
+    "ni-zn": "ni-zn",
+    "si-air": "si-air",
+    "vanadium-flow": "vanadium-flow",
+    "zinc-carbon": "zinc-carbon",
+    "zinc-chloride": "zinc-chloride",
+    "zn-air": "zn-air",
+    "zn-br-flow": "zn-br-flow",
+    "zn-hgo": "zn-hgo",
+    "zn-mno2": "zn-mno2",
+    "znmno2": "zn-mno2"
+  }
+}

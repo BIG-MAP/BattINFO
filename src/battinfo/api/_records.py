@@ -2168,9 +2168,13 @@ def save_cell_spec(
     """Save a cell-spec from either draft payload or canonical record.
 
     Drafts without ``id``/``uid`` mint deterministically from the natural key
-    (manufacturer :: model :: format :: chemistry :: size_code) — an identical
-    re-save is a no-op; a revised datasheet updates the record in place under
-    ``mode="upsert"``. See ``save_record`` for the full minting policy.
+    (manufacturer :: model :: format :: chemistry :: size_code), so an identical
+    re-save names the same IRI. Under the default ``mode="create_only"`` that
+    re-save raises ``ValueError``, or returns ``status: "exists"`` with
+    ``duplicate_policy="return_existing"``. Under ``mode="upsert"`` it writes
+    nothing and reports ``content_changed: False``, and a revised datasheet
+    updates the record in place. See ``save_record`` for the full minting
+    policy.
     """
     from battinfo.bundle import CellSpec as CellSpecificationBundle
 

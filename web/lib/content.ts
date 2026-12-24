@@ -19,7 +19,7 @@ export const pipeline = [
   },
   {
     verb: "Publish",
-    body: "Get back a stable w3id.org/battinfo IRI. Your record is now Linked Data anyone can resolve and reuse.",
+    body: "Get back a stable w3id.org/battinfo IRI. It resolves once the record is in the registry, not while it is saved only on your machine.",
   },
 ] as const;
 

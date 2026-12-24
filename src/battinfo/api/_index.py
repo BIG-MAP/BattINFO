@@ -67,10 +67,10 @@ def build_index(
             else:
                 legacy = doc.get("cell_spec")
                 if not isinstance(legacy, Mapping):
-                    raise ValueError("missing product.id")
+                    raise ValueError("missing cell_spec.id")
                 entity = legacy
             if not isinstance(entity.get("id"), str):
-                raise ValueError("missing product.id")
+                raise ValueError("missing cell_spec.id")
             manufacturer_obj = entity.get("manufacturer")
             manufacturer_name = (
                 manufacturer_obj.get("name") if isinstance(manufacturer_obj, Mapping) else manufacturer_obj
@@ -132,7 +132,7 @@ def build_index(
             protocol = doc.get("test_spec", {})
             prov = doc.get("provenance", {})
             if not isinstance(protocol, Mapping) or not isinstance(protocol.get("id"), str):
-                raise ValueError("missing test_protocol.id")
+                raise ValueError("missing test_spec.id")
             test_specs.append(
                 {
                     "id": protocol["id"],

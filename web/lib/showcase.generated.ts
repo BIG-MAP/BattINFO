@@ -41,7 +41,7 @@ export const showcase: {
     "title": "An electrode",
     "tagline": "A bill of materials plus the numbers that define the coating: loading, calendered density, current collector.",
     "recordType": null,
-    "code": "from battinfo.authoring import bom, electrode, material\n\ncathode = electrode(\n    bom=bom(\n        active_material=material(\"NMC811\", mass_fraction={\"value\": 96, \"unit\": \"%\"}),\n        binder=material(\"PVDF\", mass_fraction={\"value\": 2, \"unit\": \"%\"}),\n        additive=material(\"Carbon black\", mass_fraction={\"value\": 2, \"unit\": \"%\"}),\n    ),\n    loading={\"value\": 18.5, \"unit\": \"mg/cm2\"},\n    calendered_density={\"value\": 3.4, \"unit\": \"g/cm3\"},\n    current_collector=\"Aluminium foil\",\n)\nrecord = cathode.model_dump(exclude_none=True)",
+    "code": "from battinfo.authoring import bom, electrode, material\n\npositive_electrode = electrode(\n    bom=bom(\n        active_material=material(\"NMC811\", mass_fraction={\"value\": 96, \"unit\": \"%\"}),\n        binder=material(\"PVDF\", mass_fraction={\"value\": 2, \"unit\": \"%\"}),\n        additive=material(\"Carbon black\", mass_fraction={\"value\": 2, \"unit\": \"%\"}),\n    ),\n    loading={\"value\": 18.5, \"unit\": \"mg/cm2\"},\n    calendered_density={\"value\": 3.4, \"unit\": \"g/cm3\"},\n    current_collector=\"Aluminium foil\",\n)\nrecord = positive_electrode.model_dump(exclude_none=True)",
     "record": {
       "coating": {
         "component": {

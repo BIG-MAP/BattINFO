@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sys
+import warnings
 from pathlib import Path
 
 import pytest
@@ -147,6 +148,139 @@ def test_semantic_validation_warns_for_unmapped_controlled_value() -> None:
     assert report.warnings[0].code == "semantic.controlled_value_unmapped"
 
 
+def _unmapped_warning(field: str, value: str):
+    doc = _load_json("src/battinfo/data/examples/cell-spec/A123__ANR26650M1-B.json")
+    doc["cell_spec"][field] = value
+    report = validate_semantic_report(doc)
+    assert report.ok
+    [issue] = [w for w in report.warnings if w.code == "semantic.controlled_value_unmapped"]
+    assert issue.severity == "warning"
+    assert issue.path == f"cell_spec.{field}"
+    return issue
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "label"),
+    [
+        ("chemistry", "Li-ino", "li-ion"),
+        ("chemistry", "NiMH", "ni-mh"),
+        ("negative_electrode_basis", "graphit", "graphite"),
+        ("positive_electrode_basis", "NCM811", "nmc811"),
+        ("positive_electrode_basis", "NCMA", "nmca"),
+        ("positive_electrode_basis", "LMNO", "lnmo"),
+        ("positive_electrode_basis", "LFMP", "lmfp"),
+    ],
+)
+def test_unmapped_controlled_value_offers_the_label_of_a_spelling_slip(field: str, value: str, label: str) -> None:
+    issue = _unmapped_warning(field, value)
+    assert issue.message.startswith(f"{field} '{value}' is not a recognised")
+    assert f"Did you mean '{label}'?" in issue.message
+    assert "JSON-LD export" in issue.message
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        # Each is close to a label that names another chemistry or material.
+        ("chemistry", "Zn-ion"),
+        ("chemistry", "Al-ion"),
+        ("chemistry", "Zn-AgO"),
+        ("chemistry", "Li-SO2"),
+        ("chemistry", "Li-O2"),
+        ("chemistry", "Ni-H2"),
+        ("chemistry", "Li-Se"),
+        ("chemistry", "Li-Co"),
+        ("chemistry", "Li-Cu"),
+        ("chemistry", "Li-In"),
+        ("positive_electrode_basis", "NMC911"),
+        ("positive_electrode_basis", "NMC611"),
+        ("positive_electrode_basis", "NMCA811"),
+        ("positive_electrode_basis", "LNO"),
+        ("negative_electrode_basis", "SiO"),
+        ("negative_electrode_basis", "SiC"),
+        # A value that adds to a label is not offered the label alone.
+        ("negative_electrode_basis", "Graphite/Si"),
+    ],
+)
+def test_unmapped_controlled_value_offers_no_other_label(field: str, value: str) -> None:
+    assert "Did you mean" not in _unmapped_warning(field, value).message
+
+
+def test_unmapped_chemistry_with_no_close_label_is_carried_as_text() -> None:
+    issue = _unmapped_warning("chemistry", "NMC622 | Graphite")
+    assert "Did you mean" not in issue.message
+    assert "carries it as text only" in issue.message
+    assert "no battery class" in issue.message
+
+
+@pytest.mark.parametrize("field", ["positive_electrode_basis", "negative_electrode_basis"])
+def test_unmapped_electrode_basis_lists_the_labels(field: str) -> None:
+    issue = _unmapped_warning(field, "Graphite/Si")
+    mapping = _load_json("src/battinfo/data/mappings/domain-battery/entity_type_map.json")["mappings"][field]
+    labels = {name for name, entry in mapping.items() if "alias_of" not in entry}
+    listed = issue.message.split("Recognised labels: ", 1)[1].removesuffix(".").split(", ")
+    assert set(listed) == labels
+    assert "no specific electrode class" in issue.message
+
+
+def test_unmapped_value_the_export_reads_is_told_the_label() -> None:
+    issue = _unmapped_warning("negative_electrode_basis", "hard carbon")
+    assert "write 'hard-carbon'" in issue.message
+    assert "reads it as 'hard-carbon' already" in issue.message
+
+
+def test_unmapped_older_spelling_the_export_reads_is_told_the_label() -> None:
+    issue = _unmapped_warning("chemistry", "li primary")
+    assert "write 'li-metal'" in issue.message
+    assert "reads it as 'li-primary', an older spelling of 'li-metal'" in issue.message
+
+
+def test_unmapped_format_names_the_authoring_field() -> None:
+    issue = _unmapped_warning("cell_format", "cylinder")
+    assert issue.message.startswith("format 'cylinder' (cell_spec.cell_format) is not a recognised cell format.")
+    assert "cylindrical, prismatic, pouch, coin, other, unknown" in issue.message
+
+
+def test_unmapped_value_messages_match_the_jsonld_export() -> None:
+    from battinfo.transform.cell_spec_node import build_cell_spec_node
+
+    doc = _load_json("src/battinfo/data/examples/cell-spec/A123__ANR26650M1-B.json")
+    doc["cell_spec"].update(chemistry="NMC622 | Graphite", negative_electrode_basis="graphit")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        node = build_cell_spec_node(doc)
+    described = node["isDescriptionFor"]
+    types = described["@type"]
+    types = {types} if isinstance(types, str) else set(types)
+    assert node["schema:additionalProperty"]["schema:value"] == "NMC622 | Graphite"
+    assert "BatteryCell" in types
+    assert not {"LithiumIonBattery", "LithiumIonGraphiteBattery"} & types
+    assert described["hasNegativeElectrode"]["@type"] == "Electrode"
+
+
+def _described_types(doc: dict) -> set[str]:
+    from battinfo.transform.cell_spec_node import build_cell_spec_node
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        types = build_cell_spec_node(doc)["isDescriptionFor"]["@type"]
+    return {types} if isinstance(types, str) else set(types)
+
+
+def test_an_unmapped_format_gives_no_format_class_in_the_jsonld() -> None:
+    doc = _load_json("src/battinfo/data/examples/cell-spec/A123__ANR26650M1-B.json")
+    doc["cell_spec"]["cell_format"] = "cylinder"
+    message = _unmapped_warning("cell_format", "cylinder").message
+    assert "takes no format class from it" in message
+    assert "BatteryCell only when no other field gives it a class" in message
+    types = _described_types(doc)
+    assert types
+    assert not {"BatteryCell", "CylindricalBattery"} & types
+    # With no other field giving a class, the cell falls back to BatteryCell.
+    doc["cell_spec"]["chemistry"] = "mystery couple"
+    assert _described_types(doc) == {"BatteryCell"}
+
+
 def test_semantic_validation_flags_a_superseded_chemistry_label() -> None:
     doc = _load_json("src/battinfo/data/examples/cell-spec/A123__ANR26650M1-B.json")
     doc["cell_spec"]["chemistry"] = "Li-primary"
@@ -154,6 +288,7 @@ def test_semantic_validation_flags_a_superseded_chemistry_label() -> None:
     assert report.ok  # the old label still resolves
     flagged = [w for w in report.warnings if w.code == "semantic.controlled_value_superseded"]
     assert len(flagged) == 1
+    assert flagged[0].path == "cell_spec.chemistry"
     assert "'li-metal'" in flagged[0].message
     assert "rechargeable" in flagged[0].message
 
@@ -176,7 +311,9 @@ def test_semantic_validation_rejects_size_code_without_round_or_pouch_prefix() -
     doc["cell_spec"]["size_code"] = "26650"
     report = validate_semantic_report(doc, policy=STRICT_SEMANTIC)
     assert not report.ok
-    assert any(issue.code == "semantic.size_code_invalid" for issue in report.errors)
+    assert any(
+        issue.code == "semantic.size_code_invalid" and issue.path == "cell_spec.size_code" for issue in report.errors
+    )
 
 
 def test_semantic_validation_rejects_size_code_prefix_mismatch_for_format() -> None:
@@ -184,7 +321,10 @@ def test_semantic_validation_rejects_size_code_prefix_mismatch_for_format() -> N
     doc["cell_spec"]["size_code"] = "P20/50/50"
     report = validate_semantic_report(doc, policy=STRICT_SEMANTIC)
     assert not report.ok
-    assert any(issue.code == "semantic.size_code_prefix_mismatch" for issue in report.errors)
+    assert any(
+        issue.code == "semantic.size_code_prefix_mismatch" and issue.path == "cell_spec.size_code"
+        for issue in report.errors
+    )
 
 
 # ── #299: unmapped property keys surface on COMPONENT records too ─────────────

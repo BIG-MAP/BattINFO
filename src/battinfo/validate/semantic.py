@@ -687,6 +687,143 @@ def _validate_schema_version(doc: dict[str, Any], issues: list[ValidationIssue])
     )
 
 
+# The cell-spec fields the controlled vocabulary covers, by stored name, with the
+# section of entity_type_map.json each is read against. CellSpec authors the
+# stored cell_format as format.
+_CONTROLLED_VALUE_FIELDS: dict[str, str] = {
+    "cell_format": "format",
+    "chemistry": "chemistry",
+    "positive_electrode_basis": "positive_electrode_basis",
+    "negative_electrode_basis": "negative_electrode_basis",
+}
+_AUTHORING_FIELD_NAMES = {"cell_format": "format"}
+
+# What the JSON-LD export does with a value outside the vocabulary
+# (transform/cell_spec_node.py and json_to_jsonld.py), by section. An electrode
+# basis gets at most a generic Electrode node, labelled with the value when the
+# record has no composition for that electrode.
+_UNMAPPED_BASIS_CONSEQUENCE = (
+    "The record keeps it as text; the JSON-LD export takes no specific electrode class and no battery class from it."
+)
+_UNMAPPED_JSONLD_CONSEQUENCE = {
+    "format": (
+        "The JSON-LD export takes no format class from it. battinfo.record_to_jsonld types the cell "
+        "BatteryCell only when no other field gives it a class."
+    ),
+    "chemistry": (
+        "The JSON-LD export carries it as text only (a schema:PropertyValue with propertyID "
+        "'chemistry') and takes no battery class from it."
+    ),
+    "positive_electrode_basis": _UNMAPPED_BASIS_CONSEQUENCE,
+    "negative_electrode_basis": _UNMAPPED_BASIS_CONSEQUENCE,
+}
+
+# A did-you-mean is offered for a spelling slip only, never for a value that may
+# name another chemistry or material ('Zn-ion' is not 'na-ion', 'NMC911' not
+# 'nmc111', 'Li-Co' not 'li-cuo'). A slip equals a label once case and these
+# separators are ignored, swaps two adjacent letters of it, or drops or adds one
+# letter of a label with at least this many letters. Digits and separators do not
+# count, so a short couple label ('li-cuo', 'na-ion', 'zn-hgo') gets no one-letter
+# suggestion; a label with six letters or more ('li-socl2', 'fe-flow',
+# 'zn-br-flow') still does. A replaced character or a changed digit never
+# qualifies.
+_SUGGESTION_SEPARATORS = re.compile(r"[\s_,/-]+")
+_SUGGESTION_MIN_LETTERS_FOR_ONE_LETTER = 6
+
+
+def _controlled_value_labels(mapping_key: str) -> list[str]:
+    """The labels of one vocabulary section, in vocabulary order, older spellings left out."""
+    aliases = _controlled_value_aliases().get(mapping_key, {})
+    entries = _load_mapping_json("entity_type_map.json").get("mappings", {}).get(mapping_key, {})
+    return [str(name).strip().lower() for name in entries if str(name).strip().lower() not in aliases]
+
+
+def _swaps_two_letters(written: str, label: str) -> bool:
+    """Whether *written* is *label* with two adjacent letters swapped ('li-ino' for 'li-ion')."""
+    if len(written) != len(label):
+        return False
+    differs = [i for i, (got, want) in enumerate(zip(written, label)) if got != want]
+    if len(differs) != 2 or differs[1] != differs[0] + 1:
+        return False
+    first, second = differs
+    return (
+        written[first] == label[second]
+        and written[second] == label[first]
+        and written[first].isalpha()
+        and written[second].isalpha()
+    )
+
+
+def _drops_or_adds_one_letter(written: str, label: str) -> bool:
+    """Whether *written* is *label* with one letter left out or one letter added ('graphit')."""
+    if abs(len(written) - len(label)) != 1:
+        return False
+    longer, shorter = (written, label) if len(written) > len(label) else (label, written)
+    return any(longer[i].isalpha() and longer[:i] + longer[i + 1 :] == shorter for i in range(len(longer)))
+
+
+def _controlled_value_suggestion(mapping_key: str, value: str) -> str | None:
+    """The label a spelling slip in *value* stands for, or None unless exactly one label fits.
+
+    Compares *value*, without case, to every key and older spelling of the
+    vocabulary section (see ``_SUGGESTION_SEPARATORS``); an older spelling
+    gives the label it points at.
+    """
+    query = value.strip().lower()
+    bare_query = _SUGGESTION_SEPARATORS.sub("", query)
+    aliases = _controlled_value_aliases().get(mapping_key, {})
+    labels: set[str] = set()
+    for candidate in _controlled_value_map().get(mapping_key, set()):
+        if (
+            bare_query == _SUGGESTION_SEPARATORS.sub("", candidate)
+            or _swaps_two_letters(query, candidate)
+            or (
+                sum(ch.isalpha() for ch in candidate) >= _SUGGESTION_MIN_LETTERS_FOR_ONE_LETTER
+                and _drops_or_adds_one_letter(query, candidate)
+            )
+        ):
+            labels.add(aliases[candidate][0] if candidate in aliases else candidate)
+    return labels.pop() if len(labels) == 1 else None
+
+
+def _controlled_value_unmapped_message(field: str, mapping_key: str, value: str) -> str:
+    """The semantic.controlled_value_unmapped message for *value* in the cell-spec *field*.
+
+    Names the field as CellSpec authors it, offers the label a spelling slip
+    stands for, and says what the JSON-LD export does with the value. A value
+    the export already reads as a label once spaces, underscores, commas and
+    slashes are written as hyphens ('hard carbon') is told the label to write.
+    """
+    from battinfo.transform.json_to_jsonld import _entity_key  # noqa: PLC0415
+
+    authoring = _AUTHORING_FIELD_NAMES.get(field, field)
+    named = f"{authoring} '{value}'" if authoring == field else f"{authoring} '{value}' (cell_spec.{field})"
+    read_as = _entity_key(mapping_key, value)
+    if read_as is not None:
+        superseded = _controlled_value_aliases().get(mapping_key, {}).get(read_as)
+        if superseded is not None:
+            return (
+                f"{named} is not written as a label; write '{superseded[0]}'. The JSON-LD export reads it as "
+                f"'{read_as}', an older spelling of '{superseded[0]}', but the record stores it as written."
+            )
+        return (
+            f"{named} is not written as a label; write '{read_as}'. The JSON-LD export reads it as "
+            f"'{read_as}' already, but the record stores it as written."
+        )
+    noun = "cell format" if mapping_key == "format" else f"{mapping_key.replace('_', ' ')} label"
+    parts = [f"{named} is not a recognised {noun}."]
+    suggestion = _controlled_value_suggestion(mapping_key, value)
+    if suggestion is not None:
+        parts.append(f"Did you mean '{suggestion}'?")
+    parts.append(_UNMAPPED_JSONLD_CONSEQUENCE[mapping_key])
+    if mapping_key == "chemistry":
+        if suggestion is None:
+            parts.append("The chemistry labels are listed in the docs, under Properties and units.")
+    else:
+        parts.append(f"Recognised labels: {', '.join(_controlled_value_labels(mapping_key))}.")
+    return " ".join(parts)
+
+
 def _validate_controlled_values(
     doc: dict[str, Any],
     issues: list[ValidationIssue],
@@ -696,13 +833,7 @@ def _validate_controlled_values(
     if not isinstance(product, Mapping):
         return
     value_map = _controlled_value_map()
-    field_map = {
-        "cell_format": "format",
-        "chemistry": "chemistry",
-        "positive_electrode_basis": "positive_electrode_basis",
-        "negative_electrode_basis": "negative_electrode_basis",
-    }
-    for field, mapping_key in field_map.items():
+    for field, mapping_key in _CONTROLLED_VALUE_FIELDS.items():
         value = product.get(field)
         if not isinstance(value, str):
             continue
@@ -714,8 +845,8 @@ def _validate_controlled_values(
                 issues,
                 code="semantic.controlled_value_unmapped",
                 severity="warning",
-                path=f"product.{field}",
-                message=f"value '{value}' is not present in the controlled mapping for '{mapping_key}'.",
+                path=f"cell_spec.{field}",
+                message=_controlled_value_unmapped_message(field, mapping_key, value),
                 resource_type=resource_type,
             )
             continue
@@ -726,7 +857,7 @@ def _validate_controlled_values(
                 issues,
                 code="semantic.controlled_value_superseded",
                 severity="warning",
-                path=f"product.{field}",
+                path=f"cell_spec.{field}",
                 message=(
                     f"value '{value}' still resolves, but '{use_instead}' is the label to use for "
                     f"'{mapping_key}'. {why}"
@@ -1021,8 +1152,8 @@ def _validate_size_code(
             issues,
             code="semantic.size_code_invalid",
             severity=issue_severity,
-            path="product.size_code",
-            message="sizeCode must start with 'R' or 'P', for example 'R26650', 'P20/50/50', or 'P20-50-50'.",
+            path="cell_spec.size_code",
+            message="size_code must start with 'R' or 'P', for example 'R26650', 'P20/50/50', or 'P20-50-50'.",
             resource_type=resource_type,
         )
         return
@@ -1042,8 +1173,8 @@ def _validate_size_code(
             issues,
             code="semantic.size_code_prefix_mismatch",
             severity=issue_severity,
-            path="product.size_code",
-            message=f"sizeCode '{size_code}' must start with '{expected_prefix}' for cellFormat '{format_value}'.",
+            path="cell_spec.size_code",
+            message=f"size_code '{size_code}' must start with '{expected_prefix}' for format '{format_value}'.",
             resource_type=resource_type,
         )
 
