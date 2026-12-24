@@ -706,7 +706,7 @@ _UNMAPPED_BASIS_CONSEQUENCE = (
     "The record keeps it as text; the JSON-LD export takes no specific electrode class and no battery class from it."
 )
 _UNMAPPED_JSONLD_CONSEQUENCE = {
-    "format": "The JSON-LD export takes no format class from it.",
+    "format": "The JSON-LD export takes no cell class from it, neither BatteryCell nor a format class.",
     "chemistry": (
         "The JSON-LD export carries it as text only (a schema:PropertyValue with propertyID "
         "'chemistry') and takes no battery class from it."
@@ -717,11 +717,13 @@ _UNMAPPED_JSONLD_CONSEQUENCE = {
 
 # A did-you-mean is offered for a spelling slip only, never for a value that may
 # name another chemistry or material ('Zn-ion' is not 'na-ion', 'NMC911' not
-# 'nmc111'): the value equals a label once case and these separators are ignored,
-# swaps two adjacent letters of it, or drops or adds one letter of a label at
-# least this long. A replaced character or a changed digit never qualifies.
+# 'nmc111', 'Li-Co' not 'li-cuo'). A slip equals a label once case and these
+# separators are ignored, swaps two adjacent letters of it, or drops or adds one
+# letter of a label with at least this many letters. Digits and separators do not
+# count, so one letter of an element symbol is never the slip. A replaced
+# character or a changed digit never qualifies.
 _SUGGESTION_SEPARATORS = re.compile(r"[\s_,/-]+")
-_SUGGESTION_MIN_LENGTH_FOR_ONE_LETTER = 6
+_SUGGESTION_MIN_LETTERS_FOR_ONE_LETTER = 6
 
 
 def _controlled_value_labels(mapping_key: str) -> list[str]:
@@ -770,7 +772,10 @@ def _controlled_value_suggestion(mapping_key: str, value: str) -> str | None:
         if (
             bare_query == _SUGGESTION_SEPARATORS.sub("", candidate)
             or _swaps_two_letters(query, candidate)
-            or (len(candidate) >= _SUGGESTION_MIN_LENGTH_FOR_ONE_LETTER and _drops_or_adds_one_letter(query, candidate))
+            or (
+                sum(ch.isalpha() for ch in candidate) >= _SUGGESTION_MIN_LETTERS_FOR_ONE_LETTER
+                and _drops_or_adds_one_letter(query, candidate)
+            )
         ):
             labels.add(aliases[candidate][0] if candidate in aliases else candidate)
     return labels.pop() if len(labels) == 1 else None

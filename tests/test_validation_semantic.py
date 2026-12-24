@@ -168,6 +168,7 @@ def _unmapped_warning(field: str, value: str):
         ("positive_electrode_basis", "NCM811", "nmc811"),
         ("positive_electrode_basis", "NCMA", "nmca"),
         ("positive_electrode_basis", "LMNO", "lnmo"),
+        ("positive_electrode_basis", "LFMP", "lmfp"),
     ],
 )
 def test_unmapped_controlled_value_offers_the_label_of_a_spelling_slip(field: str, value: str, label: str) -> None:
@@ -187,7 +188,13 @@ def test_unmapped_controlled_value_offers_the_label_of_a_spelling_slip(field: st
         ("chemistry", "Li-SO2"),
         ("chemistry", "Li-O2"),
         ("chemistry", "Ni-H2"),
+        ("chemistry", "Li-Se"),
+        ("chemistry", "Li-Co"),
+        ("chemistry", "Li-Cu"),
+        ("chemistry", "Li-In"),
         ("positive_electrode_basis", "NMC911"),
+        ("positive_electrode_basis", "NMC611"),
+        ("positive_electrode_basis", "NMCA811"),
         ("positive_electrode_basis", "LNO"),
         ("negative_electrode_basis", "SiO"),
         ("negative_electrode_basis", "SiC"),
@@ -249,6 +256,20 @@ def test_unmapped_value_messages_match_the_jsonld_export() -> None:
     assert "BatteryCell" in types
     assert not {"LithiumIonBattery", "LithiumIonGraphiteBattery"} & types
     assert described["hasNegativeElectrode"]["@type"] == "Electrode"
+
+
+def test_an_unmapped_format_gives_no_cell_class_in_the_jsonld() -> None:
+    from battinfo.transform.cell_spec_node import build_cell_spec_node
+
+    doc = _load_json("src/battinfo/data/examples/cell-spec/A123__ANR26650M1-B.json")
+    doc["cell_spec"]["cell_format"] = "cylinder"
+    assert "neither BatteryCell nor a format class" in _unmapped_warning("cell_format", "cylinder").message
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        types = build_cell_spec_node(doc)["isDescriptionFor"]["@type"]
+    types = {types} if isinstance(types, str) else set(types)
+    assert types
+    assert not {"BatteryCell", "CylindricalBattery"} & types
 
 
 def test_semantic_validation_flags_a_superseded_chemistry_label() -> None:
