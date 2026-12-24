@@ -1083,6 +1083,11 @@ with their own function, which also mints the IRI: <code class="docutils literal
 for a <code class="docutils literal notranslate"><span class="pre">Cell</span></code>, <code class="docutils literal notranslate"><span class="pre">save_test_spec</span></code> for a <code class="docutils literal notranslate"><span class="pre">TestSpec</span></code>, <code class="docutils literal notranslate"><span class="pre">save_test</span></code> for a
 <code class="docutils literal notranslate"><span class="pre">Test</span></code> and <code class="docutils literal notranslate"><span class="pre">save_dataset</span></code> for a <code class="docutils literal notranslate"><span class="pre">Dataset</span></code>. To save and publish
 linked cells, tests and datasets, use <code class="docutils literal notranslate"><span class="pre">battinfo.workspace()</span></code>.</p>
+<p>Before the IRI is minted or a file is written, the spec’s format,
+chemistry and electrode bases are checked against the controlled
+vocabulary and its units against the unit map, and the findings are
+printed. Nothing is refused at that point; the save validates the record
+under <code class="docutils literal notranslate"><span class="pre">validation_policy</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
