@@ -9,7 +9,9 @@ record. The tests check codes and counts, never the wording of a message.
 
 from __future__ import annotations
 
+import io
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -140,7 +142,7 @@ def test_ws_save_of_a_clean_spec_prints_no_warning(tmp_path: Path, capsys: pytes
     ws.add("cell", spec=_spec(**CLEAN_SPEC), serial_numbers=["EX-0001"])
     summary = ws.save()
     out = capsys.readouterr().out
-    assert "warning" not in out
+    assert "warning [" not in out
     assert all(item["warnings"] == [] for key in ("cell_specs", "cell_instances") for item in summary[key])
 
 
@@ -219,8 +221,8 @@ def test_save_batch_counts_warnings_per_code(tmp_path: Path, capsys: pytest.Capt
     assert result["created"] == 3
     by_code = {entry["code"]: entry for entry in result["warnings_by_code"]}
     assert set(by_code) == {UNMAPPED, UNIT}
-    assert (by_code[UNMAPPED]["warnings"], by_code[UNMAPPED]["records"]) == (9, 3)
-    assert (by_code[UNIT]["warnings"], by_code[UNIT]["records"]) == (3, 3)
+    assert (by_code[UNMAPPED]["count"], by_code[UNMAPPED]["records"]) == (9, 3)
+    assert (by_code[UNIT]["count"], by_code[UNIT]["records"]) == (3, 3)
     assert capsys.readouterr().out == ""
 
 
@@ -246,3 +248,38 @@ def test_cli_save_cell_spec_prints_the_warnings(tmp_path: Path) -> None:
     as_json = CliRunner().invoke(app, [*args, "--mode", "upsert", "--format", "json"])
     assert as_json.exit_code == 0, as_json.output
     assert _codes(json.loads(as_json.output)["warnings"]) == EXPECTED
+
+
+def _publish_cell_spec_cli(tmp_path: Path, *extra: str) -> str:
+    draft = tmp_path / "draft.json"
+    draft.write_text(json.dumps(TYPO_SPEC), encoding="utf-8")
+    args = ["publish", "cell-spec", "--input", str(draft), "--root", str(tmp_path / "lib"), *extra]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 0, result.output
+    return result.stdout
+
+
+def test_cli_publish_cell_spec_gives_the_warnings_in_its_json(tmp_path: Path) -> None:
+    assert _codes(json.loads(_publish_cell_spec_cli(tmp_path))["warnings"]) == EXPECTED
+
+
+def test_cli_publish_cell_spec_prints_each_warning_once_as_text(tmp_path: Path) -> None:
+    out = _publish_cell_spec_cli(tmp_path, "--format", "text")
+    assert sum("[semantic." in line for line in out.splitlines()) == 4
+
+
+def test_a_legacy_output_encoding_does_not_break_a_save(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # A piped stdout on Windows encodes cp1252, which has no subscript digits.
+    stdout = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", stdout)
+    basis = "LiNi\u2080.\u2088Mn\u2080.\u2081Co\u2080.\u2081O\u2082"
+
+    ws = battinfo.workspace(tmp_path / "ws", registry_url=None)
+    ws.add("cell", spec=_spec(positive_electrode_basis=basis), serial_numbers=["EX-0001"])
+    summary = ws.save()
+    assert _codes(summary["cell_specs"][0]["warnings"]) == EXPECTED
+
+    with bulk_save_session(tmp_path / "records"):
+        api.save_cell_spec(_spec(positive_electrode_basis=basis), source_root=tmp_path / "records")
+    stdout.flush()
+    assert "\\u2080" in stdout.buffer.getvalue().decode("cp1252")

@@ -5288,7 +5288,7 @@ class AuthoringWorkspace:
             if body.get("id"):
                 name_by_id[body["id"]] = body.get("name") or "parameter set"
 
-        from battinfo.validate.friendly import render_warning, warning_summary_lines  # noqa: PLC0415
+        from battinfo.validate.friendly import print_line, render_warning, warning_summary_lines  # noqa: PLC0415
 
         total = sum(len(result.get(key, [])) for key, _ in _SAVE_DISPLAY)
         print(f"Saved {total} record(s) under {self._ws.source_root}:")
@@ -5329,7 +5329,7 @@ class AuthoringWorkspace:
                         print(f"      {line.strip()}")
                 if warnings_inline:
                     for warning in item.get("warnings") or []:
-                        print(f"      warning {render_warning(warning)}")
+                        print_line(f"      warning {render_warning(warning)}")
             if hidden:
                 print(f"  {label:11} ... +{hidden} more")
         if failures:
@@ -5341,7 +5341,7 @@ class AuthoringWorkspace:
         if not warnings_inline:
             print(f"  {len(warned)} record(s) saved with warnings:")
             for line in warning_summary_lines(item["warnings"] for item in warned):
-                print(f"    {line}")
+                print_line(f"    {line}")
             print("  Each record's warnings are under 'warnings' in its item of the returned summary.")
         if stamped:
             ref = self._get_project()

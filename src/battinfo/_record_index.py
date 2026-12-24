@@ -152,6 +152,8 @@ def bulk_save_session(source_root: Path | str, *, report_warnings: bool = True) 
     finally:
         _ACTIVE.reset(token)
     if report_warnings and cache.warnings:
-        print(f"{len(cache.warnings)} record(s) saved with warnings under {cache.source_root}:")
+        from battinfo.validate.friendly import print_line  # noqa: PLC0415 - keeps this module light
+
+        print_line(f"{len(cache.warnings)} record(s) saved with warnings under {cache.source_root}:")
         for line in cache.warning_summary():
-            print(f"  {line}")
+            print_line(f"  {line}")

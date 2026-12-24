@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
@@ -103,6 +104,15 @@ def render_issue(issue: ValidationIssue) -> str:
     return line
 
 
+def print_line(text: str) -> None:
+    """``print``, with the characters the output encoding lacks escaped instead of raising."""
+    try:
+        print(text)
+    except UnicodeEncodeError:
+        encoding = getattr(sys.stdout, "encoding", None) or "ascii"
+        print(text.encode(encoding, errors="backslashreplace").decode(encoding))
+
+
 def warning_items(report: ValidationReport) -> list[dict[str, str]]:
     """The report's warnings as ``{"code", "path", "message"}`` dicts, the form a save result carries."""
     return [{"code": issue.code, "path": issue.path, "message": issue.message} for issue in report.warnings]
@@ -123,8 +133,8 @@ def warnings_by_code(per_record: Iterable[Sequence[Mapping[str, Any]]]) -> list[
     """The warnings of many records counted per code, for a bulk save.
 
     *per_record* holds the warning items of each record. Each entry gives the
-    ``code``, how many ``warnings`` and ``records`` carry it, and the ``path``
-    and ``message`` of its first warning.
+    ``code``, the ``count`` of its warnings, how many ``records`` carry it, and
+    the ``path`` and ``message`` of its first warning.
     """
     summary: dict[str, dict[str, Any]] = {}
     for items in per_record:
@@ -135,13 +145,13 @@ def warnings_by_code(per_record: Iterable[Sequence[Mapping[str, Any]]]) -> list[
                 code,
                 {
                     "code": code,
-                    "warnings": 0,
+                    "count": 0,
                     "records": 0,
                     "path": item.get("path", ""),
                     "message": item.get("message", ""),
                 },
             )
-            entry["warnings"] += 1
+            entry["count"] += 1
             if code not in codes:
                 entry["records"] += 1
                 codes.add(code)
@@ -156,7 +166,7 @@ def warning_summary_lines(per_record: Iterable[Sequence[Mapping[str, Any]]]) -> 
 def render_warning_count(entry: Mapping[str, Any]) -> str:
     """One line for one entry of :func:`warnings_by_code`."""
     return (
-        f"[{entry['code']}] {entry['warnings']} warning(s) in {entry['records']} record(s), "
+        f"[{entry['code']}] {entry['count']} warning(s) in {entry['records']} record(s), "
         f"first: {_located_message(entry)}"
     )
 
