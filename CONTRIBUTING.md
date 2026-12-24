@@ -57,8 +57,7 @@ uv run python .tools/quality/run_verification.py
 - **The JSON Schema is the save-time contract**, and the pydantic models in `src/battinfo/bundle.py` are the hand-written authoring surface. `tests/test_schema_model_parity.py` checks that every schema property can be reached from the models, apart from a listed set of known gaps. The table in [AGENTS.md](AGENTS.md#sources-of-truth-and-generated-files) lists which files are generated and how to regenerate them.
 - `bundle_generated.py` was generated from the LinkML schema once and has been edited by hand since, so do not regenerate it; `tests/test_schema_sync.py` checks that its enums match `bundle.py`. Regenerating or retiring it is planned for 0.9.
 - **Type hints and docstrings** on all public functions and classes.
-- All published entities carry a `https://w3id.org/battinfo/{type}/{uid}` IRI,
-  governed by [`IDENTIFIER_POLICY.md`](IDENTIFIER_POLICY.md).
+- All published entities carry an IRI governed by [`IDENTIFIER_POLICY.md`](IDENTIFIER_POLICY.md). New records get `https://w3id.org/battinfo/id/1001/{namespace}/{uid}`, where 1001 is the publisher prefix of Battery Genome. Records minted before 0.8.0 keep the older form `https://w3id.org/battinfo/{namespace}/{uid}`, and the two forms of one namespace and uid name one record ([`docs/identifiers.md`](docs/identifiers.md)).
 
 ## Deprecation policy
 

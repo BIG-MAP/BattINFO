@@ -247,7 +247,7 @@ def _resolve_kind_or_raise(explicit: str | None, *fallback_names: str | None) ->
             raise ValueError(
                 f"Unknown material kind {explicit!r}. Valid kinds: "
                 f"{', '.join(material_kind_keys())}. "
-                "See battinfo.material_kind_keys() / battinfo.material_kinds()."
+                "See battinfo.materials.material_kind_keys() / battinfo.material_kinds()."
             )
         return resolved
     for candidate in fallback_names:

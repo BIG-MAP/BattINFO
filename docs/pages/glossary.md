@@ -11,8 +11,10 @@ them, follow the link at the end of the entry.
 
 **IRI**
 : The web address that names one record, e.g.
-  `https://w3id.org/battinfo/cell/gm6p-mrc6-p6cc-0m18` — an
-  internationalized URL used as a permanent identifier. BattINFO IRIs never
+  `https://w3id.org/battinfo/id/1001/cell/gm6p-mrc6-p6cc-0m18` — an
+  internationalized URL used as a permanent identifier (a record minted before
+  0.8.0 keeps the older form without `id/1001/`, such as
+  `https://w3id.org/battinfo/cell/gm6p-mrc6-p6cc-0m18`). BattINFO IRIs never
   change and never get reused, so they are safe to print on a cell wrapper or
   cite in a paper ([Identifiers](../identifiers.md)).
 
