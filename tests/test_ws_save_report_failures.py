@@ -31,7 +31,7 @@ def test_a_test_on_an_unresolved_cell_is_reported_failed(tmp_path: Path, capsys:
     assert "Referenced cell not found" in out
     assert "1 record(s) failed validation" in out
     assert "ws.save() again" in out
-    assert "Next: ws.list(verbose=True)" not in out
+    assert "Next: ws.export()" not in out
 
     item = summary["tests"][0]
     assert item["failed"] is True
@@ -61,5 +61,5 @@ def test_a_clean_save_still_points_at_the_next_step(tmp_path: Path, capsys: pyte
     summary = ws.save()
     out = capsys.readouterr().out
     assert "[failed]" not in out and "failed validation" not in out
-    assert "Next: ws.list(verbose=True)" in out
+    assert "Next: ws.export()" in out
     assert summary["index"]["failed"] == 0

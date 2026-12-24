@@ -4632,39 +4632,45 @@ class AuthoringWorkspace:
             "import battinfo\n"
             'ws = battinfo.workspace(".")\n'
             "\n"
-            "# 1. One-time: log in to the registry.\n"
-            "#    Registry publishing is by invitation during the soft launch.\n"
-            "#    A Zenodo deposit needs no registry key.\n"
-            'ws.login(api_key="YOUR_KEY")        # or ws.setup() to see options\n'
+            "# Steps 1 to 6 describe your work and save it on this computer. They\n"
+            "# need no account, and they run without a network.\n"
             "\n"
-            "# 2. Tag this work with the project that funded it (optional, once per\n"
-            "#    workspace). The grant is stamped onto every record you save, so all\n"
-            "#    your work stays traceable to the project that produced it.\n"
-            'ws.project("101103997")              # e.g. an EU grant agreement number\n'
-            "\n"
-            "# 3. Convert raw cycler files (NEWARE/Biologic/Excel/... auto-detected)\n"
+            "# 1. Convert raw cycler files (NEWARE/Biologic/Excel/... auto-detected)\n"
             "ws.convert()                         # -> bdf/*.bdf.csv\n"
             "\n"
-            "# 4. Find your cell in the registry - or describe it yourself offline\n"
+            "# 2. Find your cell in the registry - or describe it yourself offline\n"
             'hits = ws.search("samsung inr21700 50e")   # fuzzy; [] if offline/no match\n'
             "spec = hits[0] if hits else battinfo.CellSpec(\n"
             '    manufacturer="Samsung SDI", model="INR21700-50E",\n'
             '    format="cylindrical", chemistry="Li-ion")\n'
             "\n"
-            "# 5. Register the physical cells you tested, by the serials printed on\n"
+            "# 3. Register the physical cells you tested, by the serials printed on\n"
             "#    them or labels only your lab uses: a cell's IRI comes from its spec\n"
             '#    and serial, so a bare "S1" mints the IRI of every other lab\'s "S1".\n'
             'ws.add("cell", spec=spec, serial_numbers=["MYLAB-50E-001", "MYLAB-50E-002", "MYLAB-50E-003"])\n'
             "\n"
-            "# 6. Attach a test + data to a cell (explicit)\n"
+            "# 4. Attach a test + data to a cell (explicit)\n"
             'ws.add("test", type="cycling", cell="MYLAB-50E-001", data="bdf/MYLAB-50E-001.bdf.csv")\n'
             "\n"
-            "# 7. Save, then deposit on Zenodo. ws.zenodo() leaves a draft for review.\n"
-            "#    Publish it on Zenodo, or run ws.zenodo(publish=True), to mint the DOI.\n"
+            "# 5. Tag this work with the project that funded it (optional, once per\n"
+            "#    workspace). The grant is stamped onto every record you save; its\n"
+            "#    title is looked up online when there is a network.\n"
+            'ws.project("101103997")              # e.g. an EU grant agreement number\n'
+            "\n"
+            "# 6. Save the records, and write the JSON-LD of each one\n"
             "ws.save()\n"
+            "ws.export()                          # -> a .jsonld file beside each record\n"
+            "\n"
+            "# Optional, online: steps 7 and 8 need a network.\n"
+            "# Registry publishing is by invitation during the soft launch.\n"
+            "# A Zenodo deposit needs no registry key.\n"
+            "\n"
+            "# 7. Deposit on Zenodo. ws.zenodo() leaves a draft for review.\n"
+            "#    Publish it on Zenodo, or run ws.zenodo(publish=True), to mint the DOI.\n"
             "ws.zenodo()\n"
             "\n"
             "# 8. With a registry key, submit the records once the deposit is published\n"
+            'ws.login(api_key="YOUR_KEY")        # or ws.setup() to see options\n'
             'ws.publish(note="My cycling campaign, 2026")\n'
             "\n"
             "ws.status()                          # see it live\n"
@@ -5337,7 +5343,9 @@ class AuthoringWorkspace:
             # Suppressed mid-publish: telling the user to run ws.publish()
             # from inside ws.publish() right before a credentials error reads
             # as mockery (red-team W1.3).
-            print("\n  Next: ws.list(verbose=True) to inspect, or ws.publish() to publish.")
+            print(
+                "\n  Next: ws.export() to write the JSON-LD, ws.list(verbose=True) to inspect, or ws.publish() to publish."
+            )
         return result
 
     def _index_failures(self, result: dict) -> dict[str, dict]:
