@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from battinfo._workspace import Workspace
 from battinfo.api import build_curated_cell_spec_submission, submit_publication_package
-from battinfo.api._records import _print_cell_spec_draft_issues, _record_from_cell_spec
+from battinfo.api._records import _PUBLISH_FIX_HINT, _print_cell_spec_draft_issues, _record_from_cell_spec
 from battinfo.bundle import Cell, CellSpec, Dataset, Test, TestSpec
 from battinfo.config import resolve_destination_config
 from battinfo.entities import held_record_iri
@@ -275,7 +275,10 @@ def _publish_cell_spec(
     # The spec's controlled values and units are checked before its IRI is
     # minted or a file is written. Nothing is refused here: the save below
     # validates the record under validation_policy.
-    _print_cell_spec_draft_issues(cell_spec, policy=validation_policy)
+    # A second publish to a registry would submit a second record, so only a
+    # local folder gets the hint.
+    fix_hint = _PUBLISH_FIX_HINT if config.mode == "local" else None
+    _print_cell_spec_draft_issues(cell_spec, policy=validation_policy, fix_hint=fix_hint)
     workspace_root = Path(root) if root is not None else default_publish_root(cell_spec)
     if cell_spec.id is None:
         # A spec the folder already holds keeps its IRI, in either form, even

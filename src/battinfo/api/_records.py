@@ -96,8 +96,14 @@ from battinfo.namespace import (
     record_iri_forms,
     same_record,
 )
-from battinfo.validate.core import DEFAULT_POLICY, ValidationIssue, ValidationPolicy
-from battinfo.validate.friendly import format_report_errors, render_warning, warning_items, warnings_by_code
+from battinfo.validate.core import DEFAULT_POLICY, ValidationIssue, ValidationPolicy, get_validation_policy
+from battinfo.validate.friendly import (
+    format_report_errors,
+    print_line,
+    render_warning,
+    warning_items,
+    warnings_by_code,
+)
 from battinfo.validate.pydantic import validate_json
 from battinfo.validate.references import validate_references_report
 from battinfo.workflows.map import run_mapping
@@ -1178,11 +1184,22 @@ _CELL_SPEC_DRAFT_CODES = frozenset(
 )
 
 
+# What to do about a finding, printed under the findings: a session corrects the
+# spec it holds; a second publish to the same folder keeps both records unless
+# the folder is rebuilt.
+_SESSION_FIX_HINT = (
+    "To fix a value, set it on this spec before ws.save(); a new CellSpec would be saved as a second one."
+)
+_PUBLISH_FIX_HINT = (
+    "To fix a value, correct the spec and publish again with force=True; without it the folder keeps both specs."
+)
+
+
 def _cell_spec_draft_issues(spec: CellSpec, *, policy: ValidationPolicy | str = "strict") -> list[ValidationIssue]:
     """The controlled-value and unit findings of *spec*, with no IRI minted and nothing written.
 
     The checks read a copy of the spec under the placeholder IRI. A spec whose
-    record cannot be built gives no findings here; its save reports the problem.
+    record cannot be built yet gives no findings here; its save reports the problem.
     """
     from battinfo.validate.semantic import validate_semantic_report  # noqa: PLC0415
 
@@ -1190,25 +1207,37 @@ def _cell_spec_draft_issues(spec: CellSpec, *, policy: ValidationPolicy | str = 
     if not draft.id:
         draft.id = TEMPLATE_CELL_SPEC_ID
     try:
-        report = validate_semantic_report(draft.to_record(), policy=policy)
-    except Exception:  # noqa: BLE001 - authoring goes on; the save validates the record
+        record = draft.to_record()
+    except (ValueError, TypeError):
+        return []  # not serializable yet; the save reports it
+    try:
+        report = validate_semantic_report(record, policy=policy)
+    except Exception as exc:  # noqa: BLE001 - authoring goes on; the save validates the record
+        warnings.warn(f"The check of cell spec {spec.name!r} before its save did not run: {exc!r}", stacklevel=3)
         return []
     return [issue for issue in report.issues if issue.code in _CELL_SPEC_DRAFT_CODES]
 
 
 def _print_cell_spec_draft_issues(
-    spec: CellSpec, *, policy: ValidationPolicy | str = "strict"
+    spec: CellSpec, *, policy: ValidationPolicy | str = "strict", fix_hint: str | None = None
 ) -> list[ValidationIssue]:
     """Print the controlled-value and unit findings of *spec* under its name, and return them.
 
-    Nothing is refused: the save validates the record again under its own policy.
+    Nothing is refused: the save validates the record again under *policy*. When a
+    finding is an error under it, a line says the save refuses it; *fix_hint*, when
+    given, closes the findings.
     """
     issues = _cell_spec_draft_issues(spec, policy=policy)
     if issues:
-        print(f"  Cell spec {spec.name or 'without a name'}, checked before its IRI is minted:")
+        print_line(f"  Cell spec {spec.name or 'without a name'}, checked before it is saved:")
         for issue in issues:
             item = {"code": issue.code, "path": issue.path, "message": issue.message}
-            print(f"      {issue.severity} {render_warning(item)}")
+            print_line(f"      {issue.severity} {render_warning(item)}")
+        if any(issue.severity == "error" for issue in issues):
+            name = get_validation_policy(policy).name if isinstance(policy, str) else policy.name
+            print_line(f"  Nothing is refused yet. The save refuses an error under the {name} policy.")
+        if fix_hint:
+            print_line(f"  {fix_hint}")
     return issues
 
 

@@ -4946,8 +4946,9 @@ class AuthoringWorkspace:
         A cell-spec draft's format, chemistry and electrode bases are checked
         against the controlled vocabulary, and its units against the unit
         map, when it is loaded. The findings are printed under the spec's
-        name before an IRI is minted; nothing is refused, and ``ws.save()``
-        validates the record again.
+        name; nothing is refused, and ``ws.save()`` validates the record
+        again. To correct a value, set it on the spec ``ws.load()`` returned:
+        a corrected draft loaded again is a second spec.
 
         Loading the same draft or result again, as a notebook does when a cell
         is re-run, returns the record the session already holds rather than a
@@ -5007,8 +5008,10 @@ class AuthoringWorkspace:
         A new ``battinfo.CellSpec`` given as ``spec=`` is checked when it is
         added: its format, chemistry and electrode bases against the
         controlled vocabulary, its units against the unit map. The findings
-        are printed under the spec's name before an IRI is minted; nothing is
-        refused, and ``ws.save()`` validates the record again.
+        are printed under the spec's name; nothing is refused, and
+        ``ws.save()`` validates the record again. To correct a value, set it
+        on that spec object: a corrected ``CellSpec`` added again is saved as
+        a second spec.
 
         **Tests** (``"test"``) — link a cell and its data explicitly::
 
@@ -12227,10 +12230,10 @@ class AuthoringWorkspace:
         if repeat is not None:
             return repeat
         # The draft's controlled values and units are checked now, before the
-        # save mints its IRI. Nothing is refused here.
-        from battinfo.api._records import _print_cell_spec_draft_issues  # noqa: PLC0415
+        # save. Nothing is refused here.
+        from battinfo.api._records import _SESSION_FIX_HINT, _print_cell_spec_draft_issues  # noqa: PLC0415
 
-        _print_cell_spec_draft_issues(ct)
+        _print_cell_spec_draft_issues(ct, fix_hint=_SESSION_FIX_HINT)
         self._ws.cell_specs.append(ct)
         return ct
 
@@ -12506,10 +12509,10 @@ class AuthoringWorkspace:
                     return repeat
                 self._ws.cell_specs.append(spec)
                 # Its controlled values and units are checked now, before the
-                # save mints its IRI. Nothing is refused here.
-                from battinfo.api._records import _print_cell_spec_draft_issues  # noqa: PLC0415
+                # save. Nothing is refused here.
+                from battinfo.api._records import _SESSION_FIX_HINT, _print_cell_spec_draft_issues  # noqa: PLC0415
 
-                _print_cell_spec_draft_issues(spec)
+                _print_cell_spec_draft_issues(spec, fix_hint=_SESSION_FIX_HINT)
             return spec
         if isinstance(spec, str):
             raise TypeError(

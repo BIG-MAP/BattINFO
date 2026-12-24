@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 from pathlib import Path
 from typing import Any
@@ -2935,20 +2937,23 @@ def publish_cell_spec(
         if force and input_path is not None:
             # Refuse before publishing when --force would delete the input file.
             check_remove(root if root is not None else default_publish_root(cell_spec), inputs=[input_path])
-        result = publish_object(
-            cell_spec,
-            destination=destination,
-            root=root,
-            force=force,
-            validation_policy=_check_validation_policy(validation_policy),
-            registry_base_url=registry_url,
-            api_key=api_key,
-            api_key_header=api_key_header,
-            platform_base_url=platform_url,
-            workspace_id=workspace_id,
-            publisher_id=publisher_id,
-            source_version=source_version,
-        )
+        # publish() prints the spec's findings before it saves; the command
+        # reports them once, from the result, so its JSON stays parseable.
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = publish_object(
+                cell_spec,
+                destination=destination,
+                root=root,
+                force=force,
+                validation_policy=_check_validation_policy(validation_policy),
+                registry_base_url=registry_url,
+                api_key=api_key,
+                api_key_header=api_key_header,
+                platform_base_url=platform_url,
+                workspace_id=workspace_id,
+                publisher_id=publisher_id,
+                source_version=source_version,
+            )
     except typer.BadParameter:
         raise
     except (OSError, RuntimeError, ValueError, TypeError) as exc:
