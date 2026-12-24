@@ -202,7 +202,7 @@ def build() -> str:
         "",
         "## Electrode basis labels",
         "",
-        # One line: a markdown paragraph is not hard-wrapped.
+        # Emitted as one line, since a markdown paragraph is not hard-wrapped.
         "The recognised values of `positive_electrode_basis` and `negative_electrode_basis` on a cell spec."
         " Matching ignores case, so `LFP` and `lfp` are the same label."
         " A listed label gives the cell's electrode node the class in the Electrode class column."
@@ -215,6 +215,8 @@ def build() -> str:
         " `semantic.controlled_value_unmapped`."
         " Its electrode gets the general class Electrode, with that text as its label unless the spec also"
         " describes that electrode under `positive_electrode` or `negative_electrode`."
+        " A value that differs from a listed label only by a space, underscore, comma or slash in place of a"
+        " hyphen, such as `hard carbon`, gets the same warning but the classes of the label."
         " `unknown` states nothing and gives no electrode node and no warning.",
     ]
     for field, side in (("positive_electrode_basis", "Positive"), ("negative_electrode_basis", "Negative")):
