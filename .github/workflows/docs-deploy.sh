@@ -10,6 +10,8 @@
 #   battinfo-inferred.ttl beside each battinfo.ttl, when the reasoner made one
 #   def/{prefix}/{X.Y.Z}/ for each release of a publisher's vocabulary, and
 #   def/{prefix}/ and def/index.html (scripts/build_def_site.py)
+#   redirect stubs at the addresses of the earlier ontology documentation
+#   (about.html, getstarted.html, pages/battinfo.html, ...)
 #
 # Only a final release tag (vX.Y.Z) updates stable/, and only when it is the
 # newest final release, so a backport such as v0.8.2 after v0.9.0 leaves
@@ -45,6 +47,13 @@
 #   published in its version folder in the first place.
 # - The root versions/ folder is removed. It held copies of that 2024 file
 #   under the numbers of older releases, which no w3id rule reads.
+#
+# Each deploy of main or of a final tag also writes a redirect stub at each
+# address of the ontology documentation this site replaced: the class index
+# (battery.html, pages/battinfo.html) points to domain-battery's, the other
+# pages to their nearest page in stable/. A stub is a short page with a
+# refresh, a canonical link and a plain link. A file at one of these addresses
+# that is not such a stub is left alone.
 #
 # Every deploy, of main or of any tag, also publishes the publishers'
 # vocabularies under def/, whose releases are not tied to BattINFO's. The docs
@@ -127,6 +136,42 @@ PY
     rm -rf "$SITE_DIR/stable"
     cp -r "$BUILD_DIR" "$SITE_DIR/stable"
   fi
+
+  # Redirect stubs for the addresses of the earlier ontology documentation.
+  pages="https://big-map.github.io/BattINFO"
+  stub_mark="Redirect stub written by .github/workflows/docs-deploy.sh"
+  while read -r old target; do
+    stub="$SITE_DIR/$old"
+    if [[ -e "$stub" ]] && ! grep -qF "$stub_mark" "$stub"; then
+      echo "redirect: $old is not a redirect stub, so it is left alone" >&2
+      continue
+    fi
+    mkdir -p "$(dirname "$stub")"
+    printf '%s\n' \
+      '<!doctype html>' \
+      '<html lang="en">' \
+      '<head>' \
+      '<meta charset="utf-8">' \
+      "<!-- $stub_mark -->" \
+      '<title>Moved</title>' \
+      "<meta http-equiv=\"refresh\" content=\"0; url=$target\">" \
+      "<link rel=\"canonical\" href=\"$target\">" \
+      '</head>' \
+      '<body>' \
+      "<p>This page has moved to <a href=\"$target\">$target</a>.</p>" \
+      '</body>' \
+      '</html>' >"$stub"
+  done <<EOF
+about.html $pages/stable/
+getstarted.html $pages/stable/pages/getting-started.html
+tools.html $pages/stable/pages/reference.html
+examples.html $pages/stable/pages/guides.html
+contribute.html $pages/stable/community/
+faq.html $pages/stable/pages/concepts.html
+resources.html $pages/stable/pages/reference.html
+battery.html https://emmo-repo.github.io/domain-battery/battery.html
+pages/battinfo.html https://emmo-repo.github.io/domain-battery/battery.html
+EOF
 
   # The ontology at its w3id paths: battinfo/versions/X.Y.Z/ for every final
   # release, and the root for the newest one. main's deploy only tidies.
