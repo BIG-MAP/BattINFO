@@ -17,7 +17,7 @@ import os
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
-from typing import Iterator
+from typing import Any, Iterator
 
 from battinfo._jsonio import read_record_json
 from battinfo.entities import entity_id_from_doc, iter_entity_files, kind_for_doc
@@ -54,6 +54,8 @@ class RecordLocationCache:
         self.root_key = _root_key(source_root)
         self._by_id: dict[str, tuple[Path, str]] = {}
         self._scanned_types: set[str] = set()
+        # The validation warnings of each record saved in the session, by IRI.
+        self.warnings: dict[str, list[dict[str, Any]]] = {}
 
     def _scan(self, entity_type: str) -> None:
         if entity_type in self._scanned_types:
@@ -90,9 +92,24 @@ class RecordLocationCache:
                 found = self._by_id.get(other)
         return found
 
-    def record_saved(self, entity_id: str, path: Path | str, entity_type: str) -> None:
-        """Keep the map current after a write, so later saves resolve references to it."""
+    def record_saved(
+        self, entity_id: str, path: Path | str, entity_type: str, *, warnings: list[dict[str, Any]] | None = None
+    ) -> None:
+        """Keep the map current after a write, so later saves resolve references to it.
+
+        *warnings* are the record's validation warnings, kept for the session's summary.
+        """
         self._by_id[entity_id] = (Path(path), entity_type)
+        if warnings:
+            self.warnings[entity_id] = list(warnings)
+        else:
+            self.warnings.pop(entity_id, None)
+
+    def warning_summary(self) -> list[str]:
+        """One line per warning code over the records saved in the session."""
+        from battinfo.validate.friendly import warning_summary_lines  # noqa: PLC0415 - keeps this module light
+
+        return warning_summary_lines(self.warnings.values())
 
 
 _ACTIVE: ContextVar[RecordLocationCache | None] = ContextVar("battinfo_record_cache", default=None)
@@ -107,7 +124,7 @@ def active_record_cache(source_root: Path | str) -> RecordLocationCache | None:
 
 
 @contextmanager
-def bulk_save_session(source_root: Path | str) -> Iterator[RecordLocationCache]:
+def bulk_save_session(source_root: Path | str, *, report_warnings: bool = True) -> Iterator[RecordLocationCache]:
     """Speed up a batch of ``save_*`` calls against one source root.
 
     Loads the id→path map once (per entity type, lazily) instead of rescanning
@@ -119,6 +136,10 @@ def bulk_save_session(source_root: Path | str) -> Iterator[RecordLocationCache]:
 
     Nested sessions for the same root reuse the outer cache. The session
     assumes single-writer access to ``source_root`` for its duration.
+
+    When the session ends, it prints one line per validation warning code
+    over the records saved in it (each save's result holds that record's
+    ``warnings``), unless *report_warnings* is False or the block raised.
     """
     outer = _ACTIVE.get()
     if outer is not None and outer.root_key == _root_key(source_root):
@@ -130,3 +151,9 @@ def bulk_save_session(source_root: Path | str) -> Iterator[RecordLocationCache]:
         yield cache
     finally:
         _ACTIVE.reset(token)
+    if report_warnings and cache.warnings:
+        from battinfo.validate.friendly import print_line  # noqa: PLC0415 - keeps this module light
+
+        print_line(f"{len(cache.warnings)} record(s) saved with warnings under {cache.source_root}:")
+        for line in cache.warning_summary():
+            print_line(f"  {line}")

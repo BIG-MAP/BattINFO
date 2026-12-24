@@ -26,5 +26,6 @@ Measured on the 400-record benchmark: 18 → 385 records/s; a 10k-record ingest
 completes in about half a minute. Re-run the loop above with `mode="upsert"`
 and every save reports `content_changed: False` — no duplicates, ever.
 
-For folders of ready-made record files, `battinfo save batch --source-dir ...`
-wraps the same session automatically.
+Each save's result lists the record's validation warnings under `warnings`. When the session ends, it prints one line per warning code over the records it saved, so a thousand records with the same unmapped chemistry give one line. `bulk_save_session(..., report_warnings=False)` prints nothing.
+
+For folders of ready-made record files, `battinfo save batch --source-dir ...` wraps the same session automatically and counts the warnings per code in `warnings_by_code`.

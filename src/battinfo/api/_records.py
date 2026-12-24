@@ -96,7 +96,7 @@ from battinfo.namespace import (
     same_record,
 )
 from battinfo.validate.core import DEFAULT_POLICY, ValidationPolicy
-from battinfo.validate.friendly import format_report_errors
+from battinfo.validate.friendly import format_report_errors, warning_items, warnings_by_code
 from battinfo.validate.pydantic import validate_json
 from battinfo.validate.references import validate_references_report
 from battinfo.workflows.map import run_mapping
@@ -1934,8 +1934,10 @@ def save_record(
     from battinfo.api._parameters import _with_saved_parameter_file  # noqa: PLC0415 - it imports this module
 
     doc = _with_saved_parameter_file(doc, source_root_path)
+    # Warnings never stop a save: every result carries them, a bulk session counts them.
+    found_warnings: list[dict[str, str]] = []
     if validate:
-        _validate_canonical_record(doc, policy=validation_policy)
+        found_warnings = warning_items(_validate_canonical_record(doc, policy=validation_policy))
 
     entity_id = _entity_id(doc)
     _, uid = _iri_tail(entity_id)
@@ -2003,6 +2005,7 @@ def save_record(
                 "path": str(existing_path),
                 "mode": mode_normalized,
                 "published": False,
+                "warnings": found_warnings,
             }
         raise ValueError(
             f"Resource already exists at {existing_path}. Use mode='upsert' or duplicate_policy='return_existing'."
@@ -2025,6 +2028,7 @@ def save_record(
         "mode": mode_normalized,
         "content_changed": content_changed,
         "published": False,
+        "warnings": found_warnings,
     }
 
     if dry_run:
@@ -2051,7 +2055,7 @@ def save_record(
             stacklevel=2,
         )
     if cache is not None:
-        cache.record_saved(entity_id, target_path, entity_type)
+        cache.record_saved(entity_id, target_path, entity_type, warnings=found_warnings)
 
     if publish:
         publish_result = publish_record(
@@ -2864,6 +2868,8 @@ def save_batch(
     """Save a deterministic batch of canonical resources.
 
     A record without an id gets one minted under ``base`` (see :func:`save_record`).
+    ``warnings_by_code`` in the result counts the validation warnings of the saved
+    records per code, with the first of each.
     """
     mode_normalized = _validate_save_mode(mode)
     duplicate_policy_normalized = _validate_duplicate_policy(duplicate_policy)
@@ -2874,9 +2880,11 @@ def save_batch(
     updated = 0
     exists = 0
     dry_run_count = 0
+    record_warnings: list[list[dict[str, str]]] = []
 
     # One id->path scan for the whole batch instead of one per record (3.4).
-    with bulk_save_session(_as_path(source_root)):
+    # The batch result counts the warnings, so the session does not print them.
+    with bulk_save_session(_as_path(source_root), report_warnings=False):
         for src_dir in source_dirs:
             src_path = _as_path(src_dir)
             if not src_path.exists():
@@ -2906,6 +2914,7 @@ def save_batch(
                         base=base,
                     )
                     status = payload.get("status")
+                    record_warnings.append(payload["warnings"])
                     if status == "created":
                         created += 1
                     elif status == "updated":
@@ -2940,4 +2949,5 @@ def save_batch(
         "dry_run": dry_run_count,
         "failed": len(failures),
         "failures": failures,
+        "warnings_by_code": warnings_by_code(record_warnings),
     }

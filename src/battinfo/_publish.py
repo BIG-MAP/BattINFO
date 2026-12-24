@@ -36,6 +36,8 @@ class PublishResult(BaseModel):
     source_version: str | None = None
     debug_paths: dict[str, str] = Field(default_factory=dict)
     submission_response: dict[str, Any] | None = None
+    # The saved record's validation warnings, as {code, path, message}.
+    warnings: list[dict[str, str]] = Field(default_factory=list)
 
 
 # The keywords of battinfo.publication.publish(), which the deprecated
@@ -138,6 +140,9 @@ def publish(
     PublishResult
         The record's IRI and, after a submission, the registry's answer and
         the URLs of the registry entry and the Battery Genome page.
+        ``warnings`` lists the validation warnings of the saved record (a
+        chemistry or unit with no mapping, for example), each as a dict with
+        ``code``, ``path`` and ``message``. A warning does not stop the save.
 
     Notes
     -----
@@ -272,7 +277,7 @@ def _publish_cell_spec(
             cell_spec.id = held
     workspace = Workspace(root=workspace_root, clean=force, generated=True, base=base)
     workspace.add(cell_spec)
-    workspace.save(validation_policy=validation_policy)
+    saved = workspace.save(validation_policy=validation_policy)
 
     if not isinstance(cell_spec.id, str) or not cell_spec.id:
         raise RuntimeError("CellSpec did not receive a canonical id during save().")
@@ -286,6 +291,9 @@ def _publish_cell_spec(
         "workspace_root": str(workspace.root),
         "canonical_record_path": str(record_path),
     }
+    record_warnings = next(
+        (list(item.get("warnings") or []) for item in saved["cell_specs"] if item.get("id") == cell_spec.id), []
+    )
 
     source_local_id = canonical_id
     if config.mode == "local":
@@ -297,6 +305,7 @@ def _publish_cell_spec(
             canonical_iri=cell_spec.id,
             source_local_id=source_local_id,
             debug_paths=debug_paths,
+            warnings=record_warnings,
         )
 
     resolved_workspace_id = _require_value(config.workspace_id, "workspace_id", destination=config.name)
@@ -372,6 +381,7 @@ def _publish_cell_spec(
         source_version=resolved_source_version,
         debug_paths=debug_paths,
         submission_response=response_payload if isinstance(response_payload, dict) else None,
+        warnings=record_warnings,
     )
 
 

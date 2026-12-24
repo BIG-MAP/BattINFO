@@ -2024,7 +2024,8 @@ class Workspace:
 
         from battinfo._record_index import bulk_save_session  # noqa: PLC0415 — avoid import cycle
 
-        with bulk_save_session(target_root):
+        # Each result carries its record's warnings; the caller reports them.
+        with bulk_save_session(target_root, report_warnings=False):
             results = self._save_finalized(
                 finalized,
                 target_root=target_root,

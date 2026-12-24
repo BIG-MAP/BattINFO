@@ -130,6 +130,7 @@ from battinfo.namespace import DEFAULT_RECORD_BASE, record_iri_forms
 from battinfo.runtime import recover_notebook_runtime
 from battinfo.storage import build_uploader_from_env
 from battinfo.validate import get_validation_policy
+from battinfo.validate.friendly import render_warning, render_warning_count
 from battinfo.validate.pydantic import validate_json
 from battinfo.validate.record import validate_record_report
 from battinfo.workflows.map import run_mapping
@@ -390,6 +391,20 @@ def _safe_echo(text: str) -> None:
         safe = text.encode(enc, errors="replace").decode(enc, errors="replace")
         sys.stdout.write(safe + "\n")
         sys.stdout.flush()
+
+
+def _echo_warnings(warnings: list[dict[str, Any]]) -> None:
+    """Print a saved record's validation warnings, one line each, for text output."""
+    if warnings:
+        typer.echo("Warnings:")
+        for item in warnings:
+            _safe_echo(f"- {render_warning(item)}")
+
+
+def _emit_saved(payload: dict[str, Any]) -> None:
+    """A save result as a table, with the record's validation warnings below it."""
+    _emit_table([payload], ["status", "entity_type", "id", "path", "mode", "published"])
+    _echo_warnings(payload.get("warnings") or [])
 
 
 _RECORD_TYPE_KEYS = frozenset(kind.record_key for kind in ENTITY_KINDS)
@@ -1966,7 +1981,7 @@ def save_record(
     if fmt == "json":
         _emit_json(payload)
         return
-    _emit_table([payload], ["status", "entity_type", "id", "path", "mode", "published"])
+    _emit_saved(payload)
 
 
 @save_app.command("batch")
@@ -2029,6 +2044,10 @@ def save_batch(
         _emit_json(payload)
         return
     _emit_table([payload], ["status", "processed", "created", "updated", "exists", "dry_run", "failed"])
+    if payload.get("warnings_by_code"):
+        typer.echo("Warnings, one line per code:")
+        for entry in payload["warnings_by_code"]:
+            _safe_echo(f"- {render_warning_count(entry)}")
 
 
 @save_app.command("cell-spec")
@@ -2109,7 +2128,7 @@ def save_cell_spec(
     if fmt == "json":
         _emit_json(payload)
         return
-    _emit_table([payload], ["status", "entity_type", "id", "path", "mode", "published"])
+    _emit_saved(payload)
 
 
 @save_app.command("cell-instance")
@@ -2173,7 +2192,7 @@ def save_cell_instance(
     if fmt == "json":
         _emit_json(payload)
         return
-    _emit_table([payload], ["status", "entity_type", "id", "path", "mode", "published"])
+    _emit_saved(payload)
 
 
 @save_app.command("dataset")
@@ -2251,7 +2270,7 @@ def save_dataset(
     if fmt == "json":
         _emit_json(payload)
         return
-    _emit_table([payload], ["status", "entity_type", "id", "path", "mode", "published"])
+    _emit_saved(payload)
 
 
 @save_app.command("test-spec")
@@ -2320,7 +2339,7 @@ def save_test_spec(
     if fmt == "json":
         _emit_json(payload)
         return
-    _emit_table([payload], ["status", "entity_type", "id", "path", "mode", "published"])
+    _emit_saved(payload)
 
 
 @save_app.command("test")
@@ -2396,7 +2415,7 @@ def save_test(
     if fmt == "json":
         _emit_json(payload)
         return
-    _emit_table([payload], ["status", "entity_type", "id", "path", "mode", "published"])
+    _emit_saved(payload)
 
 
 @editorial_app.command("validate-staging-cell-spec")
@@ -2948,6 +2967,7 @@ def publish_cell_spec(
         typer.echo(f"Registry resource: {payload['registry_resource_url']}")
     if payload.get("page_url"):
         typer.echo(f"Battery Genome page: {payload['page_url']}")
+    _echo_warnings(payload.get("warnings") or [])
 
 
 @publish_app.command("record")

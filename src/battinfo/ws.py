@@ -2609,6 +2609,10 @@ _SAVE_DISPLAY: list[tuple[str, str]] = [
     ("parameter_sets", "param set"),
 ]
 
+# ws.save() lists the validation warnings of up to this many records under their
+# lines; with more records carrying warnings it prints one line per code instead.
+_WARNED_RECORDS_LISTED = 10
+
 # Result keys written by the side-record path (records the engine does not model),
 # in write order: specs before instances so a reference resolves on disk.
 _SIDE_RECORD_KEYS: tuple[str, ...] = (
@@ -5201,6 +5205,13 @@ class AuthoringWorkspace:
         session. Records left over from previous sessions in the same
         directory are ignored.
 
+        A record that validates with warnings (a chemistry, electrode basis or
+        unit with no mapping, for example) is written, and its warnings are
+        printed under its line and given in its summary item under
+        ``warnings``, each as a dict with ``code``, ``path`` and ``message``.
+        When more than ten records carry warnings, one line per warning code
+        is printed instead.
+
         ``mode`` controls how an existing on-disk record with the same IRI is
         treated. The default ``"upsert"`` updates it in place (the normal
         edit-and-resave loop). Pass ``"create_only"`` to instead refuse to touch
@@ -5282,6 +5293,8 @@ class AuthoringWorkspace:
             if body.get("id"):
                 name_by_id[body["id"]] = body.get("name") or "parameter set"
 
+        from battinfo.validate.friendly import print_line, render_warning, warning_summary_lines  # noqa: PLC0415
+
         total = sum(len(result.get(key, [])) for key, _ in _SAVE_DISPLAY)
         print(f"Saved {total} record(s) under {self._ws.source_root}:")
         # Records the save-time index rejected (a reference that does not resolve,
@@ -5289,6 +5302,13 @@ class AuthoringWorkspace:
         # error, and mark them in the returned summary.
         failures = self._index_failures(result)
         failed_count = len(failures)
+        warned = [
+            item
+            for key, _ in _SAVE_DISPLAY
+            for item in result.get(key, [])
+            if isinstance(item, dict) and item.get("warnings")
+        ]
+        warnings_inline = len(warned) <= _WARNED_RECORDS_LISTED
         for key, label in _SAVE_DISPLAY:
             items = [i for i in result.get(key, []) if isinstance(i, dict)]
             hidden = 0
@@ -5297,7 +5317,7 @@ class AuthoringWorkspace:
                 if failure is not None:
                     item["failed"] = True
                     item["error"] = failure["error"]
-                elif position >= 10:
+                elif position >= 10 and not (warnings_inline and item.get("warnings")):
                     hidden += 1
                     continue
                 rid = item.get("id", "") or ""
@@ -5312,6 +5332,9 @@ class AuthoringWorkspace:
                 if failure is not None:
                     for line in str(failure["error"]).splitlines():
                         print(f"      {line.strip()}")
+                if warnings_inline:
+                    for warning in item.get("warnings") or []:
+                        print_line(f"      warning {render_warning(warning)}")
             if hidden:
                 print(f"  {label:11} ... +{hidden} more")
         if failures:
@@ -5320,6 +5343,11 @@ class AuthoringWorkspace:
             for failure in failures.values():
                 first_line = (str(failure.get("error", "")).splitlines() or [""])[0]
                 print(f"    {failure.get('file')}: {first_line}")
+        if not warnings_inline:
+            print(f"  {len(warned)} record(s) saved with warnings:")
+            for line in warning_summary_lines(item["warnings"] for item in warned):
+                print_line(f"    {line}")
+            print("  Each record's warnings are under 'warnings' in its item of the returned summary.")
         if stamped:
             ref = self._get_project()
             label = ref.summary() if ref else "project"
