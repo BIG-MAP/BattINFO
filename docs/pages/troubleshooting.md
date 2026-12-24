@@ -20,10 +20,11 @@ while offline proves nothing about what exists.
 
 Reading needs no key: `ws.search`, resolving IRIs, and all local authoring
 work without an account. A key (`ws.login(api_key="bk_...")`) is only needed
-to **publish** to the registry (battery-genome.org). During the soft launch,
-keys are granted by the registry operators — there is no self-service key
-page yet; contact the Battery Genome team for publish access. `ws.status()`
-also needs a login, because it asks the registry about *your* workspace.
+to **publish** to the registry (battery-genome.org).
+Registry publishing is by invitation during the soft launch.
+A Zenodo deposit needs no registry key.
+`ws.status()` also needs a login, because it asks the registry about *your*
+workspace.
 
 ## `ws.template("test-spec")` output won't load
 
