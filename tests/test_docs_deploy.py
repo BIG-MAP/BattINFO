@@ -15,7 +15,8 @@ answers here, and the deploy goes on without the file when it fails.
 
 Main's deploy and a final tag's also keep the 2024 root ontology at its
 versionIRI, 0.8.0-beta, and drop the root versions/ folder of mislabelled
-copies of it.
+copies of it. They also write redirect stubs at the addresses of the earlier
+ontology documentation, and leave a file there that is not a stub alone.
 
 Every deploy adds the releases of the publishers' vocabularies under def/
 that gh-pages lacks, as scripts/build_def_site.py laid them out in the build
@@ -347,6 +348,48 @@ def test_a_final_release_updates_stable_and_the_switcher_and_a_backport_does_not
     assert _published(site, "dev/index.html") == b"dev build\n"
     assert _published(site, "stable/index.html") == b"v0.8.0 build\n"
     assert [entry["version"] for entry in _switcher(site)] == ["dev", "v0.8.0", "v0.7.1", "v0.7.0"]
+
+
+# The addresses of the earlier ontology documentation, and where the redirect
+# stub at each sends a reader.
+REDIRECTS = {
+    "about.html": "https://big-map.github.io/BattINFO/stable/",
+    "getstarted.html": "https://big-map.github.io/BattINFO/stable/pages/getting-started.html",
+    "tools.html": "https://big-map.github.io/BattINFO/stable/pages/reference.html",
+    "examples.html": "https://big-map.github.io/BattINFO/stable/pages/guides.html",
+    "contribute.html": "https://big-map.github.io/BattINFO/stable/community/",
+    "faq.html": "https://big-map.github.io/BattINFO/stable/pages/concepts.html",
+    "resources.html": "https://big-map.github.io/BattINFO/stable/pages/reference.html",
+    "battery.html": "https://emmo-repo.github.io/domain-battery/battery.html",
+    "pages/battinfo.html": "https://emmo-repo.github.io/domain-battery/battery.html",
+}
+
+
+def test_main_and_a_final_release_write_redirect_stubs_and_leave_other_files_at_those_addresses(
+    site: tuple[Path, Path, dict[str, str]],
+) -> None:
+    _add_to_site(site, {"resources.html": "a page of its own\n"})
+
+    _deploy(site, "v0.8.0rc1")
+    assert not _is_published(site, "about.html")  # a pre-release writes none
+
+    _deploy(site, "dev")
+    for old, target in REDIRECTS.items():
+        if old == "resources.html":
+            continue
+        page = _published(site, old).decode("utf-8")
+        assert f'<meta http-equiv="refresh" content="0; url={target}">' in page, old
+        assert f'<link rel="canonical" href="{target}">' in page, old
+        assert f'<a href="{target}">' in page, old
+    assert _published(site, "resources.html") == b"a page of its own\n"
+    stub = _published(site, "about.html")
+
+    # A final release writes the same stubs, and a rerun changes nothing.
+    _deploy(site, "v0.8.0")
+    assert _published(site, "about.html") == stub
+    assert _published(site, "resources.html") == b"a page of its own\n"
+    proc = _deploy(site, "v0.8.0")
+    assert "No docs changes to deploy." in proc.stdout, proc.stdout + proc.stderr
 
 
 def test_a_final_release_publishes_the_ontology_at_its_version_and_the_newest_at_the_root(
