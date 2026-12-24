@@ -26,34 +26,34 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../_static/documentation_options.js?v=5929fcd5"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'pages/api-reference';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -718,7 +718,7 @@ artifacts without a workspace, build the package directly:</p>
 </ul>
 </section>
 <section id="query-and-save-battinfo-api">
-<h2>Query and save (<code class="docutils literal notranslate"><span class="pre">battinfo.api</span></code>)<a class="headerlink" href="#query-and-save-battinfo-api" title="Link to this heading">#</a></h2>
+<span id="query-and-save-battinfoapi"></span><h2>Query and save (<code class="docutils literal notranslate"><span class="pre">battinfo.api</span></code>)<a class="headerlink" href="#query-and-save-battinfo-api" title="Link to this heading">#</a></h2>
 <p>Canonical-record helpers for scripted workflows:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">battinfo</span><span class="w"> </span><span class="kn">import</span> <span class="n">query_cell_specs</span><span class="p">,</span> <span class="n">save_cell_instance</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">battinfo.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">template_cell_instance</span>
@@ -735,7 +735,7 @@ artifacts without a workspace, build the package directly:</p>
 saving canonizes them and fills default provenance.</p>
 </section>
 <section id="index-and-resolver-publishing-battinfo-api">
-<h2>Index and resolver publishing (<code class="docutils literal notranslate"><span class="pre">battinfo.api</span></code>)<a class="headerlink" href="#index-and-resolver-publishing-battinfo-api" title="Link to this heading">#</a></h2>
+<span id="index-and-resolver-publishing-battinfoapi"></span><h2>Index and resolver publishing (<code class="docutils literal notranslate"><span class="pre">battinfo.api</span></code>)<a class="headerlink" href="#index-and-resolver-publishing-battinfo-api" title="Link to this heading">#</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">battinfo.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_index</span><span class="p">,</span> <span class="n">index_stats</span><span class="p">,</span> <span class="n">publish_record</span>
 
 <span class="n">publish_record</span><span class="p">(</span>
@@ -749,7 +749,7 @@ saving canonizes them and fills default provenance.</p>
 </div>
 </section>
 <section id="ingest-first-intake-battinfo-ingest">
-<h2>Ingest-first intake (<code class="docutils literal notranslate"><span class="pre">battinfo.ingest</span></code>)<a class="headerlink" href="#ingest-first-intake-battinfo-ingest" title="Link to this heading">#</a></h2>
+<span id="ingest-first-intake-battinfoingest"></span><h2>Ingest-first intake (<code class="docutils literal notranslate"><span class="pre">battinfo.ingest</span></code>)<a class="headerlink" href="#ingest-first-intake-battinfo-ingest" title="Link to this heading">#</a></h2>
 <p>One-command registration for a typed resource instance plus its evidence
 files (photos become photo datasets; CSVs become a <code class="docutils literal notranslate"><span class="pre">Test</span></code> plus a <code class="docutils literal notranslate"><span class="pre">Dataset</span></code>):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">battinfo.ingest</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_ingest_workspace</span><span class="p">,</span> <span class="n">publish_ingest_workspace</span><span class="p">,</span> <span class="n">write_ingest_manifest</span>
@@ -762,7 +762,7 @@ against <code class="docutils literal notranslate"><span class="pre">assets/sche
 <code class="docutils literal notranslate"><span class="pre">resource_type=&quot;cell-instance&quot;</span></code> is the currently implemented subject.</p>
 </section>
 <section id="other-formats-battinfo-interop">
-<h2>Other formats (<code class="docutils literal notranslate"><span class="pre">battinfo.interop</span></code>)<a class="headerlink" href="#other-formats-battinfo-interop" title="Link to this heading">#</a></h2>
+<span id="other-formats-battinfointerop"></span><h2>Other formats (<code class="docutils literal notranslate"><span class="pre">battinfo.interop</span></code>)<a class="headerlink" href="#other-formats-battinfo-interop" title="Link to this heading">#</a></h2>
 <p>Importers and exporters for formats other tools write: BPX parameter files (<code class="docutils literal notranslate"><span class="pre">from_bpx_parameters</span></code>, <code class="docutils literal notranslate"><span class="pre">to_bpx</span></code>, <code class="docutils literal notranslate"><span class="pre">upgrade_bpx</span></code>, <code class="docutils literal notranslate"><span class="pre">check_bpx</span></code>), Battery Data Commons records (<code class="docutils literal notranslate"><span class="pre">import_bdc_record</span></code>, <code class="docutils literal notranslate"><span class="pre">to_bdc_record</span></code>), battdat datasets (<code class="docutils literal notranslate"><span class="pre">from_battdat</span></code>), BattInfoConverter JSON-LD (<code class="docutils literal notranslate"><span class="pre">import_converter_jsonld</span></code>), Discovery spreadsheets (<code class="docutils literal notranslate"><span class="pre">import_discovery_xlsx</span></code>), the solid-state battery database (<code class="docutils literal notranslate"><span class="pre">from_solid_state_db_row</span></code>), and the aurora-unicycler, bmgen, PyBaMM and UCP protocol formats (<code class="docutils literal notranslate"><span class="pre">import_aurora_unicycler</span></code>, <code class="docutils literal notranslate"><span class="pre">import_bmgen_jsonld</span></code>, <code class="docutils literal notranslate"><span class="pre">import_pybamm_experiment</span></code>, <code class="docutils literal notranslate"><span class="pre">import_ucp</span></code>). An importer returns BattINFO records, or a result object that holds them with warnings naming what it could not read; nothing is saved or published until you do it.</p>
 <p>A BPX file becomes one parameter-set record, and <code class="docutils literal notranslate"><span class="pre">to_bpx</span></code> rebuilds the file from it:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">battinfo.interop</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_bpx_parameters</span><span class="p">,</span> <span class="n">to_bpx</span>
@@ -1083,6 +1083,11 @@ with their own function, which also mints the IRI: <code class="docutils literal
 for a <code class="docutils literal notranslate"><span class="pre">Cell</span></code>, <code class="docutils literal notranslate"><span class="pre">save_test_spec</span></code> for a <code class="docutils literal notranslate"><span class="pre">TestSpec</span></code>, <code class="docutils literal notranslate"><span class="pre">save_test</span></code> for a
 <code class="docutils literal notranslate"><span class="pre">Test</span></code> and <code class="docutils literal notranslate"><span class="pre">save_dataset</span></code> for a <code class="docutils literal notranslate"><span class="pre">Dataset</span></code>. To save and publish
 linked cells, tests and datasets, use <code class="docutils literal notranslate"><span class="pre">battinfo.workspace()</span></code>.</p>
+<p>Before the IRI is minted or a file is written, the spec’s format,
+chemistry and electrode bases are checked against the controlled
+vocabulary and its units against the unit map, and the findings are
+printed. Nothing is refused at that point; the save validates the record
+under <code class="docutils literal notranslate"><span class="pre">validation_policy</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1117,7 +1122,10 @@ for the old form. A spec already saved in <code class="docutils literal notransl
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The record’s IRI and, after a submission, the registry’s answer and
-the URLs of the registry entry and the Battery Genome page.</p>
+the URLs of the registry entry and the Battery Genome page.
+<code class="docutils literal notranslate"><span class="pre">warnings</span></code> lists the validation warnings of the saved record (a
+chemistry or unit with no mapping, for example), each as a dict with
+<code class="docutils literal notranslate"><span class="pre">code</span></code>, <code class="docutils literal notranslate"><span class="pre">path</span></code> and <code class="docutils literal notranslate"><span class="pre">message</span></code>. A warning does not stop the save.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>PublishResult</p>
@@ -1135,9 +1143,13 @@ the URLs of the registry entry and the Battery Genome page.</p>
 <span class="sig-prename descclassname"><span class="pre">battinfo.</span></span><span class="sig-name descname"><span class="pre">save_cell_spec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draft</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#battinfo.CellSpec" title="battinfo.bundle.CellSpec"><span class="pre">CellSpec</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_root</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">PosixPath('examples')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'create_only'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duplicate_policy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'error'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resolve_references</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">publish</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">publish_root</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'.battinfo/resolver-site'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_jsonld</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_html</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">validate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">validation_policy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ValidationPolicy</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">ValidationPolicy(name='default',</span> <span class="pre">schema='error',</span> <span class="pre">references='error',</span> <span class="pre">semantic='warn',</span> <span class="pre">publication='error')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dry_run</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stamp</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'https://w3id.org/battinfo/id/1001/'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#battinfo.save_cell_spec" title="Link to this definition">#</a></dt>
 <dd><p>Save a cell-spec from either draft payload or canonical record.</p>
 <p>Drafts without <code class="docutils literal notranslate"><span class="pre">id</span></code>/<code class="docutils literal notranslate"><span class="pre">uid</span></code> mint deterministically from the natural key
-(manufacturer :: model :: format :: chemistry :: size_code) — an identical
-re-save is a no-op; a revised datasheet updates the record in place under
-<code class="docutils literal notranslate"><span class="pre">mode=&quot;upsert&quot;</span></code>. See <code class="docutils literal notranslate"><span class="pre">save_record</span></code> for the full minting policy.</p>
+(manufacturer :: model :: format :: chemistry :: size_code), so an identical
+re-save names the same IRI. Under the default <code class="docutils literal notranslate"><span class="pre">mode=&quot;create_only&quot;</span></code> that
+re-save raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, or returns <code class="docutils literal notranslate"><span class="pre">status:</span> <span class="pre">&quot;exists&quot;</span></code> with
+<code class="docutils literal notranslate"><span class="pre">duplicate_policy=&quot;return_existing&quot;</span></code>. Under <code class="docutils literal notranslate"><span class="pre">mode=&quot;upsert&quot;</span></code> it writes
+nothing and reports <code class="docutils literal notranslate"><span class="pre">content_changed:</span> <span class="pre">False</span></code>, and a revised datasheet
+updates the record in place. See <code class="docutils literal notranslate"><span class="pre">save_record</span></code> for the full minting
+policy.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1260,7 +1272,7 @@ before the switch.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="battinfo.bulk_save_session">
-<span class="sig-prename descclassname"><span class="pre">battinfo.</span></span><span class="sig-name descname"><span class="pre">bulk_save_session</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source_root</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterator" title="(in Python v3.15)"><span class="pre">Iterator</span></a><span class="p"><span class="pre">[</span></span><span class="pre">RecordLocationCache</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#battinfo.bulk_save_session" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">battinfo.</span></span><span class="sig-name descname"><span class="pre">bulk_save_session</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source_root</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">report_warnings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterator" title="(in Python v3.15)"><span class="pre">Iterator</span></a><span class="p"><span class="pre">[</span></span><span class="pre">RecordLocationCache</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#battinfo.bulk_save_session" title="Link to this definition">#</a></dt>
 <dd><p>Speed up a batch of <code class="docutils literal notranslate"><span class="pre">save_*</span></code> calls against one source root.</p>
 <p>Loads the id→path map once (per entity type, lazily) instead of rescanning
 the source root on every save:</p>
@@ -1271,6 +1283,9 @@ the source root on every save:</p>
 </div>
 <p>Nested sessions for the same root reuse the outer cache. The session
 assumes single-writer access to <code class="docutils literal notranslate"><span class="pre">source_root</span></code> for its duration.</p>
+<p>When the session ends, it prints one line per validation warning code
+over the records saved in it (each save’s result holds that record’s
+<code class="docutils literal notranslate"><span class="pre">warnings</span></code>), unless <em>report_warnings</em> is False or the block raised.</p>
 </dd></dl>
 
 </section>
@@ -1323,8 +1338,7 @@ vocabulary, so the record a reader sees stays simple. Resolved offline
 by the bundled copy. <code class="docutils literal notranslate"><span class="pre">&quot;inline&quot;</span></code> embeds the full records <code class="docutils literal notranslate"><span class="pre">&#64;context</span></code>
 so the document is self-contained — use it for archival exports that
 must validate with no network (Zenodo packages inline). Both expand to
-the same graph. Records that emit a domain-battery (EMMO) context —
-materials and components — are unaffected by <code class="docutils literal notranslate"><span class="pre">&quot;url&quot;</span></code>.</p></li>
+the same graph.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1637,8 +1651,8 @@ top-level <code class="docutils literal notranslate"><span class="pre">Workspace
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">

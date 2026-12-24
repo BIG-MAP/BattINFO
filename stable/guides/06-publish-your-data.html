@@ -26,37 +26,37 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
     <link rel="stylesheet" type="text/css" href="../_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../_static/documentation_options.js?v=5929fcd5"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guides/06-publish-your-data';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -722,7 +722,7 @@ Saved 4 record(s) under &lt;repo&gt;\docs\guides\_scratch\guide-06\.battinfo\rec
   test        MYLAB-P45B-001 cycling               [created]  .battinfo\records\test\test-04bx-fcf2-hxm2-rtva.json
   dataset     MYLAB-P45B-001 data                  [created]  .battinfo\records\dataset\dataset-s34m-fyym-c479-hfge.json
 
-  Next: ws.list(verbose=True) to inspect, or ws.publish() to publish.
+  Next: ws.export() to write the JSON-LD, ws.list(verbose=True) to inspect, or ws.publish() to publish.
 cell-instance/cell-fhcx-9qtr-3vep-wahx.json
 cell-spec/cell-spec-vgwn-7exg-09tt-zwq3.json
 dataset/dataset-s34m-fyym-c479-hfge.json
@@ -771,8 +771,8 @@ provenance: {
 <li><p><strong>A citable DOI (Zenodo) — primary.</strong> Needs only a Zenodo token, no registry account. <code class="docutils literal notranslate"><span class="pre">ws.zenodo()</span></code> archives the records and data files; pass <code class="docutils literal notranslate"><span class="pre">creators=[...]</span></code> to credit the authors on the deposit itself; without it, the contributors you tagged in Stage 4 are its creators. Either way their ORCIDs travel into the archived metadata. The deposit inherits the license you set with <code class="docutils literal notranslate"><span class="pre">ws.license(...)</span></code> in Stage 4; pass <code class="docutils literal notranslate"><span class="pre">license=</span></code> here only to choose a different one for the archive (an explicit
 <code class="docutils literal notranslate"><span class="pre">ws.zenodo(license=...)</span></code> wins over the workspace default). It leaves a reviewable draft by default — click Publish on Zenodo (or pass <code class="docutils literal notranslate"><span class="pre">publish=True</span></code>) to mint the DOI. Use a <a class="reference external" href="https://sandbox.zenodo.org">Zenodo sandbox</a> token for a dry run (<code class="docutils literal notranslate"><span class="pre">sandbox=True</span></code>); drop it for the real thing. A sandbox deposit leaves the records pointing at the files on this computer, and the workspace remembers the sandbox record in <code class="docutils literal notranslate"><span class="pre">.battinfo/zenodo-sandbox.json</span></code>, apart from the record on zenodo.org in
 <code class="docutils literal notranslate"><span class="pre">.battinfo/zenodo.json</span></code>, so nothing needs deleting before the real deposit.</p></li>
-<li><p><strong>The Battery Genome registry (``ws.publish()``) — optional.</strong> Submits your records to the review queue, where a curator promotes them to the public index. This needs a registry API key (<code class="docutils literal notranslate"><span class="pre">ws.login(api_key=&quot;bk_...&quot;)</span></code>). During the soft launch keys are granted by the operators — start from <a class="reference external" href="https://battinfo.org/publish">battinfo.org/publish</a> and say who you are and what you plan to publish. The registry refuses records that still point at files on this computer, since it would publish those
-paths as the download links. Deposit on Zenodo first, which points each record at its deposited copy, or call <code class="docutils literal notranslate"><span class="pre">ws.publish(zenodo=True)</span></code>, which does both in one go.</p></li>
+<li><p><strong>The Battery Genome registry (``ws.publish()``) — optional.</strong> Submits your records to the review queue, where a curator promotes them to the public index. This needs a registry API key (<code class="docutils literal notranslate"><span class="pre">ws.login(api_key=&quot;bk_...&quot;)</span></code>). Registry publishing is by invitation during the soft launch. A Zenodo deposit needs no registry key. The registry refuses records that still point at files on this computer, since it would publish those paths as the download links. Deposit on Zenodo first, which points each
+record at its deposited copy, or call <code class="docutils literal notranslate"><span class="pre">ws.publish(zenodo=True)</span></code>, which does both in one go.</p></li>
 </ul>
 <p>Both cells are guarded no-ops until you provide the credential, so the notebook runs fully offline without them. They ask the workspace with <code class="docutils literal notranslate"><span class="pre">ws.has_credential(...)</span></code>, which also finds a token kept in the workspace’s <code class="docutils literal notranslate"><span class="pre">.battinfo/credentials</span></code> file, not only one in the environment.</p>
 <div class="nbinput docutils container">
@@ -811,7 +811,7 @@ Get a token at https://sandbox.zenodo.org, then re-run this cell.
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Registry path — needs the API key granted by the operators (link above).</span>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># The registry path needs a registry API key (see above).</span>
 <span class="k">if</span> <span class="n">ws</span><span class="o">.</span><span class="n">has_credential</span><span class="p">(</span><span class="s2">&quot;BATTINFO_API_KEY&quot;</span><span class="p">):</span>
     <span class="n">outcomes</span> <span class="o">=</span> <span class="n">ws</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="n">note</span><span class="o">=</span><span class="s2">&quot;My first BattINFO dataset&quot;</span><span class="p">)</span>
     <span class="n">ws</span><span class="o">.</span><span class="n">status</span><span class="p">()</span>
@@ -920,8 +920,8 @@ To submit to the registry: ws.login(api_key=&#39;bk_...&#39;) then re-run.
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">

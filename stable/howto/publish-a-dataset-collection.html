@@ -26,34 +26,34 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../_static/documentation_options.js?v=5929fcd5"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'howto/publish-a-dataset-collection';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -567,7 +567,7 @@
 <p>Skip it for a single dataset, or for datasets that only share a cell or a test. Those links already live in each dataset’s <code class="docutils literal notranslate"><span class="pre">about</span></code> list.</p>
 </section>
 <section id="describe-the-cells-and-tests">
-<h2>1. Describe the cells and tests<a class="headerlink" href="#describe-the-cells-and-tests" title="Link to this heading">#</a></h2>
+<span id="1-describe-the-cells-and-tests"></span><h2>1. Describe the cells and tests<a class="headerlink" href="#describe-the-cells-and-tests" title="Link to this heading">#</a></h2>
 <p>The cells and tests are authored with the workspace as usual. This example has three coin half cells and one test on each:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
@@ -588,7 +588,7 @@
 </div>
 </section>
 <section id="save-the-collection-first">
-<h2>2. Save the collection first<a class="headerlink" href="#save-the-collection-first" title="Link to this heading">#</a></h2>
+<span id="2-save-the-collection-first"></span><h2>2. Save the collection first<a class="headerlink" href="#save-the-collection-first" title="Link to this heading">#</a></h2>
 <p>The data files in this example are already archived (here on Zenodo), so the datasets describe them by URL. Datasets like that are written with the <code class="docutils literal notranslate"><span class="pre">Dataset</span></code> model and <code class="docutils literal notranslate"><span class="pre">save_dataset</span></code>, into the same records folder the workspace uses.</p>
 <p>The collection has a name, a description, the series marker and an access URL. It has no cell, no test and no files:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">records</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;ocv-study&quot;</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;.battinfo&quot;</span> <span class="o">/</span> <span class="s2">&quot;records&quot;</span>
@@ -613,7 +613,7 @@
 <p>Its IRI is minted from the access URL and the name. Saving the same collection again returns the same IRI, which is what makes the members’ links reproducible.</p>
 </section>
 <section id="save-the-members">
-<h2>3. Save the members<a class="headerlink" href="#save-the-members" title="Link to this heading">#</a></h2>
+<span id="3-save-the-members"></span><h2>3. Save the members<a class="headerlink" href="#save-the-members" title="Link to this heading">#</a></h2>
 <p>Each member is a normal dataset: it names its cell and test (they end up in its <code class="docutils literal notranslate"><span class="pre">about</span></code> list), lists its files, and carries <code class="docutils literal notranslate"><span class="pre">series_id</span></code>. Zenodo shows an md5 checksum for every file, so it is copied in here:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">md5</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">&quot;C01&quot;</span><span class="p">:</span> <span class="s2">&quot;3b5d5c3712955042212316173ccf37be&quot;</span><span class="p">,</span>
@@ -646,7 +646,7 @@
 <p>The tests do not need to list their datasets in <code class="docutils literal notranslate"><span class="pre">dataset_ids</span></code>. The deposit graph reads each dataset’s own <code class="docutils literal notranslate"><span class="pre">about</span></code> list and fills in the reverse link (<code class="docutils literal notranslate"><span class="pre">prov:generated</span></code>) on the test.</p>
 </section>
 <section id="check-the-deposit-graph">
-<h2>4. Check the deposit graph<a class="headerlink" href="#check-the-deposit-graph" title="Link to this heading">#</a></h2>
+<span id="4-check-the-deposit-graph"></span><h2>4. Check the deposit graph<a class="headerlink" href="#check-the-deposit-graph" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">ws.preview_jsonld()</span></code> assembles the same JSON-LD graph a Zenodo deposit would carry, runs the publication checks on it and prints the result. Pass the same title and creators you will give the deposit. Without a title, the preview and the deposit both take the automatic one built from the first saved cell spec; without creators, both credit the workspace contributors (<code class="docutils literal notranslate"><span class="pre">ws.contributor()</span></code>), or failing those the creator set with <code class="docutils literal notranslate"><span class="pre">battinfo</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">creator</span></code>. With no creators at all, <code class="docutils literal notranslate"><span class="pre">ws.zenodo()</span></code> refuses the deposit before it sends anything, and the preview lists that as an error. The same goes for a record the deposit graph cannot convert, or a distribution entry that is not an object with a <code class="docutils literal notranslate"><span class="pre">content_url</span></code>: the preview lists each as an error, and <code class="docutils literal notranslate"><span class="pre">ws.zenodo()</span></code> refuses the deposit rather than leave them out. To check in code rather than by reading the printout, validate the written file:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
@@ -698,7 +698,7 @@
 </pre></div>
 </div>
 <p>The single-record emitter (<code class="docutils literal notranslate"><span class="pre">battinfo.record_to_jsonld(record,</span> <span class="pre">&quot;dataset&quot;)</span></code>) writes the same two membership edges and the same series type as the deposit graph.</p>
-<p>The registry is a different matter for now. It records each member’s <code class="docutils literal notranslate"><span class="pre">series_id</span></code> in its index, so a registry query by collection lists the members and the collection’s page shows them. The RDF it serves at a dataset’s IRI does not carry <code class="docutils literal notranslate"><span class="pre">dcat:inSeries</span></code>, <code class="docutils literal notranslate"><span class="pre">schema:isPartOf</span></code> or the <code class="docutils literal notranslate"><span class="pre">dcat:DatasetSeries</span></code> type yet. It will once the registry serves battinfo’s own JSON-LD for each record. Until then, read membership from the deposit graph or from <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>, not from the registry’s RDF.</p>
+<p>The registry records each member’s <code class="docutils literal notranslate"><span class="pre">series_id</span></code> in its index, so a registry query by collection lists the members and the collection’s page shows them. The RDF it serves at a dataset’s IRI carries <code class="docutils literal notranslate"><span class="pre">dcat:inSeries</span></code>, <code class="docutils literal notranslate"><span class="pre">schema:isPartOf</span></code> and the <code class="docutils literal notranslate"><span class="pre">dcat:DatasetSeries</span></code> type for a dataset that was submitted with its own JSON-LD, as <code class="docutils literal notranslate"><span class="pre">ws.submit()</span></code> sends it. The registry does not serve an export over its size limit (256 KiB by default, a dataset of roughly 570 files). For such a dataset, or one published before that, read membership from the deposit graph or from <code class="docutils literal notranslate"><span class="pre">record_to_jsonld</span></code>.</p>
 </section>
 <section id="rules-that-keep-the-links-stable">
 <h2>Rules that keep the links stable<a class="headerlink" href="#rules-that-keep-the-links-stable" title="Link to this heading">#</a></h2>
@@ -892,8 +892,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">

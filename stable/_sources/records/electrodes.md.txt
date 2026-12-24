@@ -92,7 +92,7 @@ record = create_electrode_spec(
   "provenance": {
     "source_type": "lab",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.2"
+    "battinfo_version": "0.8.3"
   }
 }
 ```
@@ -103,14 +103,7 @@ Emitted by `record_to_jsonld`, hosted-context mode.
 
 ```json
 {
-  "@context": [
-    "https://w3id.org/emmo/domain/battery/context",
-    {
-      "schema": "https://schema.org/",
-      "dcterms": "http://purl.org/dc/terms/",
-      "battinfo": "https://w3id.org/battinfo/"
-    }
-  ],
+  "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": [
     "Description",
     "schema:ProductModel",
@@ -239,7 +232,7 @@ record = create_electrode(
   "provenance": {
     "source_type": "lab",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.2"
+    "battinfo_version": "0.8.3"
   }
 }
 ```
@@ -250,14 +243,7 @@ Emitted by `record_to_jsonld`, hosted-context mode.
 
 ```json
 {
-  "@context": [
-    "https://w3id.org/emmo/domain/battery/context",
-    {
-      "schema": "https://schema.org/",
-      "dcterms": "http://purl.org/dc/terms/",
-      "battinfo": "https://w3id.org/battinfo/"
-    }
-  ],
+  "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": "Electrode",
   "@id": "https://w3id.org/battinfo/id/1001/electrode/3w87-0ddf-ryjg-evxe",
   "schema:name": "Cathode disc 07, cell LAB-2026-0001",
@@ -316,14 +302,7 @@ Emitted by `record_to_jsonld`, hosted-context mode.
 
 ```json
 {
-  "@context": [
-    "https://w3id.org/emmo/domain/battery/context",
-    {
-      "schema": "https://schema.org/",
-      "dcterms": "http://purl.org/dc/terms/",
-      "battinfo": "https://w3id.org/battinfo/"
-    }
-  ],
+  "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": [
     "Description",
     "schema:ProductModel",
@@ -498,14 +477,7 @@ Emitted by `record_to_jsonld`, hosted-context mode.
 
 ```json
 {
-  "@context": [
-    "https://w3id.org/emmo/domain/battery/context",
-    {
-      "schema": "https://schema.org/",
-      "dcterms": "http://purl.org/dc/terms/",
-      "battinfo": "https://w3id.org/battinfo/"
-    }
-  ],
+  "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": [
     "Description",
     "schema:ProductModel",
@@ -674,14 +646,7 @@ Emitted by `record_to_jsonld`, hosted-context mode.
 
 ```json
 {
-  "@context": [
-    "https://w3id.org/emmo/domain/battery/context",
-    {
-      "schema": "https://schema.org/",
-      "dcterms": "http://purl.org/dc/terms/",
-      "battinfo": "https://w3id.org/battinfo/"
-    }
-  ],
+  "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": [
     "Description",
     "schema:ProductModel",
@@ -842,14 +807,7 @@ Emitted by `record_to_jsonld`, hosted-context mode.
 
 ```json
 {
-  "@context": [
-    "https://w3id.org/emmo/domain/battery/context",
-    {
-      "schema": "https://schema.org/",
-      "dcterms": "http://purl.org/dc/terms/",
-      "battinfo": "https://w3id.org/battinfo/"
-    }
-  ],
+  "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": [
     "Description",
     "schema:ProductModel",
@@ -1068,14 +1026,7 @@ Emitted by `record_to_jsonld`, hosted-context mode.
 
 ```json
 {
-  "@context": [
-    "https://w3id.org/emmo/domain/battery/context",
-    {
-      "schema": "https://schema.org/",
-      "dcterms": "http://purl.org/dc/terms/",
-      "battinfo": "https://w3id.org/battinfo/"
-    }
-  ],
+  "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": "Electrode",
   "hasProperty": [
     {

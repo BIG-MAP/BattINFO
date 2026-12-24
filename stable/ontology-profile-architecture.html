@@ -26,34 +26,34 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="_static/documentation_options.js?v=5929fcd5"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=f281be69"></script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'ontology-profile-architecture';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -547,9 +547,9 @@
                 <article class="bd-article">
                   
   <section id="battinfo-domain-battery-target-architecture">
-<h1>BattINFO / Domain-Battery Target Architecture<a class="headerlink" href="#battinfo-domain-battery-target-architecture" title="Link to this heading">#</a></h1>
+<span id="battinfo--domain-battery-target-architecture"></span><h1>BattINFO / Domain-Battery Target Architecture<a class="headerlink" href="#battinfo-domain-battery-target-architecture" title="Link to this heading">#</a></h1>
 <section id="purpose">
-<h2>1. Purpose<a class="headerlink" href="#purpose" title="Link to this heading">#</a></h2>
+<span id="1-purpose"></span><h2>1. Purpose<a class="headerlink" href="#purpose" title="Link to this heading">#</a></h2>
 <p>This document defines the target architecture for BattINFO, <code class="docutils literal notranslate"><span class="pre">domain-battery</span></code>, and downstream consumers such as BDF.</p>
 <p>The architecture is designed to meet these goals:</p>
 <ul class="simple">
@@ -560,7 +560,7 @@
 </ul>
 </section>
 <section id="source-of-truth-hierarchy">
-<h2>2. Source-of-Truth Hierarchy<a class="headerlink" href="#source-of-truth-hierarchy" title="Link to this heading">#</a></h2>
+<span id="2-source-of-truth-hierarchy"></span><h2>2. Source-of-Truth Hierarchy<a class="headerlink" href="#source-of-truth-hierarchy" title="Link to this heading">#</a></h2>
 <p>The hierarchy is strict:</p>
 <ol class="arabic simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">domain-battery</span></code></p>
@@ -593,9 +593,9 @@
 <p>Code is not allowed to invent semantic policy that is not represented in the ontology/profile layer.</p>
 </section>
 <section id="repository-responsibilities">
-<h2>3. Repository Responsibilities<a class="headerlink" href="#repository-responsibilities" title="Link to this heading">#</a></h2>
+<span id="3-repository-responsibilities"></span><h2>3. Repository Responsibilities<a class="headerlink" href="#repository-responsibilities" title="Link to this heading">#</a></h2>
 <section id="domain-battery">
-<h3>3.1 <code class="docutils literal notranslate"><span class="pre">domain-battery</span></code><a class="headerlink" href="#domain-battery" title="Link to this heading">#</a></h3>
+<span id="31-domain-battery"></span><h3>3.1 <code class="docutils literal notranslate"><span class="pre">domain-battery</span></code><a class="headerlink" href="#domain-battery" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">domain-battery</span></code> is responsible for reusable battery-domain semantics:</p>
 <ul class="simple">
 <li><p>classes such as <code class="docutils literal notranslate"><span class="pre">BatteryCell</span></code>, <code class="docutils literal notranslate"><span class="pre">CylindricalBattery</span></code>, <code class="docutils literal notranslate"><span class="pre">LithiumIonBattery</span></code></p></li>
@@ -607,7 +607,7 @@
 <p><code class="docutils literal notranslate"><span class="pre">domain-battery</span></code> should contain terms that are domain concepts even if BattINFO is the first consumer.</p>
 </section>
 <section id="battinfo">
-<h3>3.2 BattINFO<a class="headerlink" href="#battinfo" title="Link to this heading">#</a></h3>
+<span id="32-battinfo"></span><h3>3.2 BattINFO<a class="headerlink" href="#battinfo" title="Link to this heading">#</a></h3>
 <p>BattINFO is responsible for the application layer:</p>
 <ul class="simple">
 <li><p>the normative human JSON contract</p></li>
@@ -620,7 +620,7 @@
 <p>BattINFO should only define terms that do not belong in the reusable domain ontology.</p>
 </section>
 <section id="bdf">
-<h3>3.3 BDF<a class="headerlink" href="#bdf" title="Link to this heading">#</a></h3>
+<span id="33-bdf"></span><h3>3.3 BDF<a class="headerlink" href="#bdf" title="Link to this heading">#</a></h3>
 <p>BDF should not define an independent battery metadata contract.</p>
 <p>BDF should consume:</p>
 <ul class="simple">
@@ -631,7 +631,7 @@
 </section>
 </section>
 <section id="target-battinfo-layout">
-<h2>4. Target BattINFO Layout<a class="headerlink" href="#target-battinfo-layout" title="Link to this heading">#</a></h2>
+<span id="4-target-battinfo-layout"></span><h2>4. Target BattINFO Layout<a class="headerlink" href="#target-battinfo-layout" title="Link to this heading">#</a></h2>
 <p>Target BattINFO layout:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">battinfo.ttl</span></code></p>
@@ -686,7 +686,7 @@
 </ul>
 </section>
 <section id="what-goes-in-domain-battery-vs-battinfo-ttl">
-<h2>5. What Goes In <code class="docutils literal notranslate"><span class="pre">domain-battery</span></code> vs <code class="docutils literal notranslate"><span class="pre">battinfo.ttl</span></code><a class="headerlink" href="#what-goes-in-domain-battery-vs-battinfo-ttl" title="Link to this heading">#</a></h2>
+<span id="5-what-goes-in-domain-battery-vs-battinfottl"></span><h2>5. What Goes In <code class="docutils literal notranslate"><span class="pre">domain-battery</span></code> vs <code class="docutils literal notranslate"><span class="pre">battinfo.ttl</span></code><a class="headerlink" href="#what-goes-in-domain-battery-vs-battinfo-ttl" title="Link to this heading">#</a></h2>
 <p>Put a term in <code class="docutils literal notranslate"><span class="pre">domain-battery</span></code> if it is:</p>
 <ul class="simple">
 <li><p>a real battery-domain concept</p></li>
@@ -724,7 +724,7 @@
 </ul>
 </section>
 <section id="battinfo-profile-design">
-<h2>6. BattINFO Profile Design<a class="headerlink" href="#battinfo-profile-design" title="Link to this heading">#</a></h2>
+<span id="6-battinfo-profile-design"></span><h2>6. BattINFO Profile Design<a class="headerlink" href="#battinfo-profile-design" title="Link to this heading">#</a></h2>
 <p>The BattINFO cell descriptor profile should be the operational contract layer between ontology and human JSON.</p>
 <p>It should define:</p>
 <ul class="simple">
@@ -740,7 +740,7 @@
 <p>The profile is the place where semantic constraints become a human-facing contract.</p>
 </section>
 <section id="generated-artifacts">
-<h2>7. Generated Artifacts<a class="headerlink" href="#generated-artifacts" title="Link to this heading">#</a></h2>
+<span id="7-generated-artifacts"></span><h2>7. Generated Artifacts<a class="headerlink" href="#generated-artifacts" title="Link to this heading">#</a></h2>
 <p>The following artifacts should be generated or derived from the profile layer wherever practical:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">assets/schemas/cell-descriptor.schema.json</span></code></p></li>
@@ -753,7 +753,7 @@
 <p>Generated artifacts must not become hand-maintained semantic sources of truth.</p>
 </section>
 <section id="mapping-strategy">
-<h2>8. Mapping Strategy<a class="headerlink" href="#mapping-strategy" title="Link to this heading">#</a></h2>
+<span id="8-mapping-strategy"></span><h2>8. Mapping Strategy<a class="headerlink" href="#mapping-strategy" title="Link to this heading">#</a></h2>
 <p>Mapping behavior should be data-driven.</p>
 <p>Use normative mapping tables for:</p>
 <ul class="simple">
@@ -780,7 +780,7 @@
 </ul>
 </section>
 <section id="validation-stack">
-<h2>9. Validation Stack<a class="headerlink" href="#validation-stack" title="Link to this heading">#</a></h2>
+<span id="9-validation-stack"></span><h2>9. Validation Stack<a class="headerlink" href="#validation-stack" title="Link to this heading">#</a></h2>
 <p>Validation should happen at three layers:</p>
 <ol class="arabic simple">
 <li><p>JSON shape validation</p>
@@ -805,7 +805,7 @@
 <p>This prevents JSON shape correctness from being mistaken for semantic correctness.</p>
 </section>
 <section id="extension-policy">
-<h2>10. Extension Policy<a class="headerlink" href="#extension-policy" title="Link to this heading">#</a></h2>
+<span id="10-extension-policy"></span><h2>10. Extension Policy<a class="headerlink" href="#extension-policy" title="Link to this heading">#</a></h2>
 <p>BattINFO extensions are allowed, but they must be explicit and minimal.</p>
 <p>Rules:</p>
 <ul class="simple">
@@ -823,7 +823,7 @@
 </ul>
 </section>
 <section id="change-workflow">
-<h2>11. Change Workflow<a class="headerlink" href="#change-workflow" title="Link to this heading">#</a></h2>
+<span id="11-change-workflow"></span><h2>11. Change Workflow<a class="headerlink" href="#change-workflow" title="Link to this heading">#</a></h2>
 <p>Recommended workflow for semantic changes:</p>
 <ol class="arabic simple">
 <li><p>Decide whether the concept belongs in <code class="docutils literal notranslate"><span class="pre">domain-battery</span></code> or <code class="docutils literal notranslate"><span class="pre">battinfo.ttl</span></code></p></li>
@@ -836,7 +836,7 @@
 <p>The reverse workflow is not allowed. Do not start with ad hoc code or schema edits and retrofit ontology meaning later.</p>
 </section>
 <section id="immediate-implementation-plan">
-<h2>12. Immediate Implementation Plan<a class="headerlink" href="#immediate-implementation-plan" title="Link to this heading">#</a></h2>
+<span id="12-immediate-implementation-plan"></span><h2>12. Immediate Implementation Plan<a class="headerlink" href="#immediate-implementation-plan" title="Link to this heading">#</a></h2>
 <p>Recommended next implementation sequence:</p>
 <ol class="arabic simple">
 <li><p>Create <code class="docutils literal notranslate"><span class="pre">battinfo.ttl</span></code></p>
@@ -875,7 +875,7 @@
 </ol>
 </section>
 <section id="target-end-state">
-<h2>13. Target End State<a class="headerlink" href="#target-end-state" title="Link to this heading">#</a></h2>
+<span id="13-target-end-state"></span><h2>13. Target End State<a class="headerlink" href="#target-end-state" title="Link to this heading">#</a></h2>
 <p>The target end state is:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">domain-battery</span></code> defines the semantics</p></li>
@@ -970,8 +970,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">

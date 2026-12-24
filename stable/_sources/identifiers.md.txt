@@ -34,6 +34,8 @@ is displayed in four dash-separated groups (`pge5-wer6-2q82-v9k0`); the first
 six characters form the `short_id` used in filenames and for matching data
 files to cells (`ws.add("test", datasets="glob")`).
 
+A uid is the SHA-256 digest of the record's identity seed, cut to 80 bits and written in that alphabet, as section 5.1 of the identifier policy says. The <a href="_static/identifier-test-vectors.json">identifier test vectors</a> give cell-spec seeds with the uids BattINFO mints from them, to check another implementation against.
+
 ## Namespaces
 
 | Namespace | Record type(s) |

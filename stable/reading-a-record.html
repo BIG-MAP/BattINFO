@@ -26,34 +26,34 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="_static/documentation_options.js?v=5929fcd5"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=f281be69"></script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'reading-a-record';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -547,7 +547,7 @@
                 <article class="bd-article">
                   
   <section id="anatomy-of-a-published-battinfo-record-battinfo-json">
-<h1>Anatomy of a published BattINFO record (<code class="docutils literal notranslate"><span class="pre">battinfo.json</span></code>)<a class="headerlink" href="#anatomy-of-a-published-battinfo-record-battinfo-json" title="Link to this heading">#</a></h1>
+<span id="anatomy-of-a-published-battinfo-record-battinfojson"></span><h1>Anatomy of a published BattINFO record (<code class="docutils literal notranslate"><span class="pre">battinfo.json</span></code>)<a class="headerlink" href="#anatomy-of-a-published-battinfo-record-battinfo-json" title="Link to this heading">#</a></h1>
 <p>A published record is a single JSON-LD document: an inlined <code class="docutils literal notranslate"><span class="pre">&#64;context</span></code> plus a <code class="docutils literal notranslate"><span class="pre">&#64;graph</span></code>
 of typed nodes. It is designed so a consumer fluent in <strong>any one</strong> of schema.org, DCAT,
 PROV, EMMO, or DQV/EARL can traverse it end-to-end. This page maps the vocabularies,
@@ -648,7 +648,7 @@ Registry IRI resolution (<code class="docutils literal notranslate"><span class=
 handled by the BattINFO registry deployment. What a record’s IRI serves today is the record body expanded with the records context, not the graph this page describes; see the <a class="reference internal" href="scope.html#known-limitations-in-0-8-0"><span class="std std-ref">known limitations</span></a>.</p>
 </section>
 <section id="round-trip-fidelity-ws-import">
-<h2>Round-trip fidelity (<code class="docutils literal notranslate"><span class="pre">ws.import_</span></code>)<a class="headerlink" href="#round-trip-fidelity-ws-import" title="Link to this heading">#</a></h2>
+<span id="round-trip-fidelity-wsimport_"></span><h2>Round-trip fidelity (<code class="docutils literal notranslate"><span class="pre">ws.import_</span></code>)<a class="headerlink" href="#round-trip-fidelity-ws-import" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">import_()</span></code> reconstructs the <strong>structural core</strong> — cell specs, cell instances, tests
 (kind, protocol name, instrument), datasets and distributions — losslessly.
 Every record keeps the IRI it was published under, and a test that produced several data files comes back as one test with one dataset per file. A dataset that several tests list as an output comes back once, related to each of them.</p>
@@ -658,7 +658,7 @@ deviations), the catalog’s creators/publisher/keywords/version, the structured
 conditions, and test spec records (a test keeps its protocol name, not its link to the spec). Treat <code class="docutils literal notranslate"><span class="pre">battinfo.bundle.json</span></code> (the <code class="docutils literal notranslate"><span class="pre">ZenodoCellRecord</span></code>) as the lossless
 round-trip artifact; <code class="docutils literal notranslate"><span class="pre">battinfo.json</span></code> is the semantic-web view. (Closing this gap is a
 tracked enhancement.)</p>
-<p>A cell spec’s format, chemistry, IEC code and cell configuration come back from the classes of its described battery, and its electrode bases from the classes of its electrode nodes. The chemistry is the first class the chemistry vocabulary names, which is the declared chemistry’s. A deposit written before 0.8.0 also carries classes its electrode bases added whatever the chemistry, such as <code class="docutils literal notranslate"><span class="pre">LithiumManganeseDioxideBattery</span></code> on an alkaline cell, and those are not read as its chemistry. A specific NMC grade comes back as <code class="docutils literal notranslate"><span class="pre">nmc</span></code>, since all grades share one electrode class. A property’s bounds come back as <code class="docutils literal notranslate"><span class="pre">min_value</span></code> and <code class="docutils literal notranslate"><span class="pre">max_value</span></code>, and a percent unit as <code class="docutils literal notranslate"><span class="pre">wt%</span></code> or <code class="docutils literal notranslate"><span class="pre">vol%</span></code> when its node carries <code class="docutils literal notranslate"><span class="pre">WeightPercent</span></code> or <code class="docutils literal notranslate"><span class="pre">VolumePercent</span></code>. A chemistry written as free text names no class, so it cannot come back: when the class read in its place contradicts the negative electrode, the import prints a warning and the strict save refuses the record until the chemistry is set.</p>
+<p>A cell spec’s format, chemistry, IEC code and cell configuration come back from the classes of its described battery, and its electrode bases from the classes of its electrode nodes. The chemistry is the first class the chemistry vocabulary names, which is the declared chemistry’s. A deposit written before 0.8.0 also carries classes its electrode bases added whatever the chemistry, such as <code class="docutils literal notranslate"><span class="pre">LithiumManganeseDioxideBattery</span></code> on an alkaline cell, and those are not read as its chemistry. A specific NMC grade comes back as <code class="docutils literal notranslate"><span class="pre">nmc</span></code>, since all grades share one electrode class. A property’s bounds come back as <code class="docutils literal notranslate"><span class="pre">min_value</span></code> and <code class="docutils literal notranslate"><span class="pre">max_value</span></code>, and a percent unit as <code class="docutils literal notranslate"><span class="pre">wt%</span></code> or <code class="docutils literal notranslate"><span class="pre">vol%</span></code> when its node carries <code class="docutils literal notranslate"><span class="pre">WeightPercent</span></code> or <code class="docutils literal notranslate"><span class="pre">VolumePercent</span></code>. A chemistry written as free text names no class and comes back from the cell spec’s <code class="docutils literal notranslate"><span class="pre">schema:additionalProperty</span></code> with the <code class="docutils literal notranslate"><span class="pre">schema:propertyID</span></code> <code class="docutils literal notranslate"><span class="pre">chemistry</span></code>. A deposit written by 0.8.2 or earlier does not have that text: when the class read in its place contradicts the negative electrode, the import prints a warning and the strict save refuses the record until the chemistry is set.</p>
 <p>A test whose cell the deposit only points at (a “defined elsewhere” stub for a cell published in the registry) is not imported, nor are its datasets. They are listed under <code class="docutils literal notranslate"><span class="pre">skipped</span></code> in the counts <code class="docutils literal notranslate"><span class="pre">import_()</span></code> returns, each with its cell and the reason, and the counts of tests and datasets say how many were imported.</p>
 <p>The document may come from anyone, so <code class="docutils literal notranslate"><span class="pre">import_()</span></code> keeps only http(s) download URLs. A distribution whose download URL is a <code class="docutils literal notranslate"><span class="pre">file:</span></code> URL or a path, on this computer or another one, is left out with a warning, and a later <code class="docutils literal notranslate"><span class="pre">ws.zenodo()</span></code> of the workspace never reads a file the document named. A dataset left without a file keeps the http(s) page the deposit gives it as its <code class="docutils literal notranslate"><span class="pre">access_url</span></code>, and its notes say which URL was left out. A Zenodo token passed as <code class="docutils literal notranslate"><span class="pre">token=</span></code> goes only over https to the Zenodo host, never to another host and never on a redirect.</p>
 </section>
@@ -733,8 +733,8 @@ tracked enhancement.)</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">

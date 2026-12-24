@@ -340,7 +340,7 @@
       "  test        1C cycle life, cell A001             [created]  .battinfo\\records\\test\\test-m5hs-nwxh-znk0-rmpg.json\n",
       "  dataset     1C cycle life, cell A001 data        [created]  .battinfo\\records\\dataset\\dataset-yhrn-nttt-28da-vq24.json\n",
       "\n",
-      "  Next: ws.list(verbose=True) to inspect, or ws.publish() to publish.\n",
+      "  Next: ws.export() to write the JSON-LD, ws.list(verbose=True) to inspect, or ws.publish() to publish.\n",
       "\n",
       "  cell-instance/cell-4czq-jph8-m6bw-6wae.json\n",
       "  cell-instance/cell-jsv8-svfk-kfd5-njgh.json\n",
@@ -498,7 +498,7 @@
     "`ws.publish()` submits the records to the registry review queue (staged — a\n",
     "curator promotes them to the public index); `zenodo=True` archives the data\n",
     "with a citable DOI first. Both need credentials, so this cell is a guarded\n",
-    "no-op without them. (Publishing goes to the Battery Genome registry at battery-genome.org; during the soft launch, API keys are granted by the registry operators — there is no self-service key page yet.) The cell asks the workspace with `ws.has_credential(...)`, which looks where the workspace itself looks: a `ws.login()` in this session, the environment, then `.battinfo/credentials`."
+    "no-op without them. (Publishing goes to the Battery Genome registry at battery-genome.org. Registry publishing is by invitation during the soft launch. A Zenodo deposit needs no registry key.) The cell asks the workspace with `ws.has_credential(...)`, which looks where the workspace itself looks: a `ws.login()` in this session, the environment, then `.battinfo/credentials`."
    ]
   },
   {

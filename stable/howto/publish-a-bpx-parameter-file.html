@@ -26,34 +26,34 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../_static/documentation_options.js?v=5929fcd5"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'howto/publish-a-bpx-parameter-file';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -562,7 +562,7 @@
 <p>A <a class="reference external" href="https://github.com/FaradayInstitution/BPX">BPX</a> file is a battery-model parameter set in the JSON format the PyBaMM project defined. In BattINFO one BPX file becomes one parameter-set record. The record holds every value of the file as claims grouped by part (cell, each electrode’s material and build, separator, electrolyte, state), carries the file itself, and gets an IRI derived from the file’s parameters. Anyone can then hand that IRI to a solver and run exactly those parameters, and search finds the file’s graphite claims next to every other source’s.</p>
 <p>This page imports a small file, links it to its cell, attaches the file and publishes the record through a workspace. The last sections cover corrections, who owns an IRI, and how a reader gets from the IRI to a PyBaMM simulation.</p>
 <section id="read-the-file">
-<h2>1. Read the file<a class="headerlink" href="#read-the-file" title="Link to this heading">#</a></h2>
+<span id="1-read-the-file"></span><h2>1. Read the file<a class="headerlink" href="#read-the-file" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">from_bpx_parameters</span></code> reads the file and says what it holds. The example writes a small partial file so the page runs offline; pass the path of your own file instead.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -608,7 +608,7 @@
 <p>A transport value of zero or less (an ionic conductivity, a diffusivity, a transference number) cannot drive a physics model, and in published files it usually marks a placeholder for a model kept elsewhere, such as in <code class="docutils literal notranslate"><span class="pre">User-defined</span></code>. Such a value is read as the file states it, so the record still says exactly what the file says, and a warning names its BPX path and value. The claim gets no provenance class, and validating the record warns about it every time (<code class="docutils literal notranslate"><span class="pre">semantic.parameter_transport_not_positive</span></code>).</p>
 </section>
 <section id="say-which-cell-the-file-describes">
-<h2>2. Say which cell the file describes<a class="headerlink" href="#say-which-cell-the-file-describes" title="Link to this heading">#</a></h2>
+<span id="2-say-which-cell-the-file-describes"></span><h2>2. Say which cell the file describes<a class="headerlink" href="#say-which-cell-the-file-describes" title="Link to this heading">#</a></h2>
 <p>BattINFO never guesses the cell. Pass exactly one link:</p>
 <ul class="simple">
 <li><p>The cell is in the genome: <code class="docutils literal notranslate"><span class="pre">cell_spec_id=</span></code> its cell spec IRI, or <code class="docutils literal notranslate"><span class="pre">cell_instance_id=</span></code> the one physical cell a fit was made on. Search first (<code class="docutils literal notranslate"><span class="pre">ws.search(...)</span></code>, or <a class="reference internal" href="find-existing-records.html"><span class="std std-doc">Find existing records</span></a>).</p></li>
@@ -640,7 +640,7 @@
 <p>Each claim can say how its value was obtained. BPX does not say, so the claims of the <code class="docutils literal notranslate"><span class="pre">cell</span></code> and <code class="docutils literal notranslate"><span class="pre">state</span></code> parts get no provenance class: a file’s capacity, cut-offs, geometry and temperatures may be datasheet values or conventions as easily as fits. The material, electrode, separator and electrolyte claims are marked <code class="docutils literal notranslate"><span class="pre">fitted</span></code> (<code class="docutils literal notranslate"><span class="pre">default_provenance_class=</span></code> changes that), except a zero or negative transport placeholder, which gets no class either. If you know where a part’s values came from, say so by part name, for example <code class="docutils literal notranslate"><span class="pre">provenance_classes={&quot;cell&quot;:</span> <span class="pre">&quot;measured&quot;}</span></code>.</p>
 </section>
 <section id="put-the-file-where-a-solver-can-fetch-it">
-<h2>3. Put the file where a solver can fetch it<a class="headerlink" href="#put-the-file-where-a-solver-can-fetch-it" title="Link to this heading">#</a></h2>
+<span id="3-put-the-file-where-a-solver-can-fetch-it"></span><h2>3. Put the file where a solver can fetch it<a class="headerlink" href="#put-the-file-where-a-solver-can-fetch-it" title="Link to this heading">#</a></h2>
 <p>The record points at the file’s exact bytes, with their SHA-256, at an https URL whose content never changes. There are two ways to get such a URL today:</p>
 <ul class="simple">
 <li><p>The registry’s artifact store. Uploads are run by a registry operator for now (<code class="docutils literal notranslate"><span class="pre">scripts/publish_artifact_release.py</span></code> in battinfo-registry). The files land under <code class="docutils literal notranslate"><span class="pre">parameter-sets/&lt;uid&gt;/v1/&lt;file</span> <span class="pre">name&gt;</span></code>, which is why <code class="docutils literal notranslate"><span class="pre">result.file_uid()</span></code> is useful before the record exists.</p></li>
@@ -684,7 +684,7 @@
 </section>
 </section>
 <section id="build-the-record-and-publish-it">
-<h2>4. Build the record and publish it<a class="headerlink" href="#build-the-record-and-publish-it" title="Link to this heading">#</a></h2>
+<span id="4-build-the-record-and-publish-it"></span><h2>4. Build the record and publish it<a class="headerlink" href="#build-the-record-and-publish-it" title="Link to this heading">#</a></h2>
 <p>The record goes into a workspace like any other: <code class="docutils literal notranslate"><span class="pre">ws.add(&quot;parameter_set&quot;,</span> <span class="pre">record=...)</span></code> queues it, <code class="docutils literal notranslate"><span class="pre">ws.save()</span></code> validates and writes it, and <code class="docutils literal notranslate"><span class="pre">ws.submit()</span></code> sends what the last save wrote to the registry’s review queue.</p>
 <p><code class="docutils literal notranslate"><span class="pre">ws.submit()</span></code> validates every record under the <code class="docutils literal notranslate"><span class="pre">publisher</span></code> policy before it contacts the registry, and that policy requires the file. A record without its source saves for local work (the default policy says nothing, <code class="docutils literal notranslate"><span class="pre">strict</span></code> warns) but is refused at submission, and nothing is sent. The credentials below are placeholders that are never used, because the check comes first:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">battinfo.ws</span><span class="w"> </span><span class="kn">import</span> <span class="n">SubmitError</span>
@@ -749,7 +749,7 @@
 <p>Do not move the old uid to <code class="docutils literal notranslate"><span class="pre">dataset/</span></code> by editing the IRI. A uid is never reused, not even under another namespace, so a <code class="docutils literal notranslate"><span class="pre">dataset/</span></code> record that keeps the uid it had under <code class="docutils literal notranslate"><span class="pre">spec/</span></code> is refused under every policy, whether or not it names the old record in <code class="docutils literal notranslate"><span class="pre">supersedes</span></code>. Once both records sit in a workspace, <code class="docutils literal notranslate"><span class="pre">query_parameter_sets</span></code> and <code class="docutils literal notranslate"><span class="pre">collate_claims</span></code> return the new one only, and <code class="docutils literal notranslate"><span class="pre">ws.zenodo()</span></code> deposits the new one and leaves the old one out, saying so. You can keep the old file; there is no need to delete it.</p>
 </section>
 <section id="who-owns-a-file-s-iri">
-<h2>Who owns a file’s IRI<a class="headerlink" href="#who-owns-a-file-s-iri" title="Link to this heading">#</a></h2>
+<span id="who-owns-a-files-iri"></span><h2>Who owns a file’s IRI<a class="headerlink" href="#who-owns-a-file-s-iri" title="Link to this heading">#</a></h2>
 <p>The first publisher to submit a file owns its IRI. Another publisher submitting the same parameters, in any formatting, is refused. The owner can publish new versions of the record (a corrected cell link or material name, say), but the source file stays the one first given: a new version keeps the same source checksum. Values that differ only beyond double precision (<code class="docutils literal notranslate"><span class="pre">0.1000000000000000001</span></code> and <code class="docutils literal notranslate"><span class="pre">0.1</span></code>) are the same number in JSON, so they share an IRI.</p>
 </section>
 <section id="from-the-iri-to-pybamm">
@@ -845,8 +845,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">

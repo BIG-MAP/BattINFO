@@ -168,7 +168,7 @@ record = dataset.to_record()
   "provenance": {
     "source_type": "measurement",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.2"
+    "battinfo_version": "0.8.3"
   }
 }
 ```
@@ -275,7 +275,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "measurement",
-    "prov:generatedAtTime": "2025-06-15T15:06:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-06-15T15:06:40Z"
+    }
   }
 }
 ```
@@ -339,7 +342,7 @@ record = collection.to_record()
   "provenance": {
     "source_type": "catalog",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.2"
+    "battinfo_version": "0.8.3"
   }
 }
 ```
@@ -368,7 +371,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "catalog",
-    "prov:generatedAtTime": "2025-06-15T15:06:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-06-15T15:06:40Z"
+    }
   }
 }
 ```
@@ -433,8 +439,14 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcat:accessURL": {
     "@id": "https://example.org/dataset/nns1-gh5p-v5n1-td17"
   },
-  "dcterms:created": "2026-06-18T08:54:36Z",
-  "dcterms:modified": "2026-06-18T08:54:36Z",
+  "dcterms:created": {
+    "@type": "xsd:dateTime",
+    "@value": "2026-06-18T08:54:36Z"
+  },
+  "dcterms:modified": {
+    "@type": "xsd:dateTime",
+    "@value": "2026-06-18T08:54:36Z"
+  },
   "schema:measurementTechnique": [
     "cycling"
   ],
@@ -474,6 +486,9 @@ Emitted by `record_to_jsonld`, hosted-context mode.
       "dcat:downloadURL": {
         "@id": "https://example.org/files/nns1/cell-01.bdf.parquet"
       },
+      "schema:archivedAt": {
+        "@id": "https://example.org/archive/nns1/files.zip#cell-01.bdf.parquet"
+      },
       "dcat:mediaType": "application/vnd.apache.parquet",
       "spdx:checksum": {
         "@type": "spdx:Checksum",
@@ -489,6 +504,9 @@ Emitted by `record_to_jsonld`, hosted-context mode.
       "schema:description": "Raw Neware export, exactly as the cycler wrote it.",
       "dcat:downloadURL": {
         "@id": "https://example.org/files/nns1/cell-01.ndax"
+      },
+      "schema:archivedAt": {
+        "@id": "https://example.org/archive/nns1/files.zip#cell-01.ndax"
       },
       "dcat:mediaType": "application/octet-stream",
       "spdx:checksum": {
@@ -536,7 +554,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "measurement",
-    "prov:generatedAtTime": "2026-06-18T08:54:36+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T08:54:36Z"
+    }
   }
 }
 ```
@@ -589,12 +610,21 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcat:accessURL": {
     "@id": "https://example.org/dataset/c0hn-8mvq-3wtd-5xkp"
   },
-  "dcterms:created": "2026-06-18T08:54:36Z",
-  "dcterms:modified": "2026-06-18T08:54:36Z",
+  "dcterms:created": {
+    "@type": "xsd:dateTime",
+    "@value": "2026-06-18T08:54:36Z"
+  },
+  "dcterms:modified": {
+    "@type": "xsd:dateTime",
+    "@value": "2026-06-18T08:54:36Z"
+  },
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "catalog",
-    "prov:generatedAtTime": "2026-06-18T08:54:36+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T08:54:36Z"
+    }
   }
 }
 ```
@@ -644,8 +674,14 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcat:accessURL": {
     "@id": "https://example.org/dataset/nxv4-ecrt-9wnm-a2yt"
   },
-  "dcterms:created": "2026-06-18T10:27:48Z",
-  "dcterms:modified": "2026-06-18T10:27:48Z",
+  "dcterms:created": {
+    "@type": "xsd:dateTime",
+    "@value": "2026-06-18T10:27:48Z"
+  },
+  "dcterms:modified": {
+    "@type": "xsd:dateTime",
+    "@value": "2026-06-18T10:27:48Z"
+  },
   "schema:measurementTechnique": [
     "X-ray diffraction"
   ],
@@ -672,7 +708,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "measurement",
-    "prov:generatedAtTime": "2026-06-18T10:27:48+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T10:27:48Z"
+    }
   }
 }
 ```
@@ -688,7 +727,7 @@ Generated from the packaged JSON Schemas — the same files `battinfo validate` 
 
 ### dataset fields
 
-Schema: [`dataset.schema.json`](https://w3id.org/battinfo/schema/dataset.schema.json) · required at top level: `schema_version`, `dataset`, `provenance`
+Schema: [`v2/dataset.schema.json`](https://w3id.org/battinfo/schema/v2/dataset.schema.json) · required at top level: `schema_version`, `dataset`, `provenance`
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -733,6 +772,8 @@ Schema: [`dataset.schema.json`](https://w3id.org/battinfo/schema/dataset.schema.
 **The record is the semantic layer over the files.** Distributions carry the download URL, media type, byte size, and checksum verbatim from where the data is published — one `distributions[]` entry per file, with `role` separating the processed time series from the raw cycler export; `variable_measured` and the measurement technique say what is inside without moving it.
 
 **The table schema travels with the record.** `main_entity` documents the tabular file itself as a CSVW table: each column's name, datatype, and unit, plus an optional `same_as` linking a column to the property IRI it realizes. It emits as `schema:mainEntity` → `csvw:Table` → `csvw:tableSchema` in both the record JSON-LD and the publication graph, so a consumer can bind columns to semantics before downloading a byte. `variable_measured` stays the discovery-level summary (what was measured); the table schema is the file-level contract (which column holds it).
+
+**Every file downloads on its own.** A distribution's `content_url` is the file itself, never an archive that holds it, so one file of a dataset can be fetched without the rest. A deposit that zips its files, as a Zenodo record with more files than its default limit does, holds them inside the archive, and `archived_at` (`schema:archivedAt`, in version 2 of the dataset schema) names the copy there by the archive's URL with the file's name in the archive as the fragment. Both hold the same bytes, so one checksum holds for both. A `content_url` that downloads a zip, tar, 7z or rar archive, or points into another download with a fragment, gets `semantic.file_url_is_archive`, an error under the publisher policy that `ws.submit()` applies and a warning under the others.
 
 **Self-reference has exactly three honest slots.** A dataset's own archive DOI belongs in `access_url` (where the file lives), `same_as` (the archived representation of this same dataset), and a citation typed `kind: "dataset"` (how the registry derives the DOI) — never in a plain provenance citation, which means "a paper this record supports" and would make the dataset cite itself as its own literature.
 

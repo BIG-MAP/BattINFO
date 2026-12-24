@@ -26,34 +26,34 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/autodoc_pydantic.css" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/tokens.css?v=ff8d36bc" />
     <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=2911d74e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="_static/documentation_options.js?v=5929fcd5"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=f281be69"></script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'identifiers';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://big-map.github.io/BattINFO/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.8.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -547,7 +547,7 @@
                 <article class="bd-article">
                   
   <section id="identifiers-purls">
-<h1>Identifiers &amp; PURLs<a class="headerlink" href="#identifiers-purls" title="Link to this heading">#</a></h1>
+<span id="identifiers--purls"></span><h1>Identifiers &amp; PURLs<a class="headerlink" href="#identifiers-purls" title="Link to this heading">#</a></h1>
 <p>Every BattINFO record has one canonical identifier — an IRI of the form:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>https://w3id.org/battinfo/id/1001/&lt;namespace&gt;/&lt;uid&gt;
 └──────┬───────┘ └──┬───┘ └──┬──┘ └────┬────┘ └─┬─┘
@@ -578,6 +578,7 @@ being read aloud, handwritten on a cell wrapper, or retyped from a photo. It
 is displayed in four dash-separated groups (<code class="docutils literal notranslate"><span class="pre">pge5-wer6-2q82-v9k0</span></code>); the first
 six characters form the <code class="docutils literal notranslate"><span class="pre">short_id</span></code> used in filenames and for matching data
 files to cells (<code class="docutils literal notranslate"><span class="pre">ws.add(&quot;test&quot;,</span> <span class="pre">datasets=&quot;glob&quot;)</span></code>).</p>
+<p>A uid is the SHA-256 digest of the record’s identity seed, cut to 80 bits and written in that alphabet, as section 5.1 of the identifier policy says. The <a href="_static/identifier-test-vectors.json">identifier test vectors</a> give cell-spec seeds with the uids BattINFO mints from them, to check another implementation against.</p>
 </section>
 <section id="namespaces">
 <h2>Namespaces<a class="headerlink" href="#namespaces" title="Link to this heading">#</a></h2>
@@ -625,7 +626,7 @@ keep resolving forever — anything ever minted stays dereferenceable.</p></li>
 <p>Publishers define their own terms under <code class="docutils literal notranslate"><span class="pre">https://w3id.org/battinfo/def/{prefix}/</span></code>, where the prefix is their number in the <a class="reference external" href="https://github.com/BIG-MAP/BattINFO/blob/main/src/battinfo/data/namespace/prefixes.json">prefix register</a>. Each vocabulary is kept in the <a class="reference external" href="https://github.com/BIG-MAP/BattINFO/tree/main/def"><code class="docutils literal notranslate"><span class="pre">def/</span></code> folder</a> of the repository, released by pull request, and served with a page for each release at <a class="reference external" href="https://big-map.github.io/BattINFO/def/">big-map.github.io/BattINFO/def/</a>. The rules for adding a vocabulary or a release are in <a class="reference external" href="https://github.com/BIG-MAP/BattINFO/blob/main/def/README.md">def/README.md</a>, and section 6.6 of the identifier policy governs them.</p>
 </section>
 <section id="why-w3id-org-the-purl-layer">
-<h2>Why w3id.org (the PURL layer)<a class="headerlink" href="#why-w3id-org-the-purl-layer" title="Link to this heading">#</a></h2>
+<span id="why-w3idorg-the-purl-layer"></span><h2>Why w3id.org (the PURL layer)<a class="headerlink" href="#why-w3id-org-the-purl-layer" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">w3id.org</span></code> is the W3C Permanent Identifier Community Group’s redirect
 service: a community-maintained, permanently-hosted layer of indirection.
 The <code class="docutils literal notranslate"><span class="pre">https://w3id.org/battinfo/...</span></code> IRIs redirect to wherever the registry
@@ -736,8 +737,8 @@ omit them; saving canonizes them.</p></li>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">

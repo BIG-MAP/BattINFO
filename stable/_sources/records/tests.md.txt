@@ -55,7 +55,7 @@ record = protocol.to_record()
   "provenance": {
     "source_type": "manual",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.2"
+    "battinfo_version": "0.8.3"
   },
   "method": [
     {
@@ -288,7 +288,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2025-06-15T15:06:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-06-15T15:06:40Z"
+    }
   }
 }
 ```
@@ -367,7 +370,7 @@ record = test.to_record()
   "provenance": {
     "source_type": "measurement",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.2"
+    "battinfo_version": "0.8.3"
   }
 }
 ```
@@ -381,6 +384,7 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": [
     "BatteryTest",
+    "CyclingTest",
     "schema:Action",
     "prov:Activity"
   ],
@@ -396,6 +400,11 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:conformsTo": {
     "@id": "https://w3id.org/battinfo/spec/kxwy-5f5f-f682-hhch"
   },
+  "prov:startedAtTime": {
+    "@type": "xsd:dateTime",
+    "@value": "2025-06-15T15:06:40Z"
+  },
+  "schema:startTime": "2025-06-15T15:06:40Z",
   "schema:additionalProperty": [
     {
       "@type": "schema:PropertyValue",
@@ -419,7 +428,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "measurement",
-    "prov:generatedAtTime": "2025-06-15T15:06:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-06-15T15:06:40Z"
+    }
   }
 }
 ```
@@ -556,7 +568,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-03-18T05:20:00+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-03-18T05:20:00Z"
+    }
   }
 }
 ```
@@ -699,7 +714,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-06-18T10:24:04+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T10:24:04Z"
+    }
   }
 }
 ```
@@ -1485,7 +1503,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2025-05-03T00:00:00+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-05-03T00:00:00Z"
+    }
   }
 }
 ```
@@ -1695,7 +1716,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-06-18T10:24:04+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T10:24:04Z"
+    }
   }
 }
 ```
@@ -2799,7 +2823,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2025-05-03T00:00:00+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-05-03T00:00:00Z"
+    }
   }
 }
 ```
@@ -2840,7 +2867,8 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "@context": "https://w3id.org/battinfo/context/records/v1.json",
   "@type": [
     "prov:Plan",
-    "schema:HowTo"
+    "schema:HowTo",
+    "DirectCurrentInternalResistance"
   ],
   "@id": "https://w3id.org/battinfo/spec/ev9g-3eje-xfg8-n19f",
   "schema:name": "DCIR — 10 s Pulse Resistance at 50% SOC, 25 C",
@@ -2970,7 +2998,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-06-18T10:24:04+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T10:24:04Z"
+    }
   }
 }
 ```
@@ -3172,7 +3203,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2025-05-03T00:00:00+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-05-03T00:00:00Z"
+    }
   }
 }
 ```
@@ -3325,7 +3359,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2025-09-10T10:26:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-09-10T10:26:40Z"
+    }
   }
 }
 ```
@@ -3403,7 +3440,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-06-18T10:24:04+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T10:24:04Z"
+    }
   }
 }
 ```
@@ -3530,7 +3570,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2025-09-10T10:26:40+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2025-09-10T10:26:40Z"
+    }
   }
 }
 ```
@@ -3647,7 +3690,10 @@ Emitted by `record_to_jsonld`, hosted-context mode.
   "dcterms:source": {
     "@type": "prov:Entity",
     "dcterms:type": "manual",
-    "prov:generatedAtTime": "2026-06-18T10:24:04+00:00"
+    "prov:generatedAtTime": {
+      "@type": "xsd:dateTime",
+      "@value": "2026-06-18T10:24:04Z"
+    }
   }
 }
 ```
