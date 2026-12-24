@@ -258,18 +258,27 @@ def test_unmapped_value_messages_match_the_jsonld_export() -> None:
     assert described["hasNegativeElectrode"]["@type"] == "Electrode"
 
 
-def test_an_unmapped_format_gives_no_cell_class_in_the_jsonld() -> None:
+def _described_types(doc: dict) -> set[str]:
     from battinfo.transform.cell_spec_node import build_cell_spec_node
 
-    doc = _load_json("src/battinfo/data/examples/cell-spec/A123__ANR26650M1-B.json")
-    doc["cell_spec"]["cell_format"] = "cylinder"
-    assert "neither BatteryCell nor a format class" in _unmapped_warning("cell_format", "cylinder").message
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         types = build_cell_spec_node(doc)["isDescriptionFor"]["@type"]
-    types = {types} if isinstance(types, str) else set(types)
+    return {types} if isinstance(types, str) else set(types)
+
+
+def test_an_unmapped_format_gives_no_format_class_in_the_jsonld() -> None:
+    doc = _load_json("src/battinfo/data/examples/cell-spec/A123__ANR26650M1-B.json")
+    doc["cell_spec"]["cell_format"] = "cylinder"
+    message = _unmapped_warning("cell_format", "cylinder").message
+    assert "takes no format class from it" in message
+    assert "BatteryCell only when no other field gives it a class" in message
+    types = _described_types(doc)
     assert types
     assert not {"BatteryCell", "CylindricalBattery"} & types
+    # With no other field giving a class, the cell falls back to BatteryCell.
+    doc["cell_spec"]["chemistry"] = "mystery couple"
+    assert _described_types(doc) == {"BatteryCell"}
 
 
 def test_semantic_validation_flags_a_superseded_chemistry_label() -> None:

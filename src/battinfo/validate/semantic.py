@@ -706,7 +706,10 @@ _UNMAPPED_BASIS_CONSEQUENCE = (
     "The record keeps it as text; the JSON-LD export takes no specific electrode class and no battery class from it."
 )
 _UNMAPPED_JSONLD_CONSEQUENCE = {
-    "format": "The JSON-LD export takes no cell class from it, neither BatteryCell nor a format class.",
+    "format": (
+        "The JSON-LD export takes no format class from it. battinfo.record_to_jsonld types the cell "
+        "BatteryCell only when no other field gives it a class."
+    ),
     "chemistry": (
         "The JSON-LD export carries it as text only (a schema:PropertyValue with propertyID "
         "'chemistry') and takes no battery class from it."
@@ -720,8 +723,10 @@ _UNMAPPED_JSONLD_CONSEQUENCE = {
 # 'nmc111', 'Li-Co' not 'li-cuo'). A slip equals a label once case and these
 # separators are ignored, swaps two adjacent letters of it, or drops or adds one
 # letter of a label with at least this many letters. Digits and separators do not
-# count, so one letter of an element symbol is never the slip. A replaced
-# character or a changed digit never qualifies.
+# count, so a short couple label ('li-cuo', 'na-ion', 'zn-hgo') gets no one-letter
+# suggestion; a label with six letters or more ('li-socl2', 'fe-flow',
+# 'zn-br-flow') still does. A replaced character or a changed digit never
+# qualifies.
 _SUGGESTION_SEPARATORS = re.compile(r"[\s_,/-]+")
 _SUGGESTION_MIN_LETTERS_FOR_ONE_LETTER = 6
 
