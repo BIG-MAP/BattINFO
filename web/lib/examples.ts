@@ -57,8 +57,10 @@ print(result.canonical_iri)
 export const installSnippet = `python -m venv .venv
 # macOS / Linux:
 source .venv/bin/activate
-# Windows (PowerShell / cmd):
+# Windows (cmd or PowerShell):
 .venv\\Scripts\\activate
+# PowerShell refusing to run scripts? Run this first, then activate again:
+#   Set-ExecutionPolicy -Scope Process RemoteSigned
 pip install battinfo
 # ws.convert() needs the processing extra:
 pip install "battinfo[processing]"`;
