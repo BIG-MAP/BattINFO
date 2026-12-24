@@ -275,8 +275,8 @@ def _publish_cell_spec(
     # The spec's controlled values and units are checked before its IRI is
     # minted or a file is written. Nothing is refused here: the save below
     # validates the record under validation_policy.
-    # A second publish to a registry would submit a second record, so only a
-    # local folder gets the hint.
+    # force=True rebuilds the local folder only and takes nothing back from a
+    # registry, so only a local destination gets the hint.
     fix_hint = _PUBLISH_FIX_HINT if config.mode == "local" else None
     _print_cell_spec_draft_issues(cell_spec, policy=validation_policy, fix_hint=fix_hint)
     workspace_root = Path(root) if root is not None else default_publish_root(cell_spec)

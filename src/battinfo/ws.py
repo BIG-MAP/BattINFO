@@ -4947,8 +4947,9 @@ class AuthoringWorkspace:
         against the controlled vocabulary, and its units against the unit
         map, when it is loaded. The findings are printed under the spec's
         name; nothing is refused, and ``ws.save()`` validates the record
-        again. To correct a value, set it on the spec ``ws.load()`` returned:
-        a corrected draft loaded again is a second spec.
+        again. To correct a value, set it on the spec ``ws.load()`` returned.
+        A corrected draft loaded again is a second spec, or is refused when
+        the draft pins its IRI.
 
         Loading the same draft or result again, as a notebook does when a cell
         is re-run, returns the record the session already holds rather than a
@@ -5010,7 +5011,7 @@ class AuthoringWorkspace:
         controlled vocabulary, its units against the unit map. The findings
         are printed under the spec's name; nothing is refused, and
         ``ws.save()`` validates the record again. To correct a value, set it
-        on that spec object: a corrected ``CellSpec`` added again is saved as
+        on that spec object. A corrected ``CellSpec`` added again is saved as
         a second spec.
 
         **Tests** (``"test"``) — link a cell and its data explicitly::

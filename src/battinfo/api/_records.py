@@ -1184,14 +1184,13 @@ _CELL_SPEC_DRAFT_CODES = frozenset(
 )
 
 
-# What to do about a finding, printed under the findings: a session corrects the
-# spec it holds; a second publish to the same folder keeps both records unless
-# the folder is rebuilt.
+# The closing line under the findings. A session corrects the spec it holds;
+# publish(force=True) rebuilds the local folder from the corrected spec.
 _SESSION_FIX_HINT = (
     "To fix a value, set it on this spec before ws.save(); a new CellSpec would be saved as a second one."
 )
 _PUBLISH_FIX_HINT = (
-    "To fix a value, correct the spec and publish again with force=True; without it the folder keeps both specs."
+    "To fix a value, correct the spec and publish again with force=True, so the folder holds the corrected spec only."
 )
 
 
@@ -1208,7 +1207,7 @@ def _cell_spec_draft_issues(spec: CellSpec, *, policy: ValidationPolicy | str = 
         draft.id = TEMPLATE_CELL_SPEC_ID
     try:
         record = draft.to_record()
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, AttributeError):
         return []  # not serializable yet; the save reports it
     try:
         report = validate_semantic_report(record, policy=policy)

@@ -193,6 +193,14 @@ def test_publish_prints_the_warnings_before_it_mints(
     assert Counter(item["code"] for item in result.warnings) == EXPECTED
 
 
+def test_publishing_the_corrected_spec_with_force_leaves_only_it(tmp_path: Path) -> None:
+    root = tmp_path / "lib"
+    battinfo.publish(battinfo.CellSpec(**TYPO_SPEC), destination="local", root=root)
+    result = battinfo.publish(battinfo.CellSpec(**CLEAN_SPEC), destination="local", root=root, force=True)
+    assert result.warnings == []
+    assert len(list(root.rglob("cell-spec-*.json"))) == 1
+
+
 def test_publish_of_a_clean_spec_prints_no_warning(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     result = battinfo.publish(battinfo.CellSpec(**CLEAN_SPEC), destination="local", root=tmp_path / "lib")
     assert result.warnings == []
