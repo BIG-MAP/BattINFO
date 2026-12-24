@@ -205,12 +205,15 @@ def build() -> str:
         "The recognised values of `positive_electrode_basis` and",
         "`negative_electrode_basis` on a cell spec. Matching ignores case, so",
         "`LFP` and `lfp` are the same label. A listed label gives the cell's",
-        "electrode node the class in the Electrode class column. It adds the",
-        "battery class to the cell only when the cell's chemistry is the label in",
-        "the Chemistry column, one broader than it or one narrower than it. A",
-        "value that is not listed stays in the record as text, gives the",
-        "electrode no class, and validation warns",
-        "`semantic.controlled_value_unmapped`.",
+        "electrode node the class in the Electrode class column. Where that",
+        "column is empty, the label has no electrode class and adds the battery",
+        "class only. The battery class is added when the cell's chemistry is the",
+        "label in the Chemistry column, one broader than it or one narrower than",
+        "it. The chemistry labels section above gives the one case in which a",
+        "cell with an unlisted chemistry still gets a class from its electrodes.",
+        "A value that is not listed stays in the record as text. Its electrode",
+        "gets the general class Electrode with that text as its label, and",
+        "validation warns `semantic.controlled_value_unmapped`.",
     ]
     for field, side in (("positive_electrode_basis", "Positive"), ("negative_electrode_basis", "Negative")):
         bases = entity_map[field]
