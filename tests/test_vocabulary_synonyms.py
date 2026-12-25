@@ -421,7 +421,9 @@ def test_values_refuses_a_field_without_a_checked_vocabulary(name: str) -> None:
     # No check reads iec_code, so its codes are not offered as labels.
     result = runner.invoke(app, ["values", name])
     assert result.exit_code != 0
-    text = " ".join(re.sub(r"[\u2500-\u257f]", " ", result.output).split())  # without the box rich draws
+    # Without the colour codes and the box rich draws when it sees a terminal (GitHub Actions).
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    text = " ".join(re.sub(r"[\u2500-\u257f]", " ", plain).split())
     assert "is not a field with a checked vocabulary" in text
     assert "chemistry" in text and "cell_configuration" in text
 
