@@ -402,7 +402,8 @@ def test_values_lists_every_field_with_its_synonyms() -> None:
 def test_values_of_one_field_as_a_table() -> None:
     result = runner.invoke(app, ["values", "positive_electrode_basis"])
     assert result.exit_code == 0, result.output
-    assert result.output.startswith("positive_electrode_basis (cell_spec.positive_electrode_basis), 14 labels")
+    # 'unknown' closes the list but is not counted.
+    assert result.output.startswith("positive_electrode_basis (cell_spec.positive_electrode_basis), 13 labels")
     row = next(line for line in result.output.splitlines() if line.startswith("nmc532 "))
     assert "ncm523" in row
     assert "chemistry" not in result.output
