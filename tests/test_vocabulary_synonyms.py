@@ -169,22 +169,42 @@ def test_synonyms_together_give_the_classes_of_their_labels() -> None:
     assert electrode_basis_battery_types(cell) == ["LithiumIonIronPhosphateBattery", "LithiumIonTitanateBattery"]
 
 
-@pytest.mark.parametrize(
-    ("chemistry", "negative"),
-    [("lithium-ion", "lithium"), ("li-ion", "Li"), ("NiMH", "lithium"), ("lithium-ion", "Li")],
-)
-def test_a_synonym_is_judged_by_the_electrode_rule(chemistry: str, negative: str) -> None:
-    # 0.8.3 left these spellings unjudged, with one unmapped warning. Now a full
-    # cell with a lithium negative under a couple that is not li-metal is the
-    # error strict gives any label, and strict is what ws.save() applies.
+def _conflicts(chemistry: str, negative: str, policy: str) -> list[Any]:
     doc = _cell_spec("chemistry", chemistry)
     doc["cell_spec"]["negative_electrode_basis"] = negative
-    doc["cell_spec"].pop("cell_configuration", None)
-    report = validate_semantic_report(doc, policy="strict")
-    [issue] = [issue for issue in report.issues if issue.code == "semantic.chemistry_electrode_conflict"]
-    assert issue.severity == "error"
-    assert "the negative electrode of li-metal cells" in issue.message
-    assert not [issue for issue in report.issues if issue.code == "semantic.controlled_value_unmapped"]
+    doc["cell_spec"].pop("cell_configuration", None)  # a full cell
+    report = validate_semantic_report(doc, policy=policy)
+    return [issue for issue in report.issues if issue.code == "semantic.chemistry_electrode_conflict"]
+
+
+@pytest.mark.parametrize(
+    ("chemistry", "negative", "owner"),
+    [
+        ("lithium-ion", "lithium", "the negative electrode of li-metal cells"),
+        ("li-ion", "Li", "the negative electrode of li-metal cells"),
+        ("NiMH", "lithium", "the negative electrode of li-metal cells"),
+        ("li-mno2", "Li4Ti5O12", "whose negative electrode is lithium"),
+    ],
+)
+@pytest.mark.parametrize("policy", ["default", "strict", "publisher"])
+def test_a_conflict_read_through_a_synonym_is_a_warning(chemistry: str, negative: str, owner: str, policy: str) -> None:
+    # 0.8.3 did not map one of the two spellings, so it saved the record with an
+    # unmapped warning and no judgement. The conflict is reported now, as a
+    # warning, so that record still loads and saves under strict.
+    [issue] = _conflicts(chemistry, negative, policy)
+    assert issue.severity == "warning"
+    assert owner in issue.message
+
+
+@pytest.mark.parametrize(
+    ("chemistry", "negative"),
+    [("li-ion", "lithium"), ("Li-ion", "Lithium-metal"), ("li-primary", "graphite"), ("li-mno2", "lto")],
+)
+def test_a_conflict_between_labels_keeps_the_strict_error(chemistry: str, negative: str) -> None:
+    # Labels and older spellings are judged as 0.8.3 judged them.
+    [strict] = _conflicts(chemistry, negative, "strict")
+    [default] = _conflicts(chemistry, negative, "default")
+    assert (strict.severity, default.severity) == ("error", "warning")
 
 
 def test_a_value_read_as_a_synonym_is_told_the_label_once() -> None:

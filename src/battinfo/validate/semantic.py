@@ -916,17 +916,28 @@ def _validate_chemistry_electrode_agreement(
     couples. Lithium as the counter electrode of a half cell or a
     three-electrode cell is no contradiction. The policy's hard severity: an
     error under strict and publisher, a warning otherwise.
+
+    A chemistry or negative electrode basis read through a synonym is a spelling
+    0.8.3 did not map, so that release saved such a record with an unmapped
+    warning and no judgement. Its conflict is a warning under every policy, so
+    the record still loads and saves; the error stays for labels and older
+    spellings, as 0.8.3 judged them.
     """
     product = doc.get("cell_spec")
     if not isinstance(product, Mapping):
         return
-    from battinfo.transform.json_to_jsonld import chemistry_electrode_conflicts  # noqa: PLC0415
+    from battinfo.transform.json_to_jsonld import _entity_key, chemistry_electrode_conflicts  # noqa: PLC0415
 
+    synonyms = _controlled_value_synonyms()
+    through_synonym = any(
+        _entity_key(field, product.get(field)) in synonyms.get(field, {})
+        for field in ("chemistry", "negative_electrode_basis")
+    )
     for message in chemistry_electrode_conflicts(product):
         _append_issue(
             issues,
             code="semantic.chemistry_electrode_conflict",
-            severity=issue_severity,
+            severity="warning" if through_synonym else issue_severity,
             path="cell_spec.negative_electrode_basis",
             message=message,
             resource_type=resource_type,
