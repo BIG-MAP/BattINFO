@@ -10,11 +10,13 @@ export const site = {
   // The IRI namespace is resolved by w3id.org, NOT by this site.
   iriBase: "https://w3id.org/battinfo/",
   // Developer reference (Sphinx). This site owns "why/try"; the reference owns
-  // "how/reference" — see docs/CONTENT-MODEL.md. The rendered Sphinx site is
-  // deployed by CI (docs.yml) on every push to main; /dev is the tip-of-main
-  // build. Versioned paths appear alongside it at release tags. A future
-  // docs.battinfo.org alias would change only this constant.
-  reference: "https://big-map.github.io/BattINFO/dev",
+  // "how/reference" — see docs/internal/CONTENT-MODEL.md. The rendered Sphinx
+  // site is deployed by CI (docs.yml); /stable is the newest release and /dev
+  // the tip-of-main build. This site deploys from main but links /stable, so a
+  // docs page added on main resolves here only after the next release. A future
+  // docs.battinfo.org alias would change this constant and the links in
+  // public/llms.txt.
+  reference: "https://big-map.github.io/BattINFO/stable",
   github: "https://github.com/BIG-MAP/BattINFO",
   pypi: "https://pypi.org/project/battinfo/",
   // Shows the PyPI badge. battinfo is on PyPI from 0.8.0.

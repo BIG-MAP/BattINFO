@@ -11,7 +11,7 @@ Describe the task, for example the records you want to write or the data you wan
 
 ## What have you tried?
 
-Code, commands or records you used, and what happened. The [how-to guides](https://github.com/BIG-MAP/BattINFO/blob/main/docs/pages/howto.md) and the [troubleshooting page](https://github.com/BIG-MAP/BattINFO/blob/main/docs/pages/troubleshooting.md) answer many questions.
+Code, commands or records you used, and what happened. The [how-to guides](https://big-map.github.io/BattINFO/stable/pages/howto.html) and the [troubleshooting page](https://big-map.github.io/BattINFO/stable/pages/troubleshooting.html) answer many questions.
 
 ## Environment
 

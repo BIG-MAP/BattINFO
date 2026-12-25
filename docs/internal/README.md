@@ -7,5 +7,4 @@ runbooks, status trackers, and integration references — that are intentionally
 They are kept in the repository for contributors and for historical context, but
 they are not user-facing guides and may use superseded terminology.
 
-For user documentation, build the docs site from `docs/` or start at
-[`../index.md`](../index.md).
+For user documentation, see the published docs at <https://big-map.github.io/BattINFO/stable/>.
