@@ -2,7 +2,7 @@
 
 Three steps to prepare your battery measurement data for publication.
 
-> **Experimental.** In BattINFO 0.8.0 the `battinfo dataset` commands cannot take a contribution all the way to a published dataset. To publish one now, describe it from Python with the authoring workspace and deposit it with `ws.zenodo()`, as the tutorial [Publish your first dataset](https://github.com/BIG-MAP/BattINFO/blob/main/docs/guides/06-publish-your-data.ipynb) shows.
+> **Experimental.** In BattINFO 0.8.0 the `battinfo dataset` commands cannot take a contribution all the way to a published dataset. To publish one now, describe it from Python with the authoring workspace and deposit it with `ws.zenodo()`, as the tutorial [Publish your first dataset](https://big-map.github.io/BattINFO/stable/guides/06-publish-your-data.html) shows.
 
 ---
 

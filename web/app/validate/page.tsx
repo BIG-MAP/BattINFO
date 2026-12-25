@@ -195,7 +195,7 @@ function RecordValidator() {
             Ready? Publish your data →
           </Link>
           <a
-            href={`${site.github}/blob/main/docs/guarantees.md#validation-contract`}
+            href={`${site.reference}/guarantees.html#validation-contract`}
             target="_blank"
             rel="noreferrer"
             className="font-semibold text-brandtext hover:text-brandtext"
