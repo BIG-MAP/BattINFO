@@ -730,6 +730,21 @@ _UNMAPPED_JSONLD_CONSEQUENCE = {
 _SUGGESTION_SEPARATORS = re.compile(r"[\s_,/-]+")
 _SUGGESTION_MIN_LETTERS_FOR_ONE_LETTER = 6
 
+# A value that pairs materials or couples ('NMC622 | Graphite', 'LFP + graphite')
+# is free text, never a near miss of one label.
+_FREE_TEXT_PAIRING_MARKERS = ("|", "+")
+
+# Where a value meant as written gets its term: the BattINFO issue chooser links
+# to the new-term forms of EMMO domain-battery (cells, batteries, battery tests)
+# and domain-electrochemistry (electrodes, electrolytes), by section.
+_NEW_TERM_ROUTE = "https://github.com/BIG-MAP/BattINFO/issues/new/choose"
+_NEW_TERM_FORM = {
+    "format": "New battery term",
+    "chemistry": "New battery term",
+    "positive_electrode_basis": "New electrochemistry term",
+    "negative_electrode_basis": "New electrochemistry term",
+}
+
 
 def _controlled_value_labels(mapping_key: str) -> list[str]:
     """The labels of one vocabulary section, in vocabulary order, older spellings left out."""
@@ -762,18 +777,17 @@ def _drops_or_adds_one_letter(written: str, label: str) -> bool:
     return any(longer[i].isalpha() and longer[:i] + longer[i + 1 :] == shorter for i in range(len(longer)))
 
 
-def _controlled_value_suggestion(mapping_key: str, value: str) -> str | None:
-    """The label a spelling slip in *value* stands for, or None unless exactly one label fits.
+def _controlled_value_slips(mapping_key: str, value: str) -> set[str]:
+    """The keys and older spellings of the vocabulary section that *value* is a spelling slip of.
 
     Compares *value*, without case, to every key and older spelling of the
-    vocabulary section (see ``_SUGGESTION_SEPARATORS``); an older spelling
-    gives the label it points at.
+    section (see ``_SUGGESTION_SEPARATORS``).
     """
     query = value.strip().lower()
     bare_query = _SUGGESTION_SEPARATORS.sub("", query)
-    aliases = _controlled_value_aliases().get(mapping_key, {})
-    labels: set[str] = set()
-    for candidate in _controlled_value_map().get(mapping_key, set()):
+    return {
+        candidate
+        for candidate in _controlled_value_map().get(mapping_key, set())
         if (
             bare_query == _SUGGESTION_SEPARATORS.sub("", candidate)
             or _swaps_two_letters(query, candidate)
@@ -781,23 +795,81 @@ def _controlled_value_suggestion(mapping_key: str, value: str) -> str | None:
                 sum(ch.isalpha() for ch in candidate) >= _SUGGESTION_MIN_LETTERS_FOR_ONE_LETTER
                 and _drops_or_adds_one_letter(query, candidate)
             )
-        ):
-            labels.add(aliases[candidate][0] if candidate in aliases else candidate)
+        )
+    }
+
+
+def _controlled_value_suggestion(mapping_key: str, value: str) -> str | None:
+    """The label a spelling slip in *value* stands for, or None unless exactly one label fits.
+
+    A slip of an older spelling (``_controlled_value_slips``) gives the label
+    it points at.
+    """
+    aliases = _controlled_value_aliases().get(mapping_key, {})
+    labels = {
+        aliases[candidate][0] if candidate in aliases else candidate
+        for candidate in _controlled_value_slips(mapping_key, value)
+    }
     return labels.pop() if len(labels) == 1 else None
+
+
+def _controlled_value_near_miss(mapping_key: str, value: str) -> str | None:
+    """The label *value* misspells, when the publisher policy refuses it as a near miss, else None.
+
+    *value* is one the vocabulary section does not hold. It is a near miss
+    when the JSON-LD export does not read it as a label already ('hard
+    carbon' is read as 'hard-carbon'), it carries no pairing marker of free
+    text (``_FREE_TEXT_PAIRING_MARKERS``), and it is a spelling slip of
+    exactly one label (``_controlled_value_suggestion``).
+    """
+    from battinfo.transform.json_to_jsonld import _entity_key  # noqa: PLC0415
+
+    if any(marker in value for marker in _FREE_TEXT_PAIRING_MARKERS):
+        return None
+    if _entity_key(mapping_key, value) is not None:
+        return None
+    return _controlled_value_suggestion(mapping_key, value)
+
+
+def _named_controlled_field(field: str, value: str) -> str:
+    """*field* as CellSpec authors it, with *value*, and the stored path when the two names differ."""
+    authoring = _AUTHORING_FIELD_NAMES.get(field, field)
+    return f"{authoring} '{value}'" if authoring == field else f"{authoring} '{value}' (cell_spec.{field})"
+
+
+def _controlled_value_near_miss_message(field: str, mapping_key: str, value: str, label: str) -> str:
+    """The semantic.controlled_value_near_miss message for *value* in the cell-spec *field*.
+
+    Names the field as CellSpec authors it and the label to write, says that
+    publishing refuses the value, and gives the new-term route for a value
+    meant as written. A slip of an older spelling names that spelling too.
+    """
+    slips = _controlled_value_slips(mapping_key, value)
+    older = sorted(slips & _controlled_value_aliases().get(mapping_key, {}).keys())
+    differs = (
+        f"differs from '{older[0]}', an older spelling of the label '{label}',"
+        if older and label not in slips
+        else f"differs from the label '{label}'"
+    )
+    return (
+        f"{_named_controlled_field(field, value)} is not a label, and it {differs} by a spelling slip only. "
+        f"Publishing refuses it until it is corrected to '{label}'. If '{value}' is meant as written, "
+        f"request a new term with the {_NEW_TERM_FORM[mapping_key]} form at {_NEW_TERM_ROUTE}."
+    )
 
 
 def _controlled_value_unmapped_message(field: str, mapping_key: str, value: str) -> str:
     """The semantic.controlled_value_unmapped message for *value* in the cell-spec *field*.
 
     Names the field as CellSpec authors it, offers the label a spelling slip
-    stands for, and says what the JSON-LD export does with the value. A value
-    the export already reads as a label once spaces, underscores, commas and
-    slashes are written as hyphens ('hard carbon') is told the label to write.
+    stands for, says that publishing refuses a near miss, and says what the
+    JSON-LD export does with the value. A value the export already reads as a
+    label once spaces, underscores, commas and slashes are written as hyphens
+    ('hard carbon') is told the label to write.
     """
     from battinfo.transform.json_to_jsonld import _entity_key  # noqa: PLC0415
 
-    authoring = _AUTHORING_FIELD_NAMES.get(field, field)
-    named = f"{authoring} '{value}'" if authoring == field else f"{authoring} '{value}' (cell_spec.{field})"
+    named = _named_controlled_field(field, value)
     read_as = _entity_key(mapping_key, value)
     if read_as is not None:
         superseded = _controlled_value_aliases().get(mapping_key, {}).get(read_as)
@@ -815,6 +887,8 @@ def _controlled_value_unmapped_message(field: str, mapping_key: str, value: str)
     suggestion = _controlled_value_suggestion(mapping_key, value)
     if suggestion is not None:
         parts.append(f"Did you mean '{suggestion}'?")
+        if _controlled_value_near_miss(mapping_key, value) is not None:
+            parts.append("ws.submit() and the publisher policy refuse the value until it is corrected.")
     parts.append(_UNMAPPED_JSONLD_CONSEQUENCE[mapping_key])
     if mapping_key == "chemistry":
         if suggestion is None:
@@ -828,7 +902,17 @@ def _validate_controlled_values(
     doc: dict[str, Any],
     issues: list[ValidationIssue],
     resource_type: str | None,
+    policy_name: str,
 ) -> None:
+    """A cell spec's format, chemistry and electrode bases against the controlled vocabulary.
+
+    A value outside the vocabulary is a warning under every policy
+    (``semantic.controlled_value_unmapped``), since free text such as
+    'NMC622 | Graphite' is a valid value. Under the publisher policy a near
+    miss, a spelling slip of one label (``_controlled_value_near_miss``), is
+    also an error (``semantic.controlled_value_near_miss``), so a misspelled
+    label is not published as free text; local work and saves carry on.
+    """
     product = doc.get("cell_spec")
     if not isinstance(product, Mapping):
         return
@@ -849,6 +933,16 @@ def _validate_controlled_values(
                 message=_controlled_value_unmapped_message(field, mapping_key, value),
                 resource_type=resource_type,
             )
+            label = _controlled_value_near_miss(mapping_key, value) if policy_name == "publisher" else None
+            if label is not None:
+                _append_issue(
+                    issues,
+                    code="semantic.controlled_value_near_miss",
+                    severity="error",
+                    path=f"cell_spec.{field}",
+                    message=_controlled_value_near_miss_message(field, mapping_key, value, label),
+                    resource_type=resource_type,
+                )
             continue
         superseded = _controlled_value_aliases().get(mapping_key, {}).get(normalized)
         if superseded is not None:
@@ -2195,7 +2289,7 @@ def validate_semantic_report(
     _validate_identifier_consistency(doc, issues, resource_type, hard_issue_severity)
     _validate_schema_version(doc, issues)
     _validate_handle_kind_word(doc, issues)
-    _validate_controlled_values(doc, issues, resource_type)
+    _validate_controlled_values(doc, issues, resource_type, resolved_policy.name)
     _validate_chemistry_electrode_agreement(doc, issues, resource_type, hard_issue_severity)
     _validate_electrode_role_coherence(doc, issues, resource_type)
     _validate_material_kind(doc, issues, resource_type, hard_issue_severity)

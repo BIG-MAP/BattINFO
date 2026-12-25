@@ -5529,7 +5529,10 @@ class AuthoringWorkspace:
             deposited: publish it with ``ws.zenodo(publish=True)`` alone, or
             split it. A dataset whose data or raw file is itself an archive
             is refused before anything is uploaded or deposited, since the
-            registry takes only files that download on their own.
+            registry takes only files that download on their own. So is a
+            cell spec whose format, chemistry or electrode basis is a spelling
+            slip of one label (``semantic.controlled_value_near_miss``), which
+            :meth:`submit` refuses under the publisher policy.
         sandbox:
             Use ``sandbox.zenodo.org`` (only relevant with ``zenodo=True``).
             A sandbox deposit is a dry run: it leaves the records pointing at
@@ -5583,6 +5586,10 @@ class AuthoringWorkspace:
             self.save()
         finally:
             self._publishing = False
+        if zenodo:
+            # ws.submit() refuses a misspelled controlled value under the publisher
+            # policy; refuse before any lookup, upload or deposit, so no DOI is minted.
+            self._refuse_near_miss_values()
         # A record minted under /id/1001/ that the registry already holds in the
         # old form takes that IRI before anything is uploaded, deposited or sent;
         # ws.zenodo() and ws.submit() below reuse the registry's answers. Without
@@ -9971,6 +9978,42 @@ class AuthoringWorkspace:
                 "(semantic.file_url_is_archive), and ws.submit() would refuse "
                 f"{'it' if len(refused) == 1 else 'them'} after the deposit. Nothing was uploaded, deposited "
                 "or sent. Give each file a URL of its own, with the copy inside the archive in archived_at."
+            )
+
+    def _refuse_near_miss_values(self) -> None:
+        """Refuse publish(zenodo=True) before any upload or deposit when a cell spec holds a near miss.
+
+        :meth:`submit` validates every record under the publisher policy, which
+        refuses a format, chemistry or electrode basis that is a spelling slip
+        of one label (``semantic.controlled_value_near_miss``). The deposit holds
+        every saved cell spec, so without this check the records would be
+        refused only after the DOI was minted.
+        """
+        from battinfo.validate.semantic import validate_semantic_report  # noqa: PLC0415
+
+        refused: builtins.list[str] = []
+        spec_dir = self._ws.source_root / "cell-spec"
+        for record_path in sorted(spec_dir.glob("*.json")) if spec_dir.is_dir() else []:
+            try:
+                record = _read_json(record_path)
+            except (OSError, ValueError):
+                continue  # the deposit and ws.submit() report an unreadable record
+            if not isinstance(record, dict) or not isinstance(record.get("cell_spec"), dict):
+                continue
+            label = str(record["cell_spec"].get("id") or record_path.name)
+            report = validate_semantic_report(record, policy="publisher")
+            refused += [
+                f"{label}: {issue.message}"
+                for issue in report.issues
+                if issue.code == "semantic.controlled_value_near_miss"
+            ]
+        if refused:
+            raise ValueError(
+                f"Refusing to publish: ws.submit() would refuse {len(refused)} misspelled controlled "
+                f"value{'' if len(refused) == 1 else 's'} after the deposit "
+                "(semantic.controlled_value_near_miss). Nothing was uploaded, deposited or sent. "
+                + " ".join(refused[:10])
+                + (f" ({len(refused) - 10} more.)" if len(refused) > 10 else "")
             )
 
     def _refuse_hosted_files(self, plan: DepositFilePlan, *, verb: str, from_publish: bool = False) -> None:

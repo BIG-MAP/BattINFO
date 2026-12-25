@@ -1173,11 +1173,13 @@ def _record_from_cell_spec(
 
 # The checks that read only a cell spec's own values, so they can run before the
 # spec has an IRI: its format, chemistry and electrode bases against the
-# controlled vocabulary, and the units of its quantities.
+# controlled vocabulary, and the units of its quantities. A near miss is reported
+# under the publisher policy only.
 _CELL_SPEC_DRAFT_CODES = frozenset(
     {
         "semantic.controlled_value_unmapped",
         "semantic.controlled_value_superseded",
+        "semantic.controlled_value_near_miss",
         "semantic.unit_unmapped",
         "semantic.unit_mismatch",
     }
