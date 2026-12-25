@@ -471,7 +471,7 @@ def test_publish_with_zenodo_refuses_a_near_miss_before_anything_is_saved_or_dep
     with pytest.raises(ValueError, match=r"Refusing to publish: .*semantic\.controlled_value_near_miss") as exc_info:
         ws.publish(zenodo=True, creators=CREATORS)
     message = str(exc_info.value)
-    assert "Nothing was saved, uploaded, deposited or sent." in message
+    assert "This call saved, uploaded, deposited and sent nothing." in message
     assert "corrected to 'li-ion'" in message
     assert env.nothing_reached()
     assert _spec_files(tmp_path) == []
@@ -485,6 +485,7 @@ def test_publish_with_zenodo_refuses_a_near_miss_whatever_the_submit_options(
     with pytest.raises(ValueError, match=r"semantic\.controlled_value_near_miss"):
         ws.publish(zenodo=True, creators=CREATORS, **options)
     assert env.nothing_reached()
+    assert _spec_files(tmp_path) == []
 
 
 def test_a_refused_publish_corrected_on_the_spec_publishes_in_the_same_session(tmp_path: Path, env: _Env) -> None:
@@ -521,7 +522,8 @@ def test_publish_names_a_near_miss_an_earlier_save_left_and_publishes_once_it_is
     message = str(exc_info.value)
     assert f".battinfo/records/cell-spec/{stale}: chemistry 'Li-ino'" in message
     assert "the deposit would carry" in message
-    assert "An earlier save left these" in message and "delete the file" in message
+    assert "An earlier save left these" in message and "Correct the value in each file." in message
+    assert "would leave the cells, tests and datasets saved with it in the deposit" in message
     assert "ws.submit() would refuse" not in message
     assert env.nothing_reached()
 

@@ -10055,7 +10055,7 @@ class AuthoringWorkspace:
             raise ValueError(
                 f"Refusing to publish: ws.submit() refuses {len(refused)} misspelled controlled "
                 f"value{'' if len(refused) == 1 else 's'} in this session's cell specs "
-                f"({_NEAR_MISS_CODE}). Nothing was saved, uploaded, deposited or sent. "
+                f"({_NEAR_MISS_CODE}). This call saved, uploaded, deposited and sent nothing. "
                 + " ".join(refused[:10])
                 + (f" ({len(refused) - 10} more.)" if len(refused) > 10 else "")
                 + " Correct the value on the spec and publish again."
@@ -10103,8 +10103,8 @@ class AuthoringWorkspace:
             sentences += this_session[:10]
         if earlier:
             sentences.append(
-                "An earlier save left these in the records folder. Correct the value in each file, or delete the "
-                "file if this workspace no longer needs that record."
+                "An earlier save left these in the records folder. Correct the value in each file. Deleting a file "
+                "would leave the cells, tests and datasets saved with it in the deposit."
             )
             sentences += earlier[:10]
         hidden = max(len(this_session) - 10, 0) + max(len(earlier) - 10, 0)
