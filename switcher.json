@@ -5,10 +5,15 @@
     "url": "https://big-map.github.io/BattINFO/dev/"
   },
   {
-    "name": "v0.8.3 (stable)",
-    "version": "v0.8.3",
-    "url": "https://big-map.github.io/BattINFO/v0.8.3/",
+    "name": "v0.8.4 (stable)",
+    "version": "v0.8.4",
+    "url": "https://big-map.github.io/BattINFO/v0.8.4/",
     "preferred": true
+  },
+  {
+    "name": "v0.8.3",
+    "version": "v0.8.3",
+    "url": "https://big-map.github.io/BattINFO/v0.8.3/"
   },
   {
     "name": "v0.8.2",
