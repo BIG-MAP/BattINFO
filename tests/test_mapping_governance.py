@@ -198,6 +198,8 @@ def test_material_map_resolves_stoichiometric_nmc_and_keeps_the_generic() -> Non
 
     assert _material_emmo_class("NMC811") == "LithiumNickelManganeseCobaltOxide811"
     assert _material_emmo_class("nmc 622") == "LithiumNickelManganeseCobaltOxide622"
+    # NCM lists nickel, cobalt, manganese, so NCM523 is NMC532.
+    assert _material_emmo_class("NCM523") == "LithiumNickelManganeseCobaltOxide532"
     assert _material_emmo_class("NMC") == "LithiumNickelManganeseCobaltOxide"
     assert _material_emmo_class("silicon-graphite") == "SiliconGraphite"
     assert _material_emmo_class("LiTFSI") == "LithiumBistrifluoromethanesulfonylimide"

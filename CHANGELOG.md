@@ -16,6 +16,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - The `semantic.controlled_value_unmapped` message names `battinfo values <field>` where it pointed at the docs for the chemistry labels, and after the labels it lists for the other fields. A value the export reads as a synonym once its separators are hyphens, such as `Lithium ion`, is told the label to write. The property reference lists the synonyms of each chemistry and electrode basis label.
+- `material_map.json` (both copies) gains the alias `ncm523` for NMC532, so a material named `NCM523` in an electrode coating is typed `LithiumNickelManganeseCobaltOxide532` in the JSON-LD.
 
 ### Fixed
 
