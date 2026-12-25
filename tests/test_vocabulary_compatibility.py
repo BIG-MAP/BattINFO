@@ -54,6 +54,7 @@ POLICIES = ("strict", "default")
 # The files of the battinfo package that decide these verdicts, as the v0.8.3 tag
 # holds them: sha256 of the text with LF line endings, from `git show v0.8.3:src/battinfo/<path>`.
 V0_8_3_FILES = {
+    "validate/core.py": "aee536248c2f358dd915f8148e11dc0e0ae79f5ac3e8da1743d785926a3a0269",
     "validate/semantic.py": "be9c484ccd6e35353f7c36b1280413f1344021c3a30852d5d03892c4b9f331b4",
     "transform/json_to_jsonld.py": "84b5791c4ef37f5f355aa3f7e14c679d2dbe65e694bbad4a756199be3a43bb45",
     PACKAGED_MAPPING: "b9b261c7dab7f4731615b9e7c19c0f5b78ac65b16479ada94e605f6e70752ead",
