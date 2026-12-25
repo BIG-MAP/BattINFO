@@ -32,13 +32,13 @@ and resolvable through persistent `https://w3id.org/battinfo/` identifiers.
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.6304782.svg)](https://doi.org/10.5281/zenodo.6304782)
 
 [**Quickstart**](https://github.com/BIG-MAP/BattINFO/blob/main/QUICKSTART.md) ·
-[**Documentation**](https://github.com/BIG-MAP/BattINFO/blob/main/docs/index.md) ·
-[**How-to guides**](https://github.com/BIG-MAP/BattINFO/blob/main/docs/pages/howto.md) ·
+[**Documentation**](https://big-map.github.io/BattINFO/stable/) ·
+[**How-to guides**](https://big-map.github.io/BattINFO/stable/pages/howto.html) ·
 [**Tutorials**](#tutorials) ·
 [**Contributing**](#contributing) ·
 [**Cite**](#citation)
 
-New words? The [plain-language glossary](https://github.com/BIG-MAP/BattINFO/blob/main/docs/pages/glossary.md) decodes
+New words? The [plain-language glossary](https://big-map.github.io/BattINFO/stable/pages/glossary.html) decodes
 *Linked Data*, *EMMO*, *IRI*, and friends in two sentences each.
 
 </div>
@@ -49,7 +49,7 @@ BattINFO provides a Python library, a CLI, and a canonical asset suite — JSON
 Schemas, ontology mappings, profiles, and examples — that make it straightforward
 to describe batteries as **valid, machine-readable Linked Data**.
 
-Every record gets a persistent `https://w3id.org/battinfo/` IRI. The JSON-LD that BattINFO writes for a record (`battinfo.record_to_jsonld`), for a workspace's saved cell specs, cells, test specs, tests and datasets (`ws.export`) and for a Zenodo deposit is valid RDF, typed against EMMO domain-battery and ready to query with SPARQL. What a record's IRI serves from the registry is not yet that model; the [known limitations](https://github.com/BIG-MAP/BattINFO/blob/main/docs/scope.md#known-limitations-in-080) say what it serves instead.
+Every record gets a persistent `https://w3id.org/battinfo/` IRI. The JSON-LD that BattINFO writes for a record (`battinfo.record_to_jsonld`), for a workspace's saved cell specs, cells, test specs, tests and datasets (`ws.export`) and for a Zenodo deposit is valid RDF, typed against EMMO domain-battery and ready to query with SPARQL. What a record's IRI serves from the registry is not yet that model; the [known limitations](https://big-map.github.io/BattINFO/stable/scope.html#known-limitations-in-080) say what it serves instead.
 
 ## Table of contents
 
@@ -113,12 +113,12 @@ print(result.canonical_iri)
 # https://w3id.org/battinfo/id/1001/spec/xxxx-xxxx-xxxx-xxxx
 ```
 
-1001 is the prefix of Battery Genome, under which BattINFO mints new records ([identifiers](https://github.com/BIG-MAP/BattINFO/blob/main/docs/identifiers.md)).
+1001 is the prefix of Battery Genome, under which BattINFO mints new records ([identifiers](https://big-map.github.io/BattINFO/stable/identifiers.html)).
 
 That IRI is **permanent, but not yet resolvable on the web** — opening it in a
 browser returns 404 for a record published locally. A local publish mints the
 identity; it becomes dereferenceable once you publish the record to the
-registry (`ws.publish()`, see [Tutorial 6](https://github.com/BIG-MAP/BattINFO/blob/main/docs/guides/06-publish-your-data.ipynb)).
+registry (`ws.publish()`, see [Tutorial 6](https://big-map.github.io/BattINFO/stable/guides/06-publish-your-data.html)).
 
 `destination="local"` writes to a `.battinfo/` directory (a dot-directory —
 `ls -a` to see it):
@@ -144,11 +144,11 @@ ws = battinfo.workspace(".")
 ws.quickstart()   # prints a copy-pasteable end-to-end example
 ```
 
-**Lab work?** Start at the [how-to guides](https://github.com/BIG-MAP/BattINFO/blob/main/docs/pages/howto.md), where bench tasks such as registering materials, building a cell from components, labelling cells, converting cycler exports and publishing each map to a runnable recipe. The
-[capability table](https://github.com/BIG-MAP/BattINFO/blob/main/docs/workspace-authoring.md#what-each-surface-can-author-today)
+**Lab work?** Start at the [how-to guides](https://big-map.github.io/BattINFO/stable/pages/howto.html), where bench tasks such as registering materials, building a cell from components, labelling cells, converting cycler exports and publishing each map to a runnable recipe. The
+[capability table](https://big-map.github.io/BattINFO/stable/workspace-authoring.html#what-each-surface-can-author-today)
 shows which surface (workspace, `battinfo.api`, CLI) authors which record types today.
 
-**→ Read the [full quickstart](https://github.com/BIG-MAP/BattINFO/blob/main/QUICKSTART.md) and the [documentation index](https://github.com/BIG-MAP/BattINFO/blob/main/docs/index.md).**
+**→ Read the [full quickstart](https://github.com/BIG-MAP/BattINFO/blob/main/QUICKSTART.md) and the [documentation](https://big-map.github.io/BattINFO/stable/).**
 
 ## Tutorials
 
@@ -160,12 +160,12 @@ needs the `processing` extra).
 
 | Tutorial | What you'll learn |
 |---|---|
-| [1 — Concepts](https://github.com/BIG-MAP/BattINFO/blob/main/docs/guides/01-concepts.ipynb) | The record model, IRIs, and the semantic layer |
-| [2 — Describing a cell](https://github.com/BIG-MAP/BattINFO/blob/main/docs/guides/02-first-cell-type.ipynb) | Author and publish a cell spec, with a taste of material-level depth |
-| [3 — Linked records](https://github.com/BIG-MAP/BattINFO/blob/main/docs/guides/03-linked-records.ipynb) | Cells, test specs, tests, and datasets with the workspace |
-| [4 — Semantic layer](https://github.com/BIG-MAP/BattINFO/blob/main/docs/guides/04-semantic-layer.ipynb) | JSON-LD anatomy, EMMO type stacking, RDF and SPARQL |
-| [5 — Cell descriptors](https://github.com/BIG-MAP/BattINFO/blob/main/docs/guides/05-descriptors.ipynb) | Research-grade composition: materials, BOMs, electrodes, electrolyte |
-| [6 — Publish your first dataset](https://github.com/BIG-MAP/BattINFO/blob/main/docs/guides/06-publish-your-data.ipynb) | End to end: raw cycler CSV → validated records → DOI + registry |
+| [1 — Concepts](https://big-map.github.io/BattINFO/stable/guides/01-concepts.html) | The record model, IRIs, and the semantic layer |
+| [2 — Describing a cell](https://big-map.github.io/BattINFO/stable/guides/02-first-cell-type.html) | Author and publish a cell spec, with a taste of material-level depth |
+| [3 — Linked records](https://big-map.github.io/BattINFO/stable/guides/03-linked-records.html) | Cells, test specs, tests, and datasets with the workspace |
+| [4 — Semantic layer](https://big-map.github.io/BattINFO/stable/guides/04-semantic-layer.html) | JSON-LD anatomy, EMMO type stacking, RDF and SPARQL |
+| [5 — Cell descriptors](https://big-map.github.io/BattINFO/stable/guides/05-descriptors.html) | Research-grade composition: materials, BOMs, electrodes, electrolyte |
+| [6 — Publish your first dataset](https://big-map.github.io/BattINFO/stable/guides/06-publish-your-data.html) | End to end: raw cycler CSV → validated records → DOI + registry |
 
 ## What BattINFO does
 
@@ -187,13 +187,13 @@ needs the `processing` extra).
 
 The JSON-LD that `record_to_jsonld`, `ws.export` and the Zenodo deposit graph write uses:
 
-- `hasProperty` → `[ClassName, ConventionalProperty]` → `hasNumericalPart` → `hasNumberValue` (canonical EMMO quantity pattern) for the specified values of cell specs, cells, tests, datasets, materials and components. A value stated as measured takes `MeasuredProperty` in place of `ConventionalProperty`, and its conditions describe the measurement it is the output of (`isOutputOf`). Test-protocol values carry their quantity class without `ConventionalProperty`, and one parameter-set value has no quantity class yet (see the [known limitations](https://github.com/BIG-MAP/BattINFO/blob/main/docs/scope.md#known-limitations-in-080))
+- `hasProperty` → `[ClassName, ConventionalProperty]` → `hasNumericalPart` → `hasNumberValue` (canonical EMMO quantity pattern) for the specified values of cell specs, cells, tests, datasets, materials and components. A value stated as measured takes `MeasuredProperty` in place of `ConventionalProperty`, and its conditions describe the measurement it is the output of (`isOutputOf`). Test-protocol values carry their quantity class without `ConventionalProperty`, and one parameter-set value has no quantity class yet (see the [known limitations](https://big-map.github.io/BattINFO/stable/scope.html#known-limitations-in-080))
 - `hasMeasurementUnit` → full EMMO or QUDT IRI (never a bare string)
 - `@type` stacking: the cell that a cylindrical LFP cell spec describes is a `BatteryCell`, a `CylindricalBattery`, a `LithiumIonBattery` and a `LithiumIonIronPhosphateBattery`, taken from its format, chemistry and `positive_electrode_basis`. `LithiumIonGraphiteBattery` is added only when `negative_electrode_basis` is graphite.
 
 ## Project status
 
-> **Beta.** The test suite (more than 5,000 tests at the 0.8.0 release) runs in CI on Python 3.11–3.14, on Linux and Windows. Ontology dependency versions are pinned and verified. See [`docs/scope.md`](https://github.com/BIG-MAP/BattINFO/blob/main/docs/scope.md) for the full capability map and the [known limitations](https://github.com/BIG-MAP/BattINFO/blob/main/docs/scope.md#known-limitations-in-080) of this release.
+> **Beta.** The test suite (more than 5,000 tests at the 0.8.0 release) runs in CI on Python 3.11–3.14, on Linux and Windows. Ontology dependency versions are pinned and verified. See the [scope page](https://big-map.github.io/BattINFO/stable/scope.html) for the full capability map and the [known limitations](https://big-map.github.io/BattINFO/stable/scope.html#known-limitations-in-080) of this release.
 
 **Supported**
 - Cell-descriptor validation and mapping, canonical record query/save/publish/index flows, JSON-LD-first publication, and validation policies.

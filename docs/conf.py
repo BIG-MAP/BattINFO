@@ -57,8 +57,8 @@ exclude_patterns = [
     # Maintainer-only working notes (see docs/internal/README.md) — kept in-repo
     # but never rendered into the site.
     "internal/**",
-    # GitHub-facing docs landing (the rendered site uses index.rst), linked
-    # from README.md but not part of the toctree. (scope.md IS rendered — it is
+    # GitHub-facing pointer to the published site (the rendered site uses
+    # index.rst), not part of the toctree. (scope.md IS rendered — it is
     # reachable from the Reference nav.)
     "index.md",
 ]
