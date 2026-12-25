@@ -18,6 +18,7 @@ $ battinfo [OPTIONS] COMMAND [ARGS]...
 * `init`: Create a minimal workspace scaffold with...
 * `map`: Map a record to JSON-LD.
 * `push`: Package battery data and upload it to the...
+* `values`: List the labels of the controlled...
 * `import-protocol`: One-liner protocol import: executable file...
 * `query`: Query BattINFO resources.
 * `create`: Create BattINFO resources.
@@ -149,6 +150,30 @@ $ battinfo push [OPTIONS] {folder}
 * `--dry-run`: Package only — do not upload.
 * `--staging <path>`: Override staging directory.
 * `--json`: Emit machine-readable JSON to stdout.
+* `--help`: Show this message and exit.
+
+## `battinfo values`
+
+List the labels of the controlled vocabularies, with their synonyms and older spellings.
+
+Matching ignores case. A synonym validates like its label and types the
+JSON-LD the same way; an older spelling still resolves, with a warning that
+names the label. A chemistry synonym does not give a cell spec the IRI its
+label gives, since a cell spec is seeded from its chemistry as written.
+
+**Usage**:
+
+```console
+$ battinfo values [OPTIONS] [field]
+```
+
+**Arguments**:
+
+* `field <str>`: The cell-spec field to list: format, chemistry, positive_electrode_basis, negative_electrode_basis, cell_configuration, iec_code. Left out, every field is listed.
+
+**Options**:
+
+* `--format <str>`: Output format: table|json.  [default: table]
 * `--help`: Show this message and exit.
 
 ## `battinfo import-protocol`

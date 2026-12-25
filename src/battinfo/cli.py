@@ -4529,6 +4529,95 @@ def specs_show(
     _safe_echo(f"example:     {json.dumps(detail['example'], ensure_ascii=False)}")
 
 
+# The cell-spec fields with a controlled vocabulary, by the name CellSpec takes,
+# each with the path a record stores it at. Each is a section of
+# entity_type_map.json under the same name.
+_VOCABULARY_FIELDS = {
+    "format": "cell_spec.cell_format",
+    "chemistry": "cell_spec.chemistry",
+    "positive_electrode_basis": "cell_spec.positive_electrode_basis",
+    "negative_electrode_basis": "cell_spec.negative_electrode_basis",
+    "cell_configuration": "cell_spec.cell_configuration",
+    "iec_code": "cell_spec.iec_code",
+}
+
+
+def _vocabulary_listing(section: str) -> list[dict[str, Any]]:
+    """The labels of one vocabulary section, each with its synonyms and older spellings.
+
+    A cell configuration is listed as the schema's value (``half_cell``); the
+    vocabulary keys it by the hyphenated form, and its other spellings are no
+    record value.
+    """
+    from battinfo.bundle import CellConfiguration  # noqa: PLC0415
+    from battinfo.validate.semantic import (  # noqa: PLC0415
+        _controlled_value_aliases,
+        _controlled_value_labels,
+        _controlled_value_synonyms,
+    )
+
+    labels = _controlled_value_labels(section)
+    if section == "cell_configuration":
+        accepted = {member.value for member in CellConfiguration}
+        labels = [label.replace("-", "_") for label in labels if label.replace("-", "_") in accepted]
+    synonyms = _controlled_value_synonyms().get(section, {})
+    aliases = _controlled_value_aliases().get(section, {})
+    return [
+        {
+            "label": label,
+            "synonyms": [name for name, of in synonyms.items() if of == label],
+            "older_spellings": [name for name, (of, _why) in aliases.items() if of == label],
+        }
+        for label in labels
+    ]
+
+
+@app.command("values")
+def values(
+    field: str | None = typer.Argument(
+        None,
+        help=f"The cell-spec field to list: {', '.join(_VOCABULARY_FIELDS)}. Left out, every field is listed.",
+    ),
+    output_format: str = typer.Option("table", "--format", help="Output format: table|json."),
+) -> None:
+    """List the labels of the controlled vocabularies, with their synonyms and older spellings.
+
+    Matching ignores case. A synonym validates like its label and types the
+    JSON-LD the same way; an older spelling still resolves, with a warning that
+    names the label. A chemistry synonym does not give a cell spec the IRI its
+    label gives, since a cell spec is seeded from its chemistry as written.
+    """
+    fmt = _check_output_format(output_format)
+    if field is None:
+        fields = list(_VOCABULARY_FIELDS)
+    else:
+        name = field.strip().lower().replace("-", "_")
+        name = "format" if name == "cell_format" else name
+        if name not in _VOCABULARY_FIELDS:
+            raise typer.BadParameter(
+                f"'{field}' has no controlled vocabulary. Valid fields: {', '.join(_VOCABULARY_FIELDS)}.",
+                param_hint="FIELD",
+            )
+        fields = [name]
+    listing = {name: {"path": _VOCABULARY_FIELDS[name], "labels": _vocabulary_listing(name)} for name in fields}
+    if fmt == "json":
+        _emit_json(listing)
+        return
+    for index, (name, section) in enumerate(listing.items()):
+        if index:
+            typer.echo("")
+        typer.echo(f"{name} ({section['path']}), {len(section['labels'])} labels")
+        rows = [
+            {
+                "label": item["label"],
+                "synonyms": ", ".join(item["synonyms"]),
+                "older spellings": ", ".join(item["older_spellings"]),
+            }
+            for item in section["labels"]
+        ]
+        _emit_table(rows, ["label", "synonyms", "older spellings"])
+
+
 @app.command("import-protocol")
 def import_protocol(
     input_path: Path = typer.Argument(

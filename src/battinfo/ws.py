@@ -6142,8 +6142,9 @@ class AuthoringWorkspace:
                 if iri and m.get("bound") in ("max", "min"):
                     bound_of_class.setdefault(iri, m["bound"])
 
-        # entity_type_map reversed. An entry with alias_of is an older spelling:
-        # it still resolves, but is never the value to reconstruct.
+        # entity_type_map reversed. An entry with alias_of is an older spelling
+        # and one with synonym_of another spelling of a label: both resolve, but
+        # neither is the value to reconstruct.
         from battinfo.bundle import CellConfiguration
         from battinfo.transform.json_to_jsonld import chemistry_electrode_conflicts
 
@@ -6154,7 +6155,7 @@ class AuthoringWorkspace:
             return {
                 value: entry
                 for value, entry in (em.get(section) or {}).items()
-                if isinstance(entry, dict) and "alias_of" not in entry
+                if isinstance(entry, dict) and "alias_of" not in entry and "synonym_of" not in entry
             }
 
         # class -> {"format": ...} / {"iec_code": ...}; a later class in the stack wins.

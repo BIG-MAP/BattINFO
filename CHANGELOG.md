@@ -7,6 +7,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The controlled vocabularies take synonyms, other spellings that mean exactly a label. The chemistry synonyms are `lithium-ion` for `li-ion`, `sodium-ion` for `na-ion`, `NiMH` for `ni-mh` and `NiCd` for `ni-cd`. The positive electrode synonyms are `LiCoO2` and `LithiumCobaltOxide` for `lco`, `LiFePO4` for `lfp`, `LiMn2O4` for `lmo`, `NCM` for `nmc`, `NCMA` for `nmca`, and `NCM111`, `NCM622`, `NCM811` and `NCM523` for `nmc111`, `nmc622`, `nmc811` and `nmc532` (NCM lists the metals as nickel, cobalt, manganese, so NCM523 is NMC532). The negative electrode synonyms are `Li4Ti5O12` for `lto` and `Li` for `lithium`. A synonym validates with no warning about its spelling and types the JSON-LD like its label, where 0.8.3 warned `semantic.controlled_value_unmapped` and took no class from it. In `entity_type_map.json` (version 0.8.0) a synonym is an entry with `synonym_of` and a copy of its label's payload, so a reader that does not know the marker types it as the label. Label lists, the did-you-mean and a JSON-LD import give the label, never a synonym. No context term, seed or IRI changes.
+- `battinfo values [field]` lists the labels of each controlled vocabulary (format, chemistry, the two electrode bases, cell configuration and IEC code), with the synonyms and older spellings of each label, as a table or with `--format json`.
+- Validation warns `semantic.seeds_as_typed`, under every policy, when a cell spec's chemistry is a synonym. The JSON-LD types such a cell like its label, but its IRI is seeded from the chemistry as written, because the chemistry table frozen with 0.8.0 (`entities.CHEMISTRY_SEED_KEYS`) holds no synonym. So a cell spec written `lithium-ion` keeps the IRI 0.8.3 gave it and does not share one with the same cell written `li-ion`. `ws.add`, `ws.load` and `battinfo.publish()` print the warning before the IRI is minted. An electrode basis is no identity field, and its synonyms get no warning.
+
+### Changed
+
+- The `semantic.controlled_value_unmapped` message names `battinfo values <field>` where it pointed at the docs for the chemistry labels, and after the labels it lists for the other fields. A value the export reads as a synonym once its separators are hyphens, such as `Lithium ion`, is told the label to write. The property reference lists the synonyms of each chemistry and electrode basis label.
+
+### Fixed
+
+- The `semantic.controlled_value_unmapped` warning no longer offers `nmc532` for `NCM532`. NCM lists nickel, cobalt and manganese in that order, so NCM532 is NMC523, which has no label, and a grade written with two of its letters swapped gets no did-you-mean.
+
 ## [0.8.3] - 2026-12-24
 
 0.8.3 reports what a save leaves unmapped. `ws.save()`, the save functions and the CLI save commands report the validation warnings of the records they write, a new cell spec is checked before its IRI is minted, and the `semantic.controlled_value_unmapped` warning names the field and offers the label a spelling slip stands for. That warning, `semantic.controlled_value_superseded` and the two size-code checks give the path `cell_spec.<field>` where 0.8.2 gave `product.<field>`. Datasets validate against version 2 of the dataset schema, which adds `archived_at`, and `ws.submit()` refuses a dataset whose file URL downloads an archive or whose data or raw file is itself an archive, both of which 0.8.2 accepted. `ws.submit()` sends every record with its own JSON-LD, where 0.8.2 sent it for cell specs and parameter sets only. In the JSON-LD, times under PROV and Dublin Core terms are typed literals with the text under `@value`, and material, electrode and component records name the records context. `ws.quickstart()` starts with the steps that need no account or network. The v1 records context gains 26 terms and changes none, the 0.8.0 dataset schema keeps serving unchanged at its URL, and no seed or IRI moves.

@@ -277,6 +277,20 @@ def _controlled_value_aliases() -> dict[str, dict[str, tuple[str, str]]]:
     return out
 
 
+@lru_cache(maxsize=1)
+def _controlled_value_synonyms() -> dict[str, dict[str, str]]:
+    """Spellings that mean exactly a label and validate as it: ``{field: {synonym: label}}``."""
+    mappings = _load_mapping_json("entity_type_map.json").get("mappings", {})
+    out: dict[str, dict[str, str]] = {}
+    for key, values in mappings.items():
+        if not isinstance(values, Mapping):
+            continue
+        for name, entry in values.items():
+            if isinstance(entry, Mapping) and isinstance(entry.get("synonym_of"), str):
+                out.setdefault(key, {})[str(name).strip().lower()] = entry["synonym_of"]
+    return out
+
+
 def _entity_from_doc(doc: dict[str, Any]) -> tuple[str, Mapping[str, Any]] | None:
     for resource_type, keys in INTERNAL_IDENTIFIER_PREFIX.items():
         for key in keys:
@@ -726,16 +740,21 @@ _UNMAPPED_JSONLD_CONSEQUENCE = {
 # count, so a short couple label ('li-cuo', 'na-ion', 'zn-hgo') gets no one-letter
 # suggestion; a label with six letters or more ('li-socl2', 'fe-flow',
 # 'zn-br-flow') still does. A replaced character or a changed digit never
-# qualifies.
+# qualifies. A synonym is matched once case and separators are ignored, and in
+# no other way ('NCM-811' gets 'nmc811', 'lithium-iron' does not get 'li-ion').
+# The digits of an NMC grade give the metals' shares in the order of its letters,
+# so two swapped letters of a grade name another grade (NCM532 is nmc523, not
+# nmc532).
 _SUGGESTION_SEPARATORS = re.compile(r"[\s_,/-]+")
 _SUGGESTION_MIN_LETTERS_FOR_ONE_LETTER = 6
+_METAL_GRADE = re.compile(r"[cmn]{3}a?\d+")
 
 
 def _controlled_value_labels(mapping_key: str) -> list[str]:
-    """The labels of one vocabulary section, in vocabulary order, older spellings left out."""
-    aliases = _controlled_value_aliases().get(mapping_key, {})
+    """The labels of one vocabulary section, in vocabulary order, older spellings and synonyms left out."""
+    others = {**_controlled_value_aliases().get(mapping_key, {}), **_controlled_value_synonyms().get(mapping_key, {})}
     entries = _load_mapping_json("entity_type_map.json").get("mappings", {}).get(mapping_key, {})
-    return [str(name).strip().lower() for name in entries if str(name).strip().lower() not in aliases]
+    return [str(name).strip().lower() for name in entries if str(name).strip().lower() not in others]
 
 
 def _swaps_two_letters(written: str, label: str) -> bool:
@@ -765,24 +784,29 @@ def _drops_or_adds_one_letter(written: str, label: str) -> bool:
 def _controlled_value_suggestion(mapping_key: str, value: str) -> str | None:
     """The label a spelling slip in *value* stands for, or None unless exactly one label fits.
 
-    Compares *value*, without case, to every key and older spelling of the
-    vocabulary section (see ``_SUGGESTION_SEPARATORS``); an older spelling
-    gives the label it points at.
+    Compares *value*, without case, to every key, older spelling and synonym
+    of the vocabulary section (see ``_SUGGESTION_SEPARATORS``); an older
+    spelling or a synonym gives the label it points at.
     """
     query = value.strip().lower()
     bare_query = _SUGGESTION_SEPARATORS.sub("", query)
     aliases = _controlled_value_aliases().get(mapping_key, {})
+    synonyms = _controlled_value_synonyms().get(mapping_key, {})
     labels: set[str] = set()
     for candidate in _controlled_value_map().get(mapping_key, set()):
-        if (
-            bare_query == _SUGGESTION_SEPARATORS.sub("", candidate)
-            or _swaps_two_letters(query, candidate)
+        bare_candidate = _SUGGESTION_SEPARATORS.sub("", candidate)
+        slip = candidate not in synonyms and (
+            (
+                _swaps_two_letters(query, candidate)
+                and not (_METAL_GRADE.fullmatch(bare_query) and _METAL_GRADE.fullmatch(bare_candidate))
+            )
             or (
                 sum(ch.isalpha() for ch in candidate) >= _SUGGESTION_MIN_LETTERS_FOR_ONE_LETTER
                 and _drops_or_adds_one_letter(query, candidate)
             )
-        ):
-            labels.add(aliases[candidate][0] if candidate in aliases else candidate)
+        )
+        if bare_query == bare_candidate or slip:
+            labels.add(aliases[candidate][0] if candidate in aliases else synonyms.get(candidate, candidate))
     return labels.pop() if len(labels) == 1 else None
 
 
@@ -806,6 +830,12 @@ def _controlled_value_unmapped_message(field: str, mapping_key: str, value: str)
                 f"{named} is not written as a label; write '{superseded[0]}'. The JSON-LD export reads it as "
                 f"'{read_as}', an older spelling of '{superseded[0]}', but the record stores it as written."
             )
+        synonym_of = _controlled_value_synonyms().get(mapping_key, {}).get(read_as)
+        if synonym_of is not None:
+            return (
+                f"{named} is not written as a label; write '{synonym_of}'. The JSON-LD export reads it as "
+                f"'{read_as}', a synonym of '{synonym_of}', but the record stores it as written."
+            )
         return (
             f"{named} is not written as a label; write '{read_as}'. The JSON-LD export reads it as "
             f"'{read_as}' already, but the record stores it as written."
@@ -818,9 +848,12 @@ def _controlled_value_unmapped_message(field: str, mapping_key: str, value: str)
     parts.append(_UNMAPPED_JSONLD_CONSEQUENCE[mapping_key])
     if mapping_key == "chemistry":
         if suggestion is None:
-            parts.append("The chemistry labels are listed in the docs, under Properties and units.")
+            parts.append(
+                "'battinfo values chemistry' lists the chemistry labels, as do the docs under Properties and units."
+            )
     else:
         parts.append(f"Recognised labels: {', '.join(_controlled_value_labels(mapping_key))}.")
+        parts.append(f"'battinfo values {authoring}' lists them.")
     return " ".join(parts)
 
 
@@ -898,6 +931,43 @@ def _validate_chemistry_electrode_agreement(
             message=message,
             resource_type=resource_type,
         )
+
+
+def _validate_chemistry_seed(
+    doc: dict[str, Any],
+    issues: list[ValidationIssue],
+    resource_type: str | None,
+) -> None:
+    """A chemistry synonym types the JSON-LD as its label but seeds the IRI as written.
+
+    A cell spec's chemistry enters its identity seed through the table frozen
+    with 0.8.0 (``entities.CHEMISTRY_SEED_KEYS``), which holds no synonym. So a
+    cell spec written 'lithium-ion' is a LithiumIonBattery like one written
+    'li-ion', but does not share its IRI. A warning under every policy. An
+    electrode basis is no identity field, so its synonyms get none.
+    """
+    product = doc.get("cell_spec")
+    value = product.get("chemistry") if isinstance(product, Mapping) else None
+    if not isinstance(value, str):
+        return
+    from battinfo.entities import CHEMISTRY_SEED_KEYS, seed_text  # noqa: PLC0415
+    from battinfo.transform.json_to_jsonld import _entity_key  # noqa: PLC0415
+
+    label = _controlled_value_synonyms().get("chemistry", {}).get(_entity_key("chemistry", value) or "")
+    if label is None or seed_text(value).casefold() in CHEMISTRY_SEED_KEYS:
+        return
+    _append_issue(
+        issues,
+        code="semantic.seeds_as_typed",
+        severity="warning",
+        path="cell_spec.chemistry",
+        message=(
+            f"chemistry '{value.strip()}' types the JSON-LD as '{label}', but a cell spec's IRI is seeded from "
+            f"the chemistry as written, so it does not share an identity with the same cell written '{label}'. "
+            f"Write '{label}' to share it."
+        ),
+        resource_type=resource_type,
+    )
 
 
 # Electrode holders on a cell-spec, by family. The polarity holders describe a
@@ -2197,6 +2267,7 @@ def validate_semantic_report(
     _validate_handle_kind_word(doc, issues)
     _validate_controlled_values(doc, issues, resource_type)
     _validate_chemistry_electrode_agreement(doc, issues, resource_type, hard_issue_severity)
+    _validate_chemistry_seed(doc, issues, resource_type)
     _validate_electrode_role_coherence(doc, issues, resource_type)
     _validate_material_kind(doc, issues, resource_type, hard_issue_severity)
     _validate_electrode_kind(doc, issues, resource_type, hard_issue_severity)

@@ -300,10 +300,11 @@ def test_chemistry_broader_links_form_a_tree_of_recommended_labels() -> None:
 
 def test_recommended_chemistry_labels_each_own_their_battery_class() -> None:
     # Importing JSON-LD turns a battery class back into a chemistry label. Two
-    # recommended labels on one class would make that a coin toss.
+    # recommended labels on one class would make that a coin toss. An older
+    # spelling or a synonym shares its label's class and is never read back.
     owner: dict[str, str] = {}
     for key, entry in _chemistry_map().items():
-        if "alias_of" in entry:
+        if "alias_of" in entry or "synonym_of" in entry:
             continue
         for battery_class in entry["battery_types"]:
             assert battery_class not in owner, (

@@ -163,10 +163,13 @@ def _unmapped_warning(field: str, value: str):
     ("field", "value", "label"),
     [
         ("chemistry", "Li-ino", "li-ion"),
-        ("chemistry", "NiMH", "ni-mh"),
+        ("chemistry", "Ni-HM", "ni-mh"),
         ("negative_electrode_basis", "graphit", "graphite"),
-        ("positive_electrode_basis", "NCM811", "nmc811"),
-        ("positive_electrode_basis", "NCMA", "nmca"),
+        ("positive_electrode_basis", "NMC-811", "nmc811"),
+        # A synonym written with separators gives its label.
+        ("positive_electrode_basis", "NCM-811", "nmc811"),
+        ("positive_electrode_basis", "NCM 523", "nmc532"),
+        ("positive_electrode_basis", "NCM-A", "nmca"),
         ("positive_electrode_basis", "LMNO", "lnmo"),
         ("positive_electrode_basis", "LFMP", "lmfp"),
     ],
@@ -196,6 +199,12 @@ def test_unmapped_controlled_value_offers_the_label_of_a_spelling_slip(field: st
         ("positive_electrode_basis", "NMC611"),
         ("positive_electrode_basis", "NMCA811"),
         ("positive_electrode_basis", "LNO"),
+        # Swapping two letters of a grade swaps the shares the digits give:
+        # NCM532 is nmc523, and NMC523 is written for both nmc523 and nmc532.
+        ("positive_electrode_basis", "NCM532"),
+        ("positive_electrode_basis", "NMC523"),
+        # A synonym gets no one-letter slip: lithium iron may be li-fes2.
+        ("chemistry", "Lithium-iron"),
         ("negative_electrode_basis", "SiO"),
         ("negative_electrode_basis", "SiC"),
         # A value that adds to a label is not offered the label alone.
@@ -211,15 +220,19 @@ def test_unmapped_chemistry_with_no_close_label_is_carried_as_text() -> None:
     assert "Did you mean" not in issue.message
     assert "carries it as text only" in issue.message
     assert "no battery class" in issue.message
+    assert issue.message.endswith(
+        "'battinfo values chemistry' lists the chemistry labels, as do the docs under Properties and units."
+    )
 
 
 @pytest.mark.parametrize("field", ["positive_electrode_basis", "negative_electrode_basis"])
 def test_unmapped_electrode_basis_lists_the_labels(field: str) -> None:
     issue = _unmapped_warning(field, "Graphite/Si")
     mapping = _load_json("src/battinfo/data/mappings/domain-battery/entity_type_map.json")["mappings"][field]
-    labels = {name for name, entry in mapping.items() if "alias_of" not in entry}
-    listed = issue.message.split("Recognised labels: ", 1)[1].removesuffix(".").split(", ")
-    assert set(listed) == labels
+    labels = {name for name, entry in mapping.items() if "alias_of" not in entry and "synonym_of" not in entry}
+    listed, hint = issue.message.split("Recognised labels: ", 1)[1].split(". ", 1)
+    assert set(listed.split(", ")) == labels
+    assert hint == f"'battinfo values {field}' lists them."
     assert "no specific electrode class" in issue.message
 
 
@@ -239,6 +252,7 @@ def test_unmapped_format_names_the_authoring_field() -> None:
     issue = _unmapped_warning("cell_format", "cylinder")
     assert issue.message.startswith("format 'cylinder' (cell_spec.cell_format) is not a recognised cell format.")
     assert "cylindrical, prismatic, pouch, coin, other, unknown" in issue.message
+    assert issue.message.endswith("'battinfo values format' lists them.")
 
 
 def test_unmapped_value_messages_match_the_jsonld_export() -> None:
