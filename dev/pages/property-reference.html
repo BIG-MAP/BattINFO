@@ -1378,143 +1378,178 @@ Validation reports a record that breaks either rule as
 <code class="docutils literal notranslate"><span class="pre">semantic.chemistry_electrode_conflict</span></code>, an error under the strict and
 publisher policies. A half cell or a three-electrode cell may use lithium
 as its counter electrode under any chemistry.</p>
+<p>A synonym is another spelling that means exactly the label, such as <code class="docutils literal notranslate"><span class="pre">lithium-ion</span></code> for <code class="docutils literal notranslate"><span class="pre">li-ion</span></code>. It validates and types the JSON-LD like the label, with no warning about the spelling. A cell spec’s IRI is seeded from the chemistry as written, though, so a cell spec with a synonym does not share an IRI with the same cell written with the label, and validation warns <code class="docutils literal notranslate"><span class="pre">semantic.seeds_as_written</span></code>. Write the label in a new cell spec to share it; a cell spec already saved keeps its IRI. A <code class="docutils literal notranslate"><span class="pre">semantic.chemistry_electrode_conflict</span></code> read through a spelling 0.8.3 did not map, such as a synonym, in the chemistry or the negative electrode basis, is a warning under every policy, since 0.8.3 did not judge those spellings. <code class="docutils literal notranslate"><span class="pre">battinfo</span> <span class="pre">values</span> <span class="pre">chemistry</span></code> lists the labels with their synonyms and older spellings.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Label</p></th>
+<th class="head"><p>Synonyms</p></th>
 <th class="head"><p>Narrower than</p></th>
 <th class="head"><p>Battery class</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lithium-ion</span></code></p></td>
 <td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_96addc62_ea04_449a_8237_4cd541dd8e5f">LithiumIonBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">li-metal</span></code></p></td>
 <td><p></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_ada13509_4eed_4e40_a7b1_4cc488144154">LithiumMetalBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">li-mno2</span></code></p></td>
+<td><p></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-metal</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_05adf5d2_0fbd_4c58_906e_4b875a7f2363">LithiumManganeseDioxideBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">li-fes2</span></code></p></td>
+<td><p></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-metal</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_fcbbda5e_7ba3_4355_8817_b90159e59847">LithiumIronDisulphideBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">li-cfx</span></code></p></td>
+<td><p></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-metal</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_126e9af4_41b4_45b8_81ca_b36af2841d5b">LithiumCarbonMonofluorideBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">li-socl2</span></code></p></td>
+<td><p></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-metal</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_f5fea163_410c_4e35_9408_15d5732c9f32">LithiumThionylChlorideBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">li-cuo</span></code></p></td>
+<td><p></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-metal</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_eb37da80_4500_49c6_ac9b_da2b3d810efc">LithiumCopperOxideBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">li-s</span></code></p></td>
+<td><p></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-metal</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_a5c1aa29_5404_4746_a9d0_0262c44ca419">LithiumSulfurBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">li-air</span></code></p></td>
+<td><p></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-metal</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_aea9d6ae_7ac4_4dcd_b6ef_5afcde1ccd22">LithiumAirBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">na-ion</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sodium-ion</span></code></p></td>
 <td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_42329a95_03fe_4ec1_83cb_b7e8ed52f68a">SodiumIonBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">k-ion</span></code></p></td>
 <td><p></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_22cd1325_5cbb_4fb3_b6a6_ae7aab5554a5">PotassiumIonBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mg-ion</span></code></p></td>
+<td><p></p></td>
 <td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_9c262b93_0a38_4f0e_9e29_ca958ebfa24e">MagnesiumIonBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ca-ion</span></code></p></td>
 <td><p></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_2099e6d6_680b_476c_a123_f6c89ff93389">CalciumIonBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zn-mno2</span></code></p></td>
 <td><p></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_e1d7fb00_03b9_46ea_90c9_501f538dfc11">ZincBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alkaline-zn-mno2</span></code></p></td>
+<td><p></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">zn-mno2</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_b572826a_b4e4_4986_b57d_f7b945061f8b">AlkalineZincManganeseDioxideBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zinc-carbon</span></code></p></td>
+<td><p></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">zn-mno2</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_aaaa6f4b_435b_425b_acb1_e8a427c3489a">ZincCarbonBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">leclanche</span></code></p></td>
+<td><p></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">zinc-carbon</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_1d3a2bb3_1d39_4cdb_9a28_c73d663388ab">LeclancheBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zinc-chloride</span></code></p></td>
+<td><p></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">zinc-carbon</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_55a8a42d_0f83_473d_82b0_32640114b7db">ZincChlorideBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">zn-air</span></code></p></td>
 <td><p></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_e8eada73_3811_4bbe_8f65_f6ee089d439f">ZincAirBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zn-hgo</span></code></p></td>
 <td><p></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_04d0ea52_8528_4e09_8751_2f55897a8f6e">MercuryBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ni-mh</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nimh</span></code></p></td>
 <td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_75cab90d_4bff_472a_be0f_48e61a272d01">NickelMetalHydrideBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ni-cd</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nicd</span></code></p></td>
 <td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_14ffa830_2789_429d_8c05_d2ae0ca51732">NickelCadmiumBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ni-fe</span></code></p></td>
 <td><p></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_a316de25_e469_4a60_81fa_fcb0f372502f">NickelIronBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ni-zn</span></code></p></td>
+<td><p></p></td>
 <td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_46b8433d_fd57_4819_b34f_1636b72ad12e">NickelZincBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lead-acid</span></code></p></td>
 <td><p></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_7eb62323_1001_4320_8fb5_c590ce93d3ce">LeadAcidBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">al-air</span></code></p></td>
+<td><p></p></td>
 <td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_44cb1e3b_480c_4594_a79a_4e4f001050ea">AluminiumAirBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fe-air</span></code></p></td>
 <td><p></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_361a67aa_a7d5_4c2b_98e5_7c8e9a919d79">IronAirBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mg-air</span></code></p></td>
+<td><p></p></td>
 <td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_80c5a33a_db50_4560_8c04_ba1ce014177e">MagnesiumAirBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">si-air</span></code></p></td>
 <td><p></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_67c336e7_4d06_44b0_8f4d_5ab0c4d12a92">SiliconAirBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">na-air</span></code></p></td>
+<td><p></p></td>
 <td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_7b8c74b3_0fa5_41d5_bb43_6230f5e293c8">SodiumAirBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vanadium-flow</span></code></p></td>
 <td><p></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_e2aac68e_f880_4be5_87e6_73eba9f75955">VanadiumRedoxFlowBattery</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zn-br-flow</span></code></p></td>
 <td><p></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_7b28d3a1_24d5_477b_afd8_af2bac480724">ZincBromineFlowBattery</a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fe-flow</span></code></p></td>
+<td><p></p></td>
 <td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_31a80cd5_d4eb_4f7d_a990_f32a5a75ea86">IronRedoxFlowBattery</a></p></td>
 </tr>
@@ -1549,12 +1584,13 @@ to use instead:</p>
 </section>
 <section id="electrode-basis-labels">
 <h2>Electrode basis labels<a class="headerlink" href="#electrode-basis-labels" title="Link to this heading">#</a></h2>
-<p>The recognised values of <code class="docutils literal notranslate"><span class="pre">positive_electrode_basis</span></code> and <code class="docutils literal notranslate"><span class="pre">negative_electrode_basis</span></code> on a cell spec. Matching ignores case, so <code class="docutils literal notranslate"><span class="pre">LFP</span></code> and <code class="docutils literal notranslate"><span class="pre">lfp</span></code> are the same label. A listed label gives the cell’s electrode node the class in the Electrode class column. Where that column is empty, the label has no electrode class and adds the battery class only. The battery class is added when the cell’s chemistry is the label in the Chemistry column, one broader than it or one narrower than it. The chemistry labels section above gives the one case in which a cell with an unlisted chemistry still gets a class from its electrodes. A value that is not listed stays in the record as text, and validation warns <code class="docutils literal notranslate"><span class="pre">semantic.controlled_value_unmapped</span></code>. Its electrode gets the general class Electrode, with that text as its label unless the spec also describes that electrode under <code class="docutils literal notranslate"><span class="pre">positive_electrode</span></code> or <code class="docutils literal notranslate"><span class="pre">negative_electrode</span></code>. A value that differs from a listed label only by a space, underscore, comma or slash in place of a hyphen, such as <code class="docutils literal notranslate"><span class="pre">hard</span> <span class="pre">carbon</span></code>, gets the same warning but the classes of the label. <code class="docutils literal notranslate"><span class="pre">unknown</span></code> states nothing and gives no electrode node and no warning.</p>
+<p>The recognised values of <code class="docutils literal notranslate"><span class="pre">positive_electrode_basis</span></code> and <code class="docutils literal notranslate"><span class="pre">negative_electrode_basis</span></code> on a cell spec. Matching ignores case, so <code class="docutils literal notranslate"><span class="pre">LFP</span></code> and <code class="docutils literal notranslate"><span class="pre">lfp</span></code> are the same label. A listed label gives the cell’s electrode node the class in the Electrode class column. Where that column is empty, the label has no electrode class and adds the battery class only. The battery class is added when the cell’s chemistry is the label in the Chemistry column, one broader than it or one narrower than it. The chemistry labels section above gives the one case in which a cell with an unlisted chemistry still gets a class from its electrodes. A value that is not listed stays in the record as text, and validation warns <code class="docutils literal notranslate"><span class="pre">semantic.controlled_value_unmapped</span></code>. Its electrode gets the general class Electrode, with that text as its label unless the spec also describes that electrode under <code class="docutils literal notranslate"><span class="pre">positive_electrode</span></code> or <code class="docutils literal notranslate"><span class="pre">negative_electrode</span></code>. A value that differs from a listed label only by a space, underscore, comma or slash in place of a hyphen, such as <code class="docutils literal notranslate"><span class="pre">hard</span> <span class="pre">carbon</span></code>, gets the same warning but the classes of the label. A synonym, such as <code class="docutils literal notranslate"><span class="pre">LiFePO4</span></code> for <code class="docutils literal notranslate"><span class="pre">lfp</span></code> or <code class="docutils literal notranslate"><span class="pre">NCM811</span></code> for <code class="docutils literal notranslate"><span class="pre">nmc811</span></code>, validates and types like its label, with no warning. NCM names the metals in the order nickel, cobalt, manganese, so <code class="docutils literal notranslate"><span class="pre">NCM523</span></code> is <code class="docutils literal notranslate"><span class="pre">nmc532</span></code>. <code class="docutils literal notranslate"><span class="pre">unknown</span></code> states nothing and gives no electrode node and no warning. <code class="docutils literal notranslate"><span class="pre">battinfo</span> <span class="pre">values</span> <span class="pre">positive_electrode_basis</span></code> and <code class="docutils literal notranslate"><span class="pre">battinfo</span> <span class="pre">values</span> <span class="pre">negative_electrode_basis</span></code> list the labels with their synonyms.</p>
 <section id="positive-electrode-basis-13">
 <h3>Positive electrode basis (13)<a class="headerlink" href="#positive-electrode-basis-13" title="Link to this heading">#</a></h3>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Label</p></th>
+<th class="head"><p>Synonyms</p></th>
 <th class="head"><p>Electrode class</p></th>
 <th class="head"><p>Battery class</p></th>
 <th class="head"><p>Chemistry</p></th>
@@ -1562,66 +1598,79 @@ to use instead:</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lfp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lifepo4</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_1d0f15cb_d6b5_4c27_89ca_fe78adc1ce5b">LithiumIronPhosphateElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_04a4e5a4_e6fd_43af_b1ca_4a16d5f8886c">LithiumIonIronPhosphateBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nmc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ncm</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962">LithiumNickelManganeseCobaltOxideElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a">LithiumIonNickelManganeseCobaltOxideBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nca</span></code></p></td>
 <td><p></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_217e44ed_efd9_4b9e_9cb4_1f7488d996b2">LithiumIonNickelCobaltAluminiumOxideBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lco</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">licoo2</span></code>, <code class="docutils literal notranslate"><span class="pre">lithiumcobaltoxide</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_fd7caf39_0a43_4fbf_958e_a62067aa9007">LithiumCobaltOxideElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_4f0b1312_da2f_4039_a06d_d571ce51f835">LithiumIonCobaltOxideBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mno2</span></code></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_ca4d9efc_70be_441e_b358_d927aa4c36c4">ManganeseDioxideElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_05adf5d2_0fbd_4c58_906e_4b875a7f2363">LithiumManganeseDioxideBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-mno2</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lmfp</span></code></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_9109b3f6_112b_456d_ae45_b82c271c656b">LithiumManganeseIronPhosphateElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_c429bb30_50d6_4cec_ae7e_279f59c36ccd">LithiumIonManganeseIronPhosphateBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lmo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">limn2o4</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_c231227b_f318_4e59_ad90_6e91072903ed">LithiumManganeseOxideElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_45804eeb_fba3_49dd_ae79_6b4e958d6e09">LithiumIonManganeseOxideBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nmc811</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ncm811</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962">LithiumNickelManganeseCobaltOxideElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a">LithiumIonNickelManganeseCobaltOxideBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nmca</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ncma</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962">LithiumNickelManganeseCobaltOxideElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a">LithiumIonNickelManganeseCobaltOxideBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nmc111</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ncm111</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962">LithiumNickelManganeseCobaltOxideElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a">LithiumIonNickelManganeseCobaltOxideBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nmc532</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ncm523</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962">LithiumNickelManganeseCobaltOxideElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a">LithiumIonNickelManganeseCobaltOxideBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nmc622</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ncm622</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962">LithiumNickelManganeseCobaltOxideElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a">LithiumIonNickelManganeseCobaltOxideBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lnmo</span></code></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_e4b6cb36_4dac_49e3_871d_40bcfca943a5">MetalOxideElectrode</a></p></td>
 <td><p></p></td>
 <td><p></p></td>
@@ -1635,6 +1684,7 @@ to use instead:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Label</p></th>
+<th class="head"><p>Synonyms</p></th>
 <th class="head"><p>Electrode class</p></th>
 <th class="head"><p>Battery class</p></th>
 <th class="head"><p>Chemistry</p></th>
@@ -1642,51 +1692,61 @@ to use instead:</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">graphite</span></code></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_c831d963_629a_41ab_850f_97fb6841b739">GraphiteElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_2018e0da_4c25_46e9_83db_38431fc81ce0">LithiumIonGraphiteBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">silicon-graphite</span></code></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_e8c39ecc_29d1_4172_996e_d5b05dc88015">SiliconGraphiteElectrode</a></p></td>
 <td><p></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">silicon</span></code></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_79e12290_d1e5_4c41_916c_18f1e4d7fb51">SiliconBasedElectrode</a></p></td>
 <td><p></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">si</span></code></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_79e12290_d1e5_4c41_916c_18f1e4d7fb51">SiliconBasedElectrode</a></p></td>
 <td><p></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hard-carbon</span></code></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_6235cc7c_2eee_432a_93af_47d7e05db007">HardCarbonElectrode</a></p></td>
 <td><p></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lithium</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">li</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_55775b50_b9d9_4d68_8cb5_38fcd7b9b54d">LithiumElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_ada13509_4eed_4e40_a7b1_4cc488144154">LithiumMetalBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-metal</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lithium-metal</span></code></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_55775b50_b9d9_4d68_8cb5_38fcd7b9b54d">LithiumElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_ada13509_4eed_4e40_a7b1_4cc488144154">LithiumMetalBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-metal</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lto</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">li4ti5o12</span></code></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_6d0fe07e_a629_479c_ab24_2846f209bb0b">LithiumTitanateElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_fd811dc3_8c37_4741_a099_78e26e4110ef">LithiumIonTitanateBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-ion</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">li-metal</span></code></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_55775b50_b9d9_4d68_8cb5_38fcd7b9b54d">LithiumElectrode</a></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/battery#battery_ada13509_4eed_4e40_a7b1_4cc488144154">LithiumMetalBattery</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">li-metal</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zinc</span></code></p></td>
+<td><p></p></td>
 <td><p><a class="reference external" href="https://w3id.org/emmo/domain/electrochemistry#electrochemistry_424bf750_7df5_49b5_ba73_ba74397a166b">ZincElectrode</a></p></td>
 <td><p></p></td>
 <td><p></p></td>
