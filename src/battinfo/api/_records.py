@@ -1179,7 +1179,7 @@ _CELL_SPEC_DRAFT_CODES = frozenset(
     {
         "semantic.controlled_value_unmapped",
         "semantic.controlled_value_superseded",
-        "semantic.seeds_as_typed",
+        "semantic.seeds_as_written",
         "semantic.unit_unmapped",
         "semantic.unit_mismatch",
     }

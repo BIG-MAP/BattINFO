@@ -169,7 +169,7 @@ $ battinfo values [OPTIONS] [field]
 
 **Arguments**:
 
-* `field <str>`: The cell-spec field to list: format, chemistry, positive_electrode_basis, negative_electrode_basis, cell_configuration, iec_code. Left out, every field is listed.
+* `field <str>`: The cell-spec field to list: format, chemistry, positive_electrode_basis, negative_electrode_basis, cell_configuration. Left out, every field is listed.
 
 **Options**:
 

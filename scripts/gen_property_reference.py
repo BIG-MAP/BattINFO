@@ -188,7 +188,8 @@ def build() -> str:
         " It validates and types the JSON-LD like the label, with no warning about the spelling."
         " A cell spec's IRI is seeded from the chemistry as written, though, so a cell spec with a synonym"
         " does not share an IRI with the same cell written with the label, and validation warns"
-        " `semantic.seeds_as_typed`."
+        " `semantic.seeds_as_written`. Write the label in a new cell spec to share it; a cell spec already saved"
+        " keeps its IRI."
         " `battinfo values chemistry` lists the labels with their synonyms and older spellings.",
         "",
         "| Label | Synonyms | Narrower than | Battery class |",

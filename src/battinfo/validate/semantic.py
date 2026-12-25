@@ -938,33 +938,35 @@ def _validate_chemistry_seed(
     issues: list[ValidationIssue],
     resource_type: str | None,
 ) -> None:
-    """A chemistry synonym types the JSON-LD as its label but seeds the IRI as written.
+    """A chemistry synonym gets its label's classes but seeds the IRI as written.
 
     A cell spec's chemistry enters its identity seed through the table frozen
-    with 0.8.0 (``entities.CHEMISTRY_SEED_KEYS``), which holds no synonym. So a
-    cell spec written 'lithium-ion' is a LithiumIonBattery like one written
-    'li-ion', but does not share its IRI. A warning under every policy. An
-    electrode basis is no identity field, so its synonyms get none.
+    with battinfo 0.8.0 (``entities.CHEMISTRY_SEED_KEYS``), which holds no
+    synonym. So a cell spec written 'lithium-ion' is a LithiumIonBattery like
+    one written 'li-ion', but does not share its IRI. A warning under every
+    policy. A value that is a synonym only once its separators are hyphens
+    ('lithium ion') is not a label either and gets the unmapped warning
+    instead. An electrode basis is no identity field, so its synonyms get none.
     """
     product = doc.get("cell_spec")
     value = product.get("chemistry") if isinstance(product, Mapping) else None
     if not isinstance(value, str):
         return
     from battinfo.entities import CHEMISTRY_SEED_KEYS, seed_text  # noqa: PLC0415
-    from battinfo.transform.json_to_jsonld import _entity_key  # noqa: PLC0415
 
-    label = _controlled_value_synonyms().get("chemistry", {}).get(_entity_key("chemistry", value) or "")
+    label = _controlled_value_synonyms().get("chemistry", {}).get(value.strip().lower())
     if label is None or seed_text(value).casefold() in CHEMISTRY_SEED_KEYS:
         return
     _append_issue(
         issues,
-        code="semantic.seeds_as_typed",
+        code="semantic.seeds_as_written",
         severity="warning",
         path="cell_spec.chemistry",
         message=(
-            f"chemistry '{value.strip()}' types the JSON-LD as '{label}', but a cell spec's IRI is seeded from "
-            f"the chemistry as written, so it does not share an identity with the same cell written '{label}'. "
-            f"Write '{label}' to share it."
+            f"chemistry '{value.strip()}' is a synonym of '{label}' and gets its classes in the JSON-LD, but a "
+            f"cell spec's IRI is seeded from the chemistry as written, so this one does not share an identity "
+            f"with the same cell written '{label}'. A new cell spec written '{label}' shares it; a cell spec "
+            "already saved keeps its IRI when its chemistry is corrected."
         ),
         resource_type=resource_type,
     )

@@ -4,9 +4,9 @@ A synonym is an entry of ``entity_type_map.json`` with ``synonym_of``. It carrie
 a copy of its label's payload, so a reader that does not know the marker types
 it as the label. It validates with no warning about its spelling, types the
 JSON-LD like its label and is never a label in its own right. A cell spec's
-chemistry enters its IRI seed through the table frozen with 0.8.0, which holds
-no synonym, so a chemistry synonym gets the warning ``semantic.seeds_as_typed``
-and keeps the IRI it had before synonyms existed.
+chemistry enters its IRI seed through the table frozen with battinfo 0.8.0,
+which holds no synonym, so a chemistry synonym gets the warning
+``semantic.seeds_as_written`` and keeps the IRI it had before synonyms existed.
 """
 
 from __future__ import annotations
@@ -21,9 +21,11 @@ import pytest
 from typer.testing import CliRunner
 
 import battinfo
+from battinfo.api._records import _record_from_cell_spec
 from battinfo.cli import app
 from battinfo.entities import CHEMISTRY_SEED_KEYS, cell_spec_identity_seed, chemistry_seed_key, stable_uid
 from battinfo.validate.semantic import _controlled_value_labels, validate_semantic_report
+from battinfo.ws import AuthoringWorkspace
 
 ROOT = Path(__file__).resolve().parents[1]
 MAPPING = ROOT / "src" / "battinfo" / "data" / "mappings" / "domain-battery" / "entity_type_map.json"
@@ -140,9 +142,11 @@ def test_a_synonym_validates_without_a_spelling_warning(section: str, key: str, 
         assert found == []
         return
     [issue] = found
-    assert (issue.code, issue.severity) == ("semantic.seeds_as_typed", "warning")
-    assert f"types the JSON-LD as '{label}'" in issue.message
-    assert f"Write '{label}' to share it." in issue.message
+    assert (issue.code, issue.severity) == ("semantic.seeds_as_written", "warning")
+    assert f"is a synonym of '{label}'" in issue.message
+    # The advice holds for a new cell spec; a saved one keeps its IRI.
+    assert f"A new cell spec written '{label}' shares it" in issue.message
+    assert "already saved keeps its IRI" in issue.message
 
 
 @pytest.mark.parametrize(("section", "key", "label"), VALIDATED, ids=_ids(VALIDATED))
@@ -165,22 +169,135 @@ def test_synonyms_together_give_the_classes_of_their_labels() -> None:
     assert electrode_basis_battery_types(cell) == ["LithiumIonIronPhosphateBattery", "LithiumIonTitanateBattery"]
 
 
-def test_a_synonym_chemistry_still_meets_the_electrode_rule() -> None:
-    doc = _cell_spec("chemistry", "lithium-ion")
-    doc["cell_spec"]["negative_electrode_basis"] = "Li"  # a synonym of lithium
+@pytest.mark.parametrize(
+    ("chemistry", "negative"),
+    [("lithium-ion", "lithium"), ("li-ion", "Li"), ("NiMH", "lithium"), ("lithium-ion", "Li")],
+)
+def test_a_synonym_is_judged_by_the_electrode_rule(chemistry: str, negative: str) -> None:
+    # 0.8.3 left these spellings unjudged, with one unmapped warning. Now a full
+    # cell with a lithium negative under a couple that is not li-metal is the
+    # error strict gives any label, and strict is what ws.save() applies.
+    doc = _cell_spec("chemistry", chemistry)
+    doc["cell_spec"]["negative_electrode_basis"] = negative
+    doc["cell_spec"].pop("cell_configuration", None)
     report = validate_semantic_report(doc, policy="strict")
     [issue] = [issue for issue in report.issues if issue.code == "semantic.chemistry_electrode_conflict"]
     assert issue.severity == "error"
     assert "the negative electrode of li-metal cells" in issue.message
+    assert not [issue for issue in report.issues if issue.code == "semantic.controlled_value_unmapped"]
 
 
-def test_a_value_read_as_a_synonym_is_told_the_label() -> None:
-    report = validate_semantic_report(_cell_spec("chemistry", "Lithium ion"))
-    codes = {issue.code: issue for issue in report.issues if issue.path == "cell_spec.chemistry"}
-    assert set(codes) == {"semantic.controlled_value_unmapped", "semantic.seeds_as_typed"}
-    message = codes["semantic.controlled_value_unmapped"].message
-    assert "write 'li-ion'" in message
+def test_a_value_read_as_a_synonym_is_told_the_label_once() -> None:
+    # 'Lithium ion' is no synonym as written, only once its space is a hyphen. It
+    # gets the unmapped warning, which names the label, as 'Li ion' does, and no
+    # second warning about its seed.
+    for value in ("Lithium ion", "Li ion"):
+        report = validate_semantic_report(_cell_spec("chemistry", value))
+        [issue] = [issue for issue in report.issues if issue.path == "cell_spec.chemistry"]
+        assert issue.code == "semantic.controlled_value_unmapped"
+        assert "write 'li-ion'" in issue.message
+    message = _first_chemistry_message("Lithium ion")
     assert "reads it as 'lithium-ion', a synonym of 'li-ion'" in message
+
+
+def _first_chemistry_message(value: str) -> str:
+    report = validate_semantic_report(_cell_spec("chemistry", value))
+    return next(issue.message for issue in report.issues if issue.path == "cell_spec.chemistry")
+
+
+@pytest.mark.parametrize(
+    ("kind", "polarity", "electrode_class"),
+    [
+        ("LiFePO4", "positive", "LithiumIronPhosphateElectrode"),
+        ("LiCoO2", "positive", "LithiumCobaltOxideElectrode"),
+        ("LiMn2O4", "positive", "LithiumManganeseOxideElectrode"),
+        ("ncm811", "positive", "LithiumNickelManganeseCobaltOxideElectrode"),
+        ("Li4Ti5O12", "negative", "LithiumTitanateElectrode"),
+        ("Li", "negative", "LithiumElectrode"),
+    ],
+)
+def test_an_electrode_kind_written_as_a_synonym_gets_the_electrode_class(
+    kind: str, polarity: str, electrode_class: str
+) -> None:
+    # An electrode spec's active_material_kind is looked up in the electrode
+    # basis sections. The builders store the material kind's key ('lfp'), but a
+    # record written by hand keeps the spelling, which 0.8.3 typed as a bare
+    # PositiveElectrode or NegativeElectrode.
+    doc = json.loads((ROOT / "src/battinfo/data/examples/electrode-spec/277n-cp9k-3g4m-w40y.json").read_text("utf-8"))
+    doc["electrode_spec"].update(active_material_kind=kind, polarity=polarity)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        node = battinfo.record_to_jsonld(doc, "electrode_spec")
+    assert _electrode_node_types(node) == [electrode_class, f"{polarity.capitalize()}Electrode"]
+
+
+def _electrode_node_types(value: Any) -> list[str] | None:
+    """The @type of the first node in *value* typed with an electrode class."""
+    if isinstance(value, dict):
+        types = value.get("@type")
+        types = [types] if isinstance(types, str) else list(types or [])
+        if any(name.endswith("Electrode") for name in types):
+            return types
+        value = list(value.values())
+    if isinstance(value, list):
+        for item in value:
+            found = _electrode_node_types(item)
+            if found:
+                return found
+    return None
+
+
+def _import_spec(tmp_path: Path, described: dict[str, Any], model: str = "EX-P5X") -> tuple[Any, ...]:
+    """Import a deposit holding one cell spec whose battery is *described*."""
+    deposit = {
+        "@context": {"schema": "https://schema.org/"},
+        "@graph": [
+            {
+                "@id": "https://w3id.org/battinfo/id/1001/spec/7d9k-2m4p-8t3x-6nq5",
+                "@type": ["BatteryCellSpecification", "schema:ProductModel", "schema:CreativeWork"],
+                "schema:name": f"Example Cells Ltd {model}",
+                "schema:model": model,
+                "schema:manufacturer": {"@type": "schema:Organization", "schema:name": "Example Cells Ltd"},
+                "isDescriptionFor": described,
+            }
+        ],
+    }
+    path = tmp_path / "battinfo.json"
+    path.write_text(json.dumps(deposit), encoding="utf-8")
+    ws = AuthoringWorkspace(root=tmp_path / "ws", registry_url=None)
+    ws.import_(str(path))
+    [spec] = ws._ws.cell_specs
+    return spec.chemistry, spec.positive_electrode_basis, spec.negative_electrode_basis
+
+
+def test_a_deposit_naming_its_bases_by_battery_class_imports_the_labels(tmp_path: Path) -> None:
+    # No electrode nodes: the battery classes are all that name the bases. A
+    # synonym shares its label's class, and one class with two claimants would
+    # name neither.
+    stack = [
+        "BatteryCell",
+        "PouchCell",
+        "LithiumIonBattery",
+        "LithiumIonIronPhosphateBattery",
+        "LithiumIonTitanateBattery",
+    ]
+    assert _import_spec(tmp_path, {"@type": stack}) == ("li-ion", "lfp", "lto")
+
+
+def test_a_spec_written_with_synonyms_imports_with_its_labels(tmp_path: Path) -> None:
+    spec = battinfo.CellSpec(
+        manufacturer="Example Cells Ltd",
+        model="EX-P5X",
+        format="pouch",
+        chemistry="lithium-ion",
+        positive_electrode_basis="LiFePO4",
+        negative_electrode_basis="Li4Ti5O12",
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        record = _record_from_cell_spec(spec)
+        described = battinfo.record_to_jsonld(record, "cell_spec")["isDescriptionFor"]
+    assert _import_spec(tmp_path, described) == ("li-ion", "lfp", "lto")
 
 
 def test_a_chemistry_synonym_keeps_the_iri_it_had_before_synonyms() -> None:
@@ -211,7 +328,7 @@ def test_the_warning_is_printed_before_the_iri_is_minted() -> None:
         positive_electrode_basis="NCM811",
         negative_electrode_basis="graphite",
     )
-    assert [issue.code for issue in _cell_spec_draft_issues(spec)] == ["semantic.seeds_as_typed"]
+    assert [issue.code for issue in _cell_spec_draft_issues(spec)] == ["semantic.seeds_as_written"]
     assert spec.id is None
 
 
@@ -230,12 +347,14 @@ def test_values_lists_every_field_with_its_synonyms() -> None:
         "positive_electrode_basis",
         "negative_electrode_basis",
         "cell_configuration",
-        "iec_code",
     ]
     for section, key, label in SYNONYMS:
         rows = {row["label"]: row for row in listing[section]["labels"]}
         assert key not in rows
         assert key in rows[label]["synonyms"]
+    # 'unknown' states nothing, and validation takes it in each of these fields.
+    for field in ("format", "chemistry", "positive_electrode_basis", "negative_electrode_basis"):
+        assert listing[field]["labels"][-1]["label"] == "unknown"
     li_metal = next(row for row in listing["chemistry"]["labels"] if row["label"] == "li-metal")
     assert li_metal["older_spellings"] == ["li-primary"]
     assert listing["format"]["path"] == "cell_spec.cell_format"
@@ -250,7 +369,7 @@ def test_values_lists_every_field_with_its_synonyms() -> None:
 def test_values_of_one_field_as_a_table() -> None:
     result = runner.invoke(app, ["values", "positive_electrode_basis"])
     assert result.exit_code == 0, result.output
-    assert result.output.startswith("positive_electrode_basis (cell_spec.positive_electrode_basis), 13 labels")
+    assert result.output.startswith("positive_electrode_basis (cell_spec.positive_electrode_basis), 14 labels")
     row = next(line for line in result.output.splitlines() if line.startswith("nmc532 "))
     assert "ncm523" in row
     assert "chemistry" not in result.output
@@ -263,12 +382,14 @@ def test_values_takes_the_record_field_name(name: str) -> None:
     assert len(json.loads(result.output)) == 1
 
 
-def test_values_refuses_a_field_without_a_vocabulary() -> None:
-    result = runner.invoke(app, ["values", "manufacturer"])
+@pytest.mark.parametrize("name", ["manufacturer", "iec_code"])
+def test_values_refuses_a_field_without_a_checked_vocabulary(name: str) -> None:
+    # No check reads iec_code, so its codes are not offered as labels.
+    result = runner.invoke(app, ["values", name])
     assert result.exit_code != 0
-    text = " ".join(result.output.split())
-    assert "has no controlled vocabulary" in text
-    assert "chemistry" in text and "iec_code" in text
+    text = " ".join(re.sub(r"[\u2500-\u257f]", " ", result.output).split())  # without the box rich draws
+    assert "is not a field with a checked vocabulary" in text
+    assert "chemistry" in text and "cell_configuration" in text
 
 
 def test_the_unmapped_warning_points_at_values() -> None:

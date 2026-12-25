@@ -4529,17 +4529,20 @@ def specs_show(
     _safe_echo(f"example:     {json.dumps(detail['example'], ensure_ascii=False)}")
 
 
-# The cell-spec fields with a controlled vocabulary, by the name CellSpec takes,
-# each with the path a record stores it at. Each is a section of
-# entity_type_map.json under the same name.
+# The cell-spec fields whose values are checked against a controlled vocabulary,
+# by the name CellSpec takes, each with the path a record stores it at. Each is a
+# section of entity_type_map.json under the same name. iec_code is left out: its
+# section types the codes it knows, but no check reads it.
 _VOCABULARY_FIELDS = {
     "format": "cell_spec.cell_format",
     "chemistry": "cell_spec.chemistry",
     "positive_electrode_basis": "cell_spec.positive_electrode_basis",
     "negative_electrode_basis": "cell_spec.negative_electrode_basis",
     "cell_configuration": "cell_spec.cell_configuration",
-    "iec_code": "cell_spec.iec_code",
 }
+# Fields where validation also takes 'unknown', which states nothing. The format
+# section lists it as a key of its own.
+_UNKNOWN_ACCEPTED = ("chemistry", "positive_electrode_basis", "negative_electrode_basis")
 
 
 def _vocabulary_listing(section: str) -> list[dict[str, Any]]:
@@ -4547,7 +4550,7 @@ def _vocabulary_listing(section: str) -> list[dict[str, Any]]:
 
     A cell configuration is listed as the schema's value (``half_cell``); the
     vocabulary keys it by the hyphenated form, and its other spellings are no
-    record value.
+    record value. ``unknown`` closes the list of the fields that accept it.
     """
     from battinfo.bundle import CellConfiguration  # noqa: PLC0415
     from battinfo.validate.semantic import (  # noqa: PLC0415
@@ -4560,6 +4563,8 @@ def _vocabulary_listing(section: str) -> list[dict[str, Any]]:
     if section == "cell_configuration":
         accepted = {member.value for member in CellConfiguration}
         labels = [label.replace("-", "_") for label in labels if label.replace("-", "_") in accepted]
+    if section in _UNKNOWN_ACCEPTED and "unknown" not in labels:
+        labels.append("unknown")
     synonyms = _controlled_value_synonyms().get(section, {})
     aliases = _controlled_value_aliases().get(section, {})
     return [
@@ -4595,7 +4600,7 @@ def values(
         name = "format" if name == "cell_format" else name
         if name not in _VOCABULARY_FIELDS:
             raise typer.BadParameter(
-                f"'{field}' has no controlled vocabulary. Valid fields: {', '.join(_VOCABULARY_FIELDS)}.",
+                f"'{field}' is not a field with a checked vocabulary. Valid fields: {', '.join(_VOCABULARY_FIELDS)}.",
                 param_hint="FIELD",
             )
         fields = [name]
