@@ -207,6 +207,19 @@ def test_a_conflict_between_labels_keeps_the_strict_error(chemistry: str, negati
     assert (strict.severity, default.severity) == ("error", "warning")
 
 
+def test_the_downgrade_follows_the_keys_0_8_3_shipped(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Keyed on the frozen 0.8.3 key set, not on synonym_of: a label added after
+    # 0.8.3 (stood in for here by taking li-ion out of the set) is judged with a
+    # warning too, and a synonym promoted to a label would stay one.
+    from battinfo.validate import semantic
+
+    frozen = dict(semantic.VOCABULARY_KEYS_0_8_3)
+    frozen["chemistry"] = frozen["chemistry"] - {"li-ion"}
+    monkeypatch.setattr(semantic, "VOCABULARY_KEYS_0_8_3", frozen)
+    [issue] = _conflicts("li-ion", "lithium", "strict")
+    assert issue.severity == "warning"
+
+
 def test_a_value_read_as_a_synonym_is_told_the_label_once() -> None:
     # 'Lithium ion' is no synonym as written, only once its space is a hyphen. It
     # gets the unmapped warning, which names the label, as 'Li ion' does, and no
@@ -389,7 +402,8 @@ def test_values_lists_every_field_with_its_synonyms() -> None:
 def test_values_of_one_field_as_a_table() -> None:
     result = runner.invoke(app, ["values", "positive_electrode_basis"])
     assert result.exit_code == 0, result.output
-    assert result.output.startswith("positive_electrode_basis (cell_spec.positive_electrode_basis), 14 labels")
+    # 'unknown' closes the list but is not counted.
+    assert result.output.startswith("positive_electrode_basis (cell_spec.positive_electrode_basis), 13 labels")
     row = next(line for line in result.output.splitlines() if line.startswith("nmc532 "))
     assert "ncm523" in row
     assert "chemistry" not in result.output

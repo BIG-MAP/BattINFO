@@ -4611,7 +4611,8 @@ def values(
     for index, (name, section) in enumerate(listing.items()):
         if index:
             typer.echo("")
-        typer.echo(f"{name} ({section['path']}), {len(section['labels'])} labels")
+        counted = sum(1 for item in section["labels"] if item["label"] != "unknown")  # unknown states nothing
+        typer.echo(f"{name} ({section['path']}), {counted} labels")
         rows = [
             {
                 "label": item["label"],
