@@ -12,7 +12,12 @@ from pydantic import BaseModel, Field
 
 from battinfo._workspace import Workspace
 from battinfo.api import build_curated_cell_spec_submission, submit_publication_package
-from battinfo.api._records import _PUBLISH_FIX_HINT, _print_cell_spec_draft_issues, _record_from_cell_spec
+from battinfo.api._records import (
+    _PUBLISH_FIX_HINT,
+    _cell_spec_draft_issues,
+    _print_cell_spec_draft_issues,
+    _record_from_cell_spec,
+)
 from battinfo.bundle import Cell, CellSpec, Dataset, Test, TestSpec
 from battinfo.config import resolve_destination_config
 from battinfo.entities import held_record_iri
@@ -107,8 +112,11 @@ def publish(
     Before the IRI is minted or a file is written, the spec's format,
     chemistry and electrode bases are checked against the controlled
     vocabulary and its units against the unit map, and the findings are
-    printed. Nothing is refused at that point; the save validates the record
-    under ``validation_policy``.
+    printed. Nothing is refused at that point for a local destination; the
+    save validates the record under ``validation_policy``. A destination that
+    submits to the registry refuses, before the IRI is minted and whatever
+    ``validation_policy`` says, a format, chemistry or electrode basis that is
+    a spelling slip of one label (``semantic.controlled_value_near_miss``).
 
     Parameters
     ----------
@@ -279,6 +287,20 @@ def _publish_cell_spec(
     # registry, so only a local destination gets the hint.
     fix_hint = _PUBLISH_FIX_HINT if config.mode == "local" else None
     _print_cell_spec_draft_issues(cell_spec, policy=validation_policy, fix_hint=fix_hint)
+    if config.mode != "local":
+        # The registry checks the JSON Schema only, so a misspelled controlled
+        # value it would take as free text is refused here, under the publisher
+        # policy whatever validation_policy says, before the IRI is minted.
+        near_misses = [
+            issue.message
+            for issue in _cell_spec_draft_issues(cell_spec, policy="publisher")
+            if issue.code == "semantic.controlled_value_near_miss"
+        ]
+        if near_misses:
+            raise ValueError(
+                "Refusing to publish: a registry submission takes no misspelled controlled value "
+                f"(semantic.controlled_value_near_miss). Nothing was saved or sent. {' '.join(near_misses)}"
+            )
     workspace_root = Path(root) if root is not None else default_publish_root(cell_spec)
     if cell_spec.id is None:
         # A spec the folder already holds keeps its IRI, in either form, even

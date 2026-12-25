@@ -840,10 +840,12 @@ def _named_controlled_field(field: str, value: str) -> str:
 def _controlled_value_near_miss_message(field: str, mapping_key: str, value: str, label: str) -> str:
     """The semantic.controlled_value_near_miss message for *value* in the cell-spec *field*.
 
-    Names the field as CellSpec authors it and the label to write, says that
-    publishing refuses the value, and gives the new-term route for a value
-    meant as written. A slip of an older spelling names that spelling too.
+    Names the field as CellSpec authors it and the label to write, says that a
+    registry submission refuses the value, and gives the new-term route for a
+    value meant as written. A slip of an older spelling names that spelling
+    too. The value is quoted without its surrounding spaces.
     """
+    value = value.strip()
     slips = _controlled_value_slips(mapping_key, value)
     older = sorted(slips & _controlled_value_aliases().get(mapping_key, {}).keys())
     differs = (
@@ -853,7 +855,8 @@ def _controlled_value_near_miss_message(field: str, mapping_key: str, value: str
     )
     return (
         f"{_named_controlled_field(field, value)} is not a label, and it {differs} by a spelling slip only. "
-        f"Publishing refuses it until it is corrected to '{label}'. If '{value}' is meant as written, "
+        f"A registry submission (ws.submit()) refuses it until it is corrected to '{label}'. If '{value}' "
+        "is meant as written, "
         f"request a new term with the {_NEW_TERM_FORM[mapping_key]} form at {_NEW_TERM_ROUTE}."
     )
 
@@ -862,7 +865,7 @@ def _controlled_value_unmapped_message(field: str, mapping_key: str, value: str)
     """The semantic.controlled_value_unmapped message for *value* in the cell-spec *field*.
 
     Names the field as CellSpec authors it, offers the label a spelling slip
-    stands for, says that publishing refuses a near miss, and says what the
+    stands for, says that ws.submit() refuses a near miss, and says what the
     JSON-LD export does with the value. A value the export already reads as a
     label once spaces, underscores, commas and slashes are written as hyphens
     ('hard carbon') is told the label to write.
@@ -911,7 +914,8 @@ def _validate_controlled_values(
     'NMC622 | Graphite' is a valid value. Under the publisher policy a near
     miss, a spelling slip of one label (``_controlled_value_near_miss``), is
     also an error (``semantic.controlled_value_near_miss``), so a misspelled
-    label is not published as free text; local work and saves carry on.
+    label is not sent to the registry as free text; local work and saves
+    carry on.
     """
     product = doc.get("cell_spec")
     if not isinstance(product, Mapping):
