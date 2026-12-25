@@ -79,7 +79,7 @@ record = spec.to_record()
   "provenance": {
     "source_type": "datasheet",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.3"
+    "battinfo_version": "0.8.4"
   }
 }
 ```
@@ -225,7 +225,7 @@ record = cell.to_record()
   "provenance": {
     "source_type": "lab",
     "retrieved_at": 1750000000,
-    "battinfo_version": "0.8.3"
+    "battinfo_version": "0.8.4"
   }
 }
 ```
