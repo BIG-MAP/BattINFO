@@ -538,7 +538,7 @@ def test_a_refused_publish_corrected_in_the_script_publishes_on_the_next_run(tmp
     assert len(_spec_files(tmp_path)) == 1
 
 
-def test_publish_names_a_near_miss_an_earlier_save_left_and_publishes_once_it_is_deleted(
+def test_publish_names_a_near_miss_an_earlier_save_left_and_publishes_once_it_is_corrected(
     tmp_path: Path, env: _Env
 ) -> None:
     earlier, _ = _deposit_ws(tmp_path, "Li-ino", env)
@@ -555,7 +555,10 @@ def test_publish_names_a_near_miss_an_earlier_save_left_and_publishes_once_it_is
     assert "ws.submit() would refuse" not in message
     assert env.nothing_reached()
 
-    (tmp_path / ".battinfo" / "records" / "cell-spec" / stale).unlink()
+    stale_path = tmp_path / ".battinfo" / "records" / "cell-spec" / stale
+    record = json.loads(stale_path.read_text(encoding="utf-8"))
+    record["cell_spec"]["chemistry"] = "li-ion"  # corrected in the file, as the message says
+    stale_path.write_text(json.dumps(record), encoding="utf-8")
     ws, _ = _deposit_ws(tmp_path, "li-ion", env)
     ws.publish(zenodo=True, creators=CREATORS)
     assert env.zenodo.published
