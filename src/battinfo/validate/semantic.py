@@ -5,6 +5,7 @@ import math
 import re
 from functools import lru_cache
 from importlib import resources
+from types import MappingProxyType
 from typing import Any, Mapping
 
 from battinfo._util import archive_named_by, is_archive_media_type, is_dataset_series, is_local_location
@@ -275,6 +276,77 @@ def _controlled_value_aliases() -> dict[str, dict[str, tuple[str, str]]]:
                     str(entry.get("note") or ""),
                 )
     return out
+
+
+#: The keys of each validated section of ``entity_type_map.json`` as battinfo
+#: 0.8.3 shipped them (labels and older spellings), lower-cased. Any other key, a
+#: synonym or a key added since, names a value 0.8.3 did not map: it saved such a
+#: record with the unmapped warning and judged nothing else of it. A check that
+#: judges the value now must not make that record fail strict validation, which
+#: loading applies. Frozen like ``entities.CHEMISTRY_SEED_KEYS``;
+#: ``tests/test_vocabulary_compatibility.py`` pins it to the v0.8.3 vocabulary.
+VOCABULARY_KEYS_0_8_3: Mapping[str, frozenset[str]] = MappingProxyType(
+    {
+        "format": frozenset({"coin", "cylindrical", "other", "pouch", "prismatic", "unknown"}),
+        "chemistry": frozenset(
+            {
+                "al-air",
+                "alkaline",
+                "alkaline-zn-mno2",
+                "ca-ion",
+                "fe-air",
+                "fe-flow",
+                "k-ion",
+                "lead-acid",
+                "leclanche",
+                "li-air",
+                "li-cfx",
+                "li-cuo",
+                "li-fes2",
+                "li-ion",
+                "li-metal",
+                "li-mno2",
+                "li-primary",
+                "li-s",
+                "li-socl2",
+                "mg-air",
+                "mg-ion",
+                "na-air",
+                "na-ion",
+                "ni-cd",
+                "ni-fe",
+                "ni-mh",
+                "ni-zn",
+                "si-air",
+                "vanadium-flow",
+                "zinc-carbon",
+                "zinc-chloride",
+                "zn-air",
+                "zn-br-flow",
+                "zn-hgo",
+                "zn-mno2",
+                "znmno2",
+            }
+        ),
+        "positive_electrode_basis": frozenset(
+            {"lco", "lfp", "lmfp", "lmo", "lnmo", "mno2", "nca", "nmc", "nmc111", "nmc532", "nmc622", "nmc811", "nmca"}
+        ),
+        "negative_electrode_basis": frozenset(
+            {
+                "graphite",
+                "hard-carbon",
+                "li-metal",
+                "lithium",
+                "lithium-metal",
+                "lto",
+                "si",
+                "silicon",
+                "silicon-graphite",
+                "zinc",
+            }
+        ),
+    }
+)
 
 
 @lru_cache(maxsize=1)
@@ -917,27 +989,25 @@ def _validate_chemistry_electrode_agreement(
     three-electrode cell is no contradiction. The policy's hard severity: an
     error under strict and publisher, a warning otherwise.
 
-    A chemistry or negative electrode basis read through a synonym is a spelling
-    0.8.3 did not map, so that release saved such a record with an unmapped
-    warning and no judgement. Its conflict is a warning under every policy, so
-    the record still loads and saves; the error stays for labels and older
-    spellings, as 0.8.3 judged them.
+    A chemistry or negative electrode basis read through a key outside
+    :data:`VOCABULARY_KEYS_0_8_3` (a synonym, or a key added since) is a
+    spelling 0.8.3 did not map, so that release saved such a record with an
+    unmapped warning and no judgement. Its conflict is a warning under every
+    policy, so the record still loads and saves; the error stays for the keys
+    0.8.3 knew, as it judged them.
     """
     product = doc.get("cell_spec")
     if not isinstance(product, Mapping):
         return
     from battinfo.transform.json_to_jsonld import _entity_key, chemistry_electrode_conflicts  # noqa: PLC0415
 
-    synonyms = _controlled_value_synonyms()
-    through_synonym = any(
-        _entity_key(field, product.get(field)) in synonyms.get(field, {})
-        for field in ("chemistry", "negative_electrode_basis")
-    )
+    keys = {field: _entity_key(field, product.get(field)) for field in ("chemistry", "negative_electrode_basis")}
+    unmapped_by_0_8_3 = any(key is not None and key not in VOCABULARY_KEYS_0_8_3[field] for field, key in keys.items())
     for message in chemistry_electrode_conflicts(product):
         _append_issue(
             issues,
             code="semantic.chemistry_electrode_conflict",
-            severity="warning" if through_synonym else issue_severity,
+            severity="warning" if unmapped_by_0_8_3 else issue_severity,
             path="cell_spec.negative_electrode_basis",
             message=message,
             resource_type=resource_type,
