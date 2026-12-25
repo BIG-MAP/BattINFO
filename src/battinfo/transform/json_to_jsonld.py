@@ -242,18 +242,19 @@ def _chemistry_text_node(value: Any, *, known: Container[str] | None = None) -> 
 def chemistry_lineage(value: Any) -> tuple[str, ...]:
     """The chemistry label *value* names, then every label broader than it.
 
-    An older spelling (``alias_of``) stands for the label it points at, so
-    ``"Li-MnO2"`` gives ``("li-mno2", "li-metal")`` and ``"li-primary"`` gives
-    ``("li-metal",)``. A value outside the vocabulary gives ``()``: it declares
-    no chemistry class.
+    An older spelling (``alias_of``) or a synonym (``synonym_of``) stands for
+    the label it points at, so ``"Li-MnO2"`` gives ``("li-mno2", "li-metal")``,
+    ``"li-primary"`` gives ``("li-metal",)`` and ``"lithium-ion"`` gives
+    ``("li-ion",)``. A value outside the vocabulary gives ``()``: it declares no
+    chemistry class.
     """
     chemistry = _entity_type_map().get("chemistry", {})
     key = _entity_key("chemistry", value)
     if key is None:
         return ()
-    alias_of = chemistry[key].get("alias_of")
-    if isinstance(alias_of, str) and alias_of in chemistry:
-        key = alias_of
+    label = chemistry[key].get("alias_of", chemistry[key].get("synonym_of"))
+    if isinstance(label, str) and label in chemistry:
+        key = label
     lineage: list[str] = []
     while key is not None and key not in lineage:
         lineage.append(key)
@@ -393,6 +394,7 @@ def chemistry_electrode_conflicts(cell: Mapping[str, Any]) -> list[str]:
         label
         for label, entry in chemistries.items()
         if "alias_of" not in entry
+        and "synonym_of" not in entry
         and isinstance(entry.get("negative_electrode_basis"), str)
         and electrode(entry["negative_electrode_basis"]) == electrode(stated)
     ]

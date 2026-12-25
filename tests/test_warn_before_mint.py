@@ -29,7 +29,7 @@ TYPO_SPEC = dict(
     model="EX-P5",
     format="pouch",
     chemistry="Li-ino",
-    positive_electrode_basis="NCM811",
+    positive_electrode_basis="NCM-811",
     negative_electrode_basis="graphit",
     nominal_capacity={"value": 5000, "unit": "mah"},
 )

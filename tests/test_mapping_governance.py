@@ -198,6 +198,8 @@ def test_material_map_resolves_stoichiometric_nmc_and_keeps_the_generic() -> Non
 
     assert _material_emmo_class("NMC811") == "LithiumNickelManganeseCobaltOxide811"
     assert _material_emmo_class("nmc 622") == "LithiumNickelManganeseCobaltOxide622"
+    # NCM lists nickel, cobalt, manganese, so NCM523 is NMC532.
+    assert _material_emmo_class("NCM523") == "LithiumNickelManganeseCobaltOxide532"
     assert _material_emmo_class("NMC") == "LithiumNickelManganeseCobaltOxide"
     assert _material_emmo_class("silicon-graphite") == "SiliconGraphite"
     assert _material_emmo_class("LiTFSI") == "LithiumBistrifluoromethanesulfonylimide"
@@ -300,10 +302,11 @@ def test_chemistry_broader_links_form_a_tree_of_recommended_labels() -> None:
 
 def test_recommended_chemistry_labels_each_own_their_battery_class() -> None:
     # Importing JSON-LD turns a battery class back into a chemistry label. Two
-    # recommended labels on one class would make that a coin toss.
+    # recommended labels on one class would make that a coin toss. An older
+    # spelling or a synonym shares its label's class and is never read back.
     owner: dict[str, str] = {}
     for key, entry in _chemistry_map().items():
-        if "alias_of" in entry:
+        if "alias_of" in entry or "synonym_of" in entry:
             continue
         for battery_class in entry["battery_types"]:
             assert battery_class not in owner, (
