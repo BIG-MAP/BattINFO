@@ -177,7 +177,8 @@ def _unmapped_warning(field: str, value: str):
 def test_unmapped_controlled_value_offers_the_label_of_a_spelling_slip(field: str, value: str, label: str) -> None:
     issue = _unmapped_warning(field, value)
     assert issue.message.startswith(f"{field} '{value}' is not a recognised")
-    assert f"Did you mean '{label}'?" in issue.message
+    refused = "ws.submit() and the publisher policy refuse the value until it is corrected."
+    assert f"Did you mean '{label}'? {refused}" in issue.message
     assert "JSON-LD export" in issue.message
 
 
@@ -212,7 +213,9 @@ def test_unmapped_controlled_value_offers_the_label_of_a_spelling_slip(field: st
     ],
 )
 def test_unmapped_controlled_value_offers_no_other_label(field: str, value: str) -> None:
-    assert "Did you mean" not in _unmapped_warning(field, value).message
+    message = _unmapped_warning(field, value).message
+    assert "Did you mean" not in message
+    assert "refuse the value" not in message
 
 
 def test_unmapped_chemistry_with_no_close_label_is_carried_as_text() -> None:

@@ -2275,6 +2275,24 @@ def _parameter_set_publication_errors(record_sets: dict[str, list[dict]]) -> lis
     return problems
 
 
+_NEAR_MISS_CODE = "semantic.controlled_value_near_miss"
+
+
+def _cell_spec_near_misses(record: object) -> builtins.list[Any]:
+    """The ``semantic.controlled_value_near_miss`` issues of a cell-spec *record*, which ws.submit() refuses.
+
+    A format, chemistry or electrode basis that is a spelling slip of one label
+    is an error under the publisher policy only. Anything that is not a
+    cell-spec record has none.
+    """
+    if not isinstance(record, dict) or not isinstance(record.get("cell_spec"), dict):
+        return []
+    from battinfo.validate.semantic import validate_semantic_report  # noqa: PLC0415
+
+    report = validate_semantic_report(record, policy="publisher")
+    return [issue for issue in report.issues if issue.code == _NEAR_MISS_CODE]
+
+
 _MATERIAL_SPEC_STUB_TYPE = ["Description", "schema:ProductModel", "schema:CreativeWork"]
 
 
@@ -5529,7 +5547,13 @@ class AuthoringWorkspace:
             deposited: publish it with ``ws.zenodo(publish=True)`` alone, or
             split it. A dataset whose data or raw file is itself an archive
             is refused before anything is uploaded or deposited, since the
-            registry takes only files that download on their own.
+            registry takes only files that download on their own. A cell
+            spec whose format, chemistry or electrode basis is a spelling slip
+            of one label (``semantic.controlled_value_near_miss``), which
+            :meth:`submit` refuses under the publisher policy, is refused
+            before anything is saved when this session holds it, and before
+            anything is uploaded or deposited when an earlier save left it in
+            the records folder, which the deposit carries.
         sandbox:
             Use ``sandbox.zenodo.org`` (only relevant with ``zenodo=True``).
             A sandbox deposit is a dry run: it leaves the records pointing at
@@ -5578,11 +5602,21 @@ class AuthoringWorkspace:
                     "ws.publish(zenodo=True) to publish (allow_local_files=True is for a local test "
                     "registry only)."
                 )
+        if zenodo:
+            # ws.submit() refuses a misspelled controlled value under the publisher
+            # policy. A spec of this session that holds one is refused before the
+            # save, so a corrected re-run mints no second spec beside it.
+            self._refuse_session_near_misses()
         self._publishing = True
         try:
             self.save()
         finally:
             self._publishing = False
+        if zenodo:
+            # The deposit carries every saved cell spec, those of earlier saves
+            # included; refuse before any lookup, upload or deposit, so no DOI is
+            # minted for one the registry would refuse.
+            self._refuse_near_miss_values()
         # A record minted under /id/1001/ that the registry already holds in the
         # old form takes that IRI before anything is uploaded, deposited or sent;
         # ws.zenodo() and ws.submit() below reuse the registry's answers. Without
@@ -6777,7 +6811,11 @@ class AuthoringWorkspace:
         Fails closed and observable: every record's outcome is reported, and if any
         record fails (or a record file is unreadable) :class:`SubmitError` is raised
         — unless ``allow_partial=True``, in which case failures are returned in the
-        outcome list instead.  Returns a list of per-record outcome dicts (``ok``,
+        outcome list instead.  Every record is validated under the publisher
+        policy before anything is sent, so a cell spec whose format, chemistry
+        or electrode basis is a spelling slip of one label
+        (``semantic.controlled_value_near_miss``) is refused until it is
+        corrected.  Returns a list of per-record outcome dicts (``ok``,
         ``status``, ``error``, ``iri`` …).  ``jsonld_reason`` is the registry's reason
         when it took the record but does not serve its JSON-LD, else ``None``.  No git
         or filesystem dependency.
@@ -8512,6 +8550,10 @@ class AuthoringWorkspace:
         ``content_url``, refuses the deposit, a draft too, before anything is
         sent, and the refusal names each record and why. A time that is no date,
         such as a Unix time in milliseconds, is only left out, with a warning.
+        A cell spec whose format, chemistry or electrode basis is a spelling
+        slip of one label (``semantic.controlled_value_near_miss``) is
+        deposited with a warning, for a draft and a publish alike, since
+        :meth:`submit` refuses it until it is corrected.
         Once the files are up, the deposit's file list is checked: every file
         sent must be on it with its md5, every download URL in the graph under
         this record must name a file the deposit holds, a sha256 or size a
@@ -8775,6 +8817,23 @@ class AuthoringWorkspace:
                     f"Refusing to deposit: {len(parameter_set_errors)} parameter set(s) cannot be "
                     "published, so nothing was sent to Zenodo: " + " | ".join(parameter_set_errors)
                 )
+            if first:
+                # A misspelled controlled value deposits, as an archive data file
+                # does, but ws.submit() refuses the cell spec until it is corrected.
+                near_misses = [
+                    f"{entity_id_from_doc(record) or 'a cell spec'}: {issue.message}"
+                    for record in deposit_records.get("cell-spec", [])
+                    for issue in _cell_spec_near_misses(record)
+                ]
+                if near_misses:
+                    warnings.warn(
+                        f"The deposit carries {len(near_misses)} misspelled controlled "
+                        f"value{'' if len(near_misses) == 1 else 's'} ({_NEAR_MISS_CODE}). Zenodo takes "
+                        f"{'it' if len(near_misses) == 1 else 'them'}, but ws.submit() will refuse the cell "
+                        "specs until they are corrected. " + " ".join(near_misses[:10]),
+                        UserWarning,
+                        stacklevel=2,
+                    )
 
             # ── 3. File plan ───────────────────────────────────────────────────
             # One entry per file, with its deposit name and digests. Everything
@@ -9973,6 +10032,86 @@ class AuthoringWorkspace:
                 f"{'it' if len(refused) == 1 else 'them'} after the deposit. Nothing was uploaded, deposited "
                 "or sent. Give each file a URL of its own, with the copy inside the archive in archived_at."
             )
+
+    def _refuse_session_near_misses(self) -> None:
+        """Refuse publish(zenodo=True) before anything is saved when a cell spec of this session holds a near miss.
+
+        :meth:`submit` validates every record under the publisher policy, which
+        refuses a format, chemistry or electrode basis that is a spelling slip
+        of one label (``semantic.controlled_value_near_miss``). The check reads
+        the specs as the save would write them, so a refused call writes
+        nothing, and correcting the value on the spec and calling again
+        publishes it.
+        """
+        from battinfo.api._records import _cell_spec_draft_issues  # noqa: PLC0415
+
+        refused: builtins.list[str] = []
+        for spec in self._ws.cell_specs:
+            refused += [
+                f"Cell spec {spec.name or 'without a name'}: {issue.message}"
+                for issue in _cell_spec_draft_issues(spec, policy="publisher")
+                if issue.code == _NEAR_MISS_CODE
+            ]
+        if refused:
+            raise ValueError(
+                f"Refusing to publish: ws.submit() refuses {len(refused)} misspelled controlled "
+                f"value{'' if len(refused) == 1 else 's'} in this session's cell specs "
+                f"({_NEAR_MISS_CODE}). This call saved, uploaded, deposited and sent nothing. "
+                + " ".join(refused[:10])
+                + (f" ({len(refused) - 10} more.)" if len(refused) > 10 else "")
+                + " Correct the value on the spec and publish again."
+            )
+
+    def _refuse_near_miss_values(self) -> None:
+        """Refuse publish(zenodo=True) before any upload or deposit when a saved cell spec holds a near miss.
+
+        The deposit carries every cell spec saved in the workspace's records
+        folder, those an earlier session saved included, and the registry
+        refuses a near miss (``semantic.controlled_value_near_miss``). A record
+        this session saved would be refused by :meth:`submit` after the DOI was
+        minted; one an earlier save left is named by its file, so it can be
+        corrected or deleted.
+        """
+        session_paths = {Path(path).resolve() for path in self._session_paths}
+        this_session: builtins.list[str] = []
+        earlier: builtins.list[str] = []
+        spec_dir = self._ws.source_root / "cell-spec"
+        for record_path in sorted(spec_dir.glob("*.json")) if spec_dir.is_dir() else []:
+            try:
+                record = _read_json(record_path)
+            except (OSError, ValueError):
+                continue  # the deposit and ws.submit() report an unreadable record
+            issues = _cell_spec_near_misses(record)
+            if not issues:
+                continue
+            try:
+                shown = record_path.relative_to(self._root).as_posix()
+            except ValueError:
+                shown = str(record_path)
+            found = [f"{shown}: {issue.message}" for issue in issues]
+            if record_path.resolve() in session_paths:
+                this_session += found
+            else:
+                earlier += found
+        if not this_session and not earlier:
+            return
+        sentences = [
+            f"Refusing to publish: the deposit would carry cell specs with a misspelled controlled value "
+            f"({_NEAR_MISS_CODE}). Nothing was uploaded, deposited or sent."
+        ]
+        if this_session:
+            sentences.append("This session saved these, and ws.submit() would refuse them after the deposit.")
+            sentences += this_session[:10]
+        if earlier:
+            sentences.append(
+                "An earlier save left these in the records folder. Correct the value in each file. Deleting a file "
+                "would leave the cells, tests and datasets saved with it in the deposit."
+            )
+            sentences += earlier[:10]
+        hidden = max(len(this_session) - 10, 0) + max(len(earlier) - 10, 0)
+        if hidden:
+            sentences.append(f"({hidden} more.)")
+        raise ValueError(" ".join(sentences))
 
     def _refuse_hosted_files(self, plan: DepositFilePlan, *, verb: str, from_publish: bool = False) -> None:
         """Refuse a deposit that would archive data files hosted in R2 storage, and name the files.
