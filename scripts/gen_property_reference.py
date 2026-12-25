@@ -131,12 +131,15 @@ def build() -> str:
         iri = term.get("@id") if isinstance(term, dict) else term
         return f"[{name}]({iri})" if isinstance(iri, str) else name
 
-    canonical = {k: v for k, v in chemistry.items() if "alias_of" not in v}
+    canonical = {k: v for k, v in chemistry.items() if "alias_of" not in v and "synonym_of" not in v}
     aliases = {k: v for k, v in chemistry.items() if "alias_of" in v}
 
     def code_list(labels: list[str]) -> str:
         quoted = [f"`{label}`" for label in labels]
         return quoted[0] if len(quoted) == 1 else f"{', '.join(quoted[:-1])} and {quoted[-1]}"
+
+    def synonyms_of(section: dict, label: str) -> str:
+        return ", ".join(f"`{key}`" for key, entry in section.items() if entry.get("synonym_of") == label)
 
     defined_by_negative: dict[str, list[str]] = {}
     for key, entry in canonical.items():
@@ -180,13 +183,23 @@ def build() -> str:
             width=74,
         ),
         "",
-        "| Label | Narrower than | Battery class |",
-        "|---|---|---|",
+        # Emitted as one line, since a markdown paragraph is not hard-wrapped.
+        "A synonym is another spelling that means exactly the label, such as `lithium-ion` for `li-ion`."
+        " It validates and types the JSON-LD like the label, with no warning about the spelling."
+        " A cell spec's IRI is seeded from the chemistry as written, though, so a cell spec with a synonym"
+        " does not share an IRI with the same cell written with the label, and validation warns"
+        " `semantic.seeds_as_written`. Write the label in a new cell spec to share it; a cell spec already saved"
+        " keeps its IRI. A `semantic.chemistry_electrode_conflict` read through a synonym, in the chemistry or the"
+        " negative electrode basis, is a warning under every policy, since 0.8.3 did not judge those spellings."
+        " `battinfo values chemistry` lists the labels with their synonyms and older spellings.",
+        "",
+        "| Label | Synonyms | Narrower than | Battery class |",
+        "|---|---|---|---|",
     ]
     for key, entry in canonical.items():
         broader = f"`{entry['broader']}`" if entry.get("broader") else ""
         classes = ", ".join(class_link(name) for name in entry["battery_types"])
-        lines.append(f"| `{key}` | {broader} | {classes} |")
+        lines.append(f"| `{key}` | {synonyms_of(chemistry, key)} | {broader} | {classes} |")
     lines += [
         "",
         "Older spellings that still resolve. Validation flags them with the label",
@@ -217,22 +230,27 @@ def build() -> str:
         " describes that electrode under `positive_electrode` or `negative_electrode`."
         " A value that differs from a listed label only by a space, underscore, comma or slash in place of a"
         " hyphen, such as `hard carbon`, gets the same warning but the classes of the label."
-        " `unknown` states nothing and gives no electrode node and no warning.",
+        " A synonym, such as `LiFePO4` for `lfp` or `NCM811` for `nmc811`, validates and types like its label,"
+        " with no warning. NCM names the metals in the order nickel, cobalt, manganese, so `NCM523` is `nmc532`."
+        " `unknown` states nothing and gives no electrode node and no warning."
+        " `battinfo values positive_electrode_basis` and `battinfo values negative_electrode_basis` list the labels"
+        " with their synonyms.",
     ]
     for field, side in (("positive_electrode_basis", "Positive"), ("negative_electrode_basis", "Negative")):
-        bases = entity_map[field]
+        section = entity_map[field]
+        bases = {key: entry for key, entry in section.items() if "synonym_of" not in entry}
         lines += [
             "",
             f"### {side} electrode basis ({len(bases)})",
             "",
-            "| Label | Electrode class | Battery class | Chemistry |",
-            "|---|---|---|---|",
+            "| Label | Synonyms | Electrode class | Battery class | Chemistry |",
+            "|---|---|---|---|---|",
         ]
         for key, entry in bases.items():
             node = class_link(entry["node_type"]) if entry.get("node_type") else ""
             classes = ", ".join(class_link(name) for name in entry["battery_types"])
             couple = f"`{entry['battery_types_chemistry']}`" if entry.get("battery_types_chemistry") else ""
-            lines.append(f"| `{key}` | {node} | {classes} | {couple} |")
+            lines.append(f"| `{key}` | {synonyms_of(section, key)} | {node} | {classes} | {couple} |")
 
     lines += [
         "",

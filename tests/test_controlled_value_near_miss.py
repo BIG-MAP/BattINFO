@@ -189,6 +189,34 @@ def test_a_slip_of_an_older_spelling_names_the_label_it_points_at(value: str, ol
 
 
 @pytest.mark.parametrize(
+    ("field", "value", "synonym", "label"),
+    [
+        ("positive_electrode_basis", "NCM-811", "ncm811", "nmc811"),
+        ("chemistry", "SodiumIon", "sodium-ion", "na-ion"),
+    ],
+)
+def test_a_separator_variant_of_a_synonym_names_the_synonym_and_its_label(
+    field: str, value: str, synonym: str, label: str
+) -> None:
+    [issue] = _issues(field, value, "publisher", NEAR_MISS)
+    assert f"'{synonym}', a synonym of the label '{label}'" in issue.message
+    assert f"corrected to '{label}'" in issue.message
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("positive_electrode_basis", "NCM532"),
+        ("chemistry", "lithium-iron"),
+        ("positive_electrode_basis", "NCM811"),
+        ("chemistry", "NiMH"),
+    ],
+)
+def test_a_synonym_or_another_grade_is_no_near_miss(field: str, value: str) -> None:
+    assert _issues(field, value, "publisher", NEAR_MISS) == []
+
+
+@pytest.mark.parametrize(
     ("field", "value"),
     [
         ("chemistry", "NMC622 | Graphite"),

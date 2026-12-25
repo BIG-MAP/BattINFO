@@ -434,6 +434,7 @@ Rechecked against the 0.21.0 / 0.39.0 / 0.15.0 / 1.0.2 closure on 2026-10-12: ev
   none of which is defined in EMMO 1.0.2 or in any imported module. Likely left over from
   a pre-1.0 EMMO. battinfo emits none of them, so nothing is broken here — but any
   consumer expanding those terms gets an IRI that does not dereference.
+- **`LithiumTitanate` carries the formula of another titanate (2026-12-25).** In domain-chemical-substance 0.15.0, `substance_acdb232f_…` (prefLabel `LithiumTitanate`, altLabel `LTO`) has the molecularFormula `Li2TiO3`, and its PubChem and InChI annotations name Li2TiO3 too. In battery use LTO is the spinel Li4Ti5O12, which is what the negative electrode basis `lto` and its synonym `li4ti5o12` mean (`entity_type_map.json`). battinfo types those electrodes `LithiumTitanateElectrode`, which domain-electrochemistry defines as having an active material of this class. Ask upstream to give the class the formula Li4Ti5O12, or to add a Li4Ti5O12 subclass and keep `LithiumTitanate` as the general compound.
 
 ### Resolved upstream
 

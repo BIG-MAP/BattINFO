@@ -6,7 +6,9 @@
 // reads. The authoring form offers the same terms as suggestions, so a record
 // is written in the vocabulary the transform can map. An electrode basis is
 // matched against the keys of entity_type_map.json (case and separators
-// aside), not against the materials table.
+// aside), not against the materials table. Only labels are offered. An entry
+// with `synonym_of` (another spelling of a label) or `alias_of` (an older
+// spelling) still resolves in the package but is never the value to suggest.
 //
 // Those files sit outside web/, which the bundler will not resolve, so they are
 // embedded into a GENERATED, COMMITTED module the same way the schemas are.
@@ -36,7 +38,9 @@ function field(file, name) {
 
 function basisKeys(name) {
   const parsed = JSON.parse(readFileSync(resolve(MAPPINGS, "entity_type_map.json"), "utf-8"));
-  return Object.keys(parsed.mappings?.[name] ?? {});
+  return Object.entries(parsed.mappings?.[name] ?? {})
+    .filter(([, entry]) => entry?.synonym_of === undefined && entry?.alias_of === undefined)
+    .map(([key]) => key);
 }
 
 const units = field("unit_map.curated.json", "symbol");

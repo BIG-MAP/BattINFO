@@ -280,41 +280,43 @@ Validation reports a record that breaks either rule as
 publisher policies. A half cell or a three-electrode cell may use lithium
 as its counter electrode under any chemistry.
 
-| Label | Narrower than | Battery class |
-|---|---|---|
-| `li-ion` |  | [LithiumIonBattery](https://w3id.org/emmo/domain/battery#battery_96addc62_ea04_449a_8237_4cd541dd8e5f) |
-| `li-metal` |  | [LithiumMetalBattery](https://w3id.org/emmo/domain/battery#battery_ada13509_4eed_4e40_a7b1_4cc488144154) |
-| `li-mno2` | `li-metal` | [LithiumManganeseDioxideBattery](https://w3id.org/emmo/domain/battery#battery_05adf5d2_0fbd_4c58_906e_4b875a7f2363) |
-| `li-fes2` | `li-metal` | [LithiumIronDisulphideBattery](https://w3id.org/emmo/domain/battery#battery_fcbbda5e_7ba3_4355_8817_b90159e59847) |
-| `li-cfx` | `li-metal` | [LithiumCarbonMonofluorideBattery](https://w3id.org/emmo/domain/battery#battery_126e9af4_41b4_45b8_81ca_b36af2841d5b) |
-| `li-socl2` | `li-metal` | [LithiumThionylChlorideBattery](https://w3id.org/emmo/domain/battery#battery_f5fea163_410c_4e35_9408_15d5732c9f32) |
-| `li-cuo` | `li-metal` | [LithiumCopperOxideBattery](https://w3id.org/emmo/domain/battery#battery_eb37da80_4500_49c6_ac9b_da2b3d810efc) |
-| `li-s` | `li-metal` | [LithiumSulfurBattery](https://w3id.org/emmo/domain/battery#battery_a5c1aa29_5404_4746_a9d0_0262c44ca419) |
-| `li-air` | `li-metal` | [LithiumAirBattery](https://w3id.org/emmo/domain/battery#battery_aea9d6ae_7ac4_4dcd_b6ef_5afcde1ccd22) |
-| `na-ion` |  | [SodiumIonBattery](https://w3id.org/emmo/domain/battery#battery_42329a95_03fe_4ec1_83cb_b7e8ed52f68a) |
-| `k-ion` |  | [PotassiumIonBattery](https://w3id.org/emmo/domain/battery#battery_22cd1325_5cbb_4fb3_b6a6_ae7aab5554a5) |
-| `mg-ion` |  | [MagnesiumIonBattery](https://w3id.org/emmo/domain/battery#battery_9c262b93_0a38_4f0e_9e29_ca958ebfa24e) |
-| `ca-ion` |  | [CalciumIonBattery](https://w3id.org/emmo/domain/battery#battery_2099e6d6_680b_476c_a123_f6c89ff93389) |
-| `zn-mno2` |  | [ZincBattery](https://w3id.org/emmo/domain/battery#battery_e1d7fb00_03b9_46ea_90c9_501f538dfc11) |
-| `alkaline-zn-mno2` | `zn-mno2` | [AlkalineZincManganeseDioxideBattery](https://w3id.org/emmo/domain/battery#battery_b572826a_b4e4_4986_b57d_f7b945061f8b) |
-| `zinc-carbon` | `zn-mno2` | [ZincCarbonBattery](https://w3id.org/emmo/domain/battery#battery_aaaa6f4b_435b_425b_acb1_e8a427c3489a) |
-| `leclanche` | `zinc-carbon` | [LeclancheBattery](https://w3id.org/emmo/domain/battery#battery_1d3a2bb3_1d39_4cdb_9a28_c73d663388ab) |
-| `zinc-chloride` | `zinc-carbon` | [ZincChlorideBattery](https://w3id.org/emmo/domain/battery#battery_55a8a42d_0f83_473d_82b0_32640114b7db) |
-| `zn-air` |  | [ZincAirBattery](https://w3id.org/emmo/domain/battery#battery_e8eada73_3811_4bbe_8f65_f6ee089d439f) |
-| `zn-hgo` |  | [MercuryBattery](https://w3id.org/emmo/domain/battery#battery_04d0ea52_8528_4e09_8751_2f55897a8f6e) |
-| `ni-mh` |  | [NickelMetalHydrideBattery](https://w3id.org/emmo/domain/battery#battery_75cab90d_4bff_472a_be0f_48e61a272d01) |
-| `ni-cd` |  | [NickelCadmiumBattery](https://w3id.org/emmo/domain/battery#battery_14ffa830_2789_429d_8c05_d2ae0ca51732) |
-| `ni-fe` |  | [NickelIronBattery](https://w3id.org/emmo/domain/battery#battery_a316de25_e469_4a60_81fa_fcb0f372502f) |
-| `ni-zn` |  | [NickelZincBattery](https://w3id.org/emmo/domain/battery#battery_46b8433d_fd57_4819_b34f_1636b72ad12e) |
-| `lead-acid` |  | [LeadAcidBattery](https://w3id.org/emmo/domain/battery#battery_7eb62323_1001_4320_8fb5_c590ce93d3ce) |
-| `al-air` |  | [AluminiumAirBattery](https://w3id.org/emmo/domain/battery#battery_44cb1e3b_480c_4594_a79a_4e4f001050ea) |
-| `fe-air` |  | [IronAirBattery](https://w3id.org/emmo/domain/battery#battery_361a67aa_a7d5_4c2b_98e5_7c8e9a919d79) |
-| `mg-air` |  | [MagnesiumAirBattery](https://w3id.org/emmo/domain/battery#battery_80c5a33a_db50_4560_8c04_ba1ce014177e) |
-| `si-air` |  | [SiliconAirBattery](https://w3id.org/emmo/domain/battery#battery_67c336e7_4d06_44b0_8f4d_5ab0c4d12a92) |
-| `na-air` |  | [SodiumAirBattery](https://w3id.org/emmo/domain/battery#battery_7b8c74b3_0fa5_41d5_bb43_6230f5e293c8) |
-| `vanadium-flow` |  | [VanadiumRedoxFlowBattery](https://w3id.org/emmo/domain/battery#battery_e2aac68e_f880_4be5_87e6_73eba9f75955) |
-| `zn-br-flow` |  | [ZincBromineFlowBattery](https://w3id.org/emmo/domain/battery#battery_7b28d3a1_24d5_477b_afd8_af2bac480724) |
-| `fe-flow` |  | [IronRedoxFlowBattery](https://w3id.org/emmo/domain/battery#battery_31a80cd5_d4eb_4f7d_a990_f32a5a75ea86) |
+A synonym is another spelling that means exactly the label, such as `lithium-ion` for `li-ion`. It validates and types the JSON-LD like the label, with no warning about the spelling. A cell spec's IRI is seeded from the chemistry as written, though, so a cell spec with a synonym does not share an IRI with the same cell written with the label, and validation warns `semantic.seeds_as_written`. Write the label in a new cell spec to share it; a cell spec already saved keeps its IRI. A `semantic.chemistry_electrode_conflict` read through a synonym, in the chemistry or the negative electrode basis, is a warning under every policy, since 0.8.3 did not judge those spellings. `battinfo values chemistry` lists the labels with their synonyms and older spellings.
+
+| Label | Synonyms | Narrower than | Battery class |
+|---|---|---|---|
+| `li-ion` | `lithium-ion` |  | [LithiumIonBattery](https://w3id.org/emmo/domain/battery#battery_96addc62_ea04_449a_8237_4cd541dd8e5f) |
+| `li-metal` |  |  | [LithiumMetalBattery](https://w3id.org/emmo/domain/battery#battery_ada13509_4eed_4e40_a7b1_4cc488144154) |
+| `li-mno2` |  | `li-metal` | [LithiumManganeseDioxideBattery](https://w3id.org/emmo/domain/battery#battery_05adf5d2_0fbd_4c58_906e_4b875a7f2363) |
+| `li-fes2` |  | `li-metal` | [LithiumIronDisulphideBattery](https://w3id.org/emmo/domain/battery#battery_fcbbda5e_7ba3_4355_8817_b90159e59847) |
+| `li-cfx` |  | `li-metal` | [LithiumCarbonMonofluorideBattery](https://w3id.org/emmo/domain/battery#battery_126e9af4_41b4_45b8_81ca_b36af2841d5b) |
+| `li-socl2` |  | `li-metal` | [LithiumThionylChlorideBattery](https://w3id.org/emmo/domain/battery#battery_f5fea163_410c_4e35_9408_15d5732c9f32) |
+| `li-cuo` |  | `li-metal` | [LithiumCopperOxideBattery](https://w3id.org/emmo/domain/battery#battery_eb37da80_4500_49c6_ac9b_da2b3d810efc) |
+| `li-s` |  | `li-metal` | [LithiumSulfurBattery](https://w3id.org/emmo/domain/battery#battery_a5c1aa29_5404_4746_a9d0_0262c44ca419) |
+| `li-air` |  | `li-metal` | [LithiumAirBattery](https://w3id.org/emmo/domain/battery#battery_aea9d6ae_7ac4_4dcd_b6ef_5afcde1ccd22) |
+| `na-ion` | `sodium-ion` |  | [SodiumIonBattery](https://w3id.org/emmo/domain/battery#battery_42329a95_03fe_4ec1_83cb_b7e8ed52f68a) |
+| `k-ion` |  |  | [PotassiumIonBattery](https://w3id.org/emmo/domain/battery#battery_22cd1325_5cbb_4fb3_b6a6_ae7aab5554a5) |
+| `mg-ion` |  |  | [MagnesiumIonBattery](https://w3id.org/emmo/domain/battery#battery_9c262b93_0a38_4f0e_9e29_ca958ebfa24e) |
+| `ca-ion` |  |  | [CalciumIonBattery](https://w3id.org/emmo/domain/battery#battery_2099e6d6_680b_476c_a123_f6c89ff93389) |
+| `zn-mno2` |  |  | [ZincBattery](https://w3id.org/emmo/domain/battery#battery_e1d7fb00_03b9_46ea_90c9_501f538dfc11) |
+| `alkaline-zn-mno2` |  | `zn-mno2` | [AlkalineZincManganeseDioxideBattery](https://w3id.org/emmo/domain/battery#battery_b572826a_b4e4_4986_b57d_f7b945061f8b) |
+| `zinc-carbon` |  | `zn-mno2` | [ZincCarbonBattery](https://w3id.org/emmo/domain/battery#battery_aaaa6f4b_435b_425b_acb1_e8a427c3489a) |
+| `leclanche` |  | `zinc-carbon` | [LeclancheBattery](https://w3id.org/emmo/domain/battery#battery_1d3a2bb3_1d39_4cdb_9a28_c73d663388ab) |
+| `zinc-chloride` |  | `zinc-carbon` | [ZincChlorideBattery](https://w3id.org/emmo/domain/battery#battery_55a8a42d_0f83_473d_82b0_32640114b7db) |
+| `zn-air` |  |  | [ZincAirBattery](https://w3id.org/emmo/domain/battery#battery_e8eada73_3811_4bbe_8f65_f6ee089d439f) |
+| `zn-hgo` |  |  | [MercuryBattery](https://w3id.org/emmo/domain/battery#battery_04d0ea52_8528_4e09_8751_2f55897a8f6e) |
+| `ni-mh` | `nimh` |  | [NickelMetalHydrideBattery](https://w3id.org/emmo/domain/battery#battery_75cab90d_4bff_472a_be0f_48e61a272d01) |
+| `ni-cd` | `nicd` |  | [NickelCadmiumBattery](https://w3id.org/emmo/domain/battery#battery_14ffa830_2789_429d_8c05_d2ae0ca51732) |
+| `ni-fe` |  |  | [NickelIronBattery](https://w3id.org/emmo/domain/battery#battery_a316de25_e469_4a60_81fa_fcb0f372502f) |
+| `ni-zn` |  |  | [NickelZincBattery](https://w3id.org/emmo/domain/battery#battery_46b8433d_fd57_4819_b34f_1636b72ad12e) |
+| `lead-acid` |  |  | [LeadAcidBattery](https://w3id.org/emmo/domain/battery#battery_7eb62323_1001_4320_8fb5_c590ce93d3ce) |
+| `al-air` |  |  | [AluminiumAirBattery](https://w3id.org/emmo/domain/battery#battery_44cb1e3b_480c_4594_a79a_4e4f001050ea) |
+| `fe-air` |  |  | [IronAirBattery](https://w3id.org/emmo/domain/battery#battery_361a67aa_a7d5_4c2b_98e5_7c8e9a919d79) |
+| `mg-air` |  |  | [MagnesiumAirBattery](https://w3id.org/emmo/domain/battery#battery_80c5a33a_db50_4560_8c04_ba1ce014177e) |
+| `si-air` |  |  | [SiliconAirBattery](https://w3id.org/emmo/domain/battery#battery_67c336e7_4d06_44b0_8f4d_5ab0c4d12a92) |
+| `na-air` |  |  | [SodiumAirBattery](https://w3id.org/emmo/domain/battery#battery_7b8c74b3_0fa5_41d5_bb43_6230f5e293c8) |
+| `vanadium-flow` |  |  | [VanadiumRedoxFlowBattery](https://w3id.org/emmo/domain/battery#battery_e2aac68e_f880_4be5_87e6_73eba9f75955) |
+| `zn-br-flow` |  |  | [ZincBromineFlowBattery](https://w3id.org/emmo/domain/battery#battery_7b28d3a1_24d5_477b_afd8_af2bac480724) |
+| `fe-flow` |  |  | [IronRedoxFlowBattery](https://w3id.org/emmo/domain/battery#battery_31a80cd5_d4eb_4f7d_a990_f32a5a75ea86) |
 
 Older spellings that still resolve. Validation flags them with the label
 to use instead:
@@ -327,40 +329,40 @@ to use instead:
 
 ## Electrode basis labels
 
-The recognised values of `positive_electrode_basis` and `negative_electrode_basis` on a cell spec. Matching ignores case, so `LFP` and `lfp` are the same label. A listed label gives the cell's electrode node the class in the Electrode class column. Where that column is empty, the label has no electrode class and adds the battery class only. The battery class is added when the cell's chemistry is the label in the Chemistry column, one broader than it or one narrower than it. The chemistry labels section above gives the one case in which a cell with an unlisted chemistry still gets a class from its electrodes. A value that is not listed stays in the record as text, and validation warns `semantic.controlled_value_unmapped`. Its electrode gets the general class Electrode, with that text as its label unless the spec also describes that electrode under `positive_electrode` or `negative_electrode`. A value that differs from a listed label only by a space, underscore, comma or slash in place of a hyphen, such as `hard carbon`, gets the same warning but the classes of the label. `unknown` states nothing and gives no electrode node and no warning.
+The recognised values of `positive_electrode_basis` and `negative_electrode_basis` on a cell spec. Matching ignores case, so `LFP` and `lfp` are the same label. A listed label gives the cell's electrode node the class in the Electrode class column. Where that column is empty, the label has no electrode class and adds the battery class only. The battery class is added when the cell's chemistry is the label in the Chemistry column, one broader than it or one narrower than it. The chemistry labels section above gives the one case in which a cell with an unlisted chemistry still gets a class from its electrodes. A value that is not listed stays in the record as text, and validation warns `semantic.controlled_value_unmapped`. Its electrode gets the general class Electrode, with that text as its label unless the spec also describes that electrode under `positive_electrode` or `negative_electrode`. A value that differs from a listed label only by a space, underscore, comma or slash in place of a hyphen, such as `hard carbon`, gets the same warning but the classes of the label. A synonym, such as `LiFePO4` for `lfp` or `NCM811` for `nmc811`, validates and types like its label, with no warning. NCM names the metals in the order nickel, cobalt, manganese, so `NCM523` is `nmc532`. `unknown` states nothing and gives no electrode node and no warning. `battinfo values positive_electrode_basis` and `battinfo values negative_electrode_basis` list the labels with their synonyms.
 
 ### Positive electrode basis (13)
 
-| Label | Electrode class | Battery class | Chemistry |
-|---|---|---|---|
-| `lfp` | [LithiumIronPhosphateElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_1d0f15cb_d6b5_4c27_89ca_fe78adc1ce5b) | [LithiumIonIronPhosphateBattery](https://w3id.org/emmo/domain/battery#battery_04a4e5a4_e6fd_43af_b1ca_4a16d5f8886c) | `li-ion` |
-| `nmc` | [LithiumNickelManganeseCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962) | [LithiumIonNickelManganeseCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a) | `li-ion` |
-| `nca` |  | [LithiumIonNickelCobaltAluminiumOxideBattery](https://w3id.org/emmo/domain/battery#battery_217e44ed_efd9_4b9e_9cb4_1f7488d996b2) | `li-ion` |
-| `lco` | [LithiumCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_fd7caf39_0a43_4fbf_958e_a62067aa9007) | [LithiumIonCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_4f0b1312_da2f_4039_a06d_d571ce51f835) | `li-ion` |
-| `mno2` | [ManganeseDioxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_ca4d9efc_70be_441e_b358_d927aa4c36c4) | [LithiumManganeseDioxideBattery](https://w3id.org/emmo/domain/battery#battery_05adf5d2_0fbd_4c58_906e_4b875a7f2363) | `li-mno2` |
-| `lmfp` | [LithiumManganeseIronPhosphateElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_9109b3f6_112b_456d_ae45_b82c271c656b) | [LithiumIonManganeseIronPhosphateBattery](https://w3id.org/emmo/domain/battery#battery_c429bb30_50d6_4cec_ae7e_279f59c36ccd) | `li-ion` |
-| `lmo` | [LithiumManganeseOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_c231227b_f318_4e59_ad90_6e91072903ed) | [LithiumIonManganeseOxideBattery](https://w3id.org/emmo/domain/battery#battery_45804eeb_fba3_49dd_ae79_6b4e958d6e09) | `li-ion` |
-| `nmc811` | [LithiumNickelManganeseCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962) | [LithiumIonNickelManganeseCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a) | `li-ion` |
-| `nmca` | [LithiumNickelManganeseCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962) | [LithiumIonNickelManganeseCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a) | `li-ion` |
-| `nmc111` | [LithiumNickelManganeseCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962) | [LithiumIonNickelManganeseCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a) | `li-ion` |
-| `nmc532` | [LithiumNickelManganeseCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962) | [LithiumIonNickelManganeseCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a) | `li-ion` |
-| `nmc622` | [LithiumNickelManganeseCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962) | [LithiumIonNickelManganeseCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a) | `li-ion` |
-| `lnmo` | [MetalOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_e4b6cb36_4dac_49e3_871d_40bcfca943a5) |  |  |
+| Label | Synonyms | Electrode class | Battery class | Chemistry |
+|---|---|---|---|---|
+| `lfp` | `lifepo4` | [LithiumIronPhosphateElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_1d0f15cb_d6b5_4c27_89ca_fe78adc1ce5b) | [LithiumIonIronPhosphateBattery](https://w3id.org/emmo/domain/battery#battery_04a4e5a4_e6fd_43af_b1ca_4a16d5f8886c) | `li-ion` |
+| `nmc` | `ncm` | [LithiumNickelManganeseCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962) | [LithiumIonNickelManganeseCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a) | `li-ion` |
+| `nca` |  |  | [LithiumIonNickelCobaltAluminiumOxideBattery](https://w3id.org/emmo/domain/battery#battery_217e44ed_efd9_4b9e_9cb4_1f7488d996b2) | `li-ion` |
+| `lco` | `licoo2`, `lithiumcobaltoxide` | [LithiumCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_fd7caf39_0a43_4fbf_958e_a62067aa9007) | [LithiumIonCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_4f0b1312_da2f_4039_a06d_d571ce51f835) | `li-ion` |
+| `mno2` |  | [ManganeseDioxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_ca4d9efc_70be_441e_b358_d927aa4c36c4) | [LithiumManganeseDioxideBattery](https://w3id.org/emmo/domain/battery#battery_05adf5d2_0fbd_4c58_906e_4b875a7f2363) | `li-mno2` |
+| `lmfp` |  | [LithiumManganeseIronPhosphateElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_9109b3f6_112b_456d_ae45_b82c271c656b) | [LithiumIonManganeseIronPhosphateBattery](https://w3id.org/emmo/domain/battery#battery_c429bb30_50d6_4cec_ae7e_279f59c36ccd) | `li-ion` |
+| `lmo` | `limn2o4` | [LithiumManganeseOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_c231227b_f318_4e59_ad90_6e91072903ed) | [LithiumIonManganeseOxideBattery](https://w3id.org/emmo/domain/battery#battery_45804eeb_fba3_49dd_ae79_6b4e958d6e09) | `li-ion` |
+| `nmc811` | `ncm811` | [LithiumNickelManganeseCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962) | [LithiumIonNickelManganeseCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a) | `li-ion` |
+| `nmca` | `ncma` | [LithiumNickelManganeseCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962) | [LithiumIonNickelManganeseCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a) | `li-ion` |
+| `nmc111` | `ncm111` | [LithiumNickelManganeseCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962) | [LithiumIonNickelManganeseCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a) | `li-ion` |
+| `nmc532` | `ncm523` | [LithiumNickelManganeseCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962) | [LithiumIonNickelManganeseCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a) | `li-ion` |
+| `nmc622` | `ncm622` | [LithiumNickelManganeseCobaltOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_b3eb8c65_5644_45e3_9e17_0be6277c7962) | [LithiumIonNickelManganeseCobaltOxideBattery](https://w3id.org/emmo/domain/battery#battery_834095fa_f684_4368_a7ce_853579a1362a) | `li-ion` |
+| `lnmo` |  | [MetalOxideElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_e4b6cb36_4dac_49e3_871d_40bcfca943a5) |  |  |
 
 ### Negative electrode basis (10)
 
-| Label | Electrode class | Battery class | Chemistry |
-|---|---|---|---|
-| `graphite` | [GraphiteElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_c831d963_629a_41ab_850f_97fb6841b739) | [LithiumIonGraphiteBattery](https://w3id.org/emmo/domain/battery#battery_2018e0da_4c25_46e9_83db_38431fc81ce0) | `li-ion` |
-| `silicon-graphite` | [SiliconGraphiteElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_e8c39ecc_29d1_4172_996e_d5b05dc88015) |  |  |
-| `silicon` | [SiliconBasedElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_79e12290_d1e5_4c41_916c_18f1e4d7fb51) |  |  |
-| `si` | [SiliconBasedElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_79e12290_d1e5_4c41_916c_18f1e4d7fb51) |  |  |
-| `hard-carbon` | [HardCarbonElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_6235cc7c_2eee_432a_93af_47d7e05db007) |  |  |
-| `lithium` | [LithiumElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_55775b50_b9d9_4d68_8cb5_38fcd7b9b54d) | [LithiumMetalBattery](https://w3id.org/emmo/domain/battery#battery_ada13509_4eed_4e40_a7b1_4cc488144154) | `li-metal` |
-| `lithium-metal` | [LithiumElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_55775b50_b9d9_4d68_8cb5_38fcd7b9b54d) | [LithiumMetalBattery](https://w3id.org/emmo/domain/battery#battery_ada13509_4eed_4e40_a7b1_4cc488144154) | `li-metal` |
-| `lto` | [LithiumTitanateElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_6d0fe07e_a629_479c_ab24_2846f209bb0b) | [LithiumIonTitanateBattery](https://w3id.org/emmo/domain/battery#battery_fd811dc3_8c37_4741_a099_78e26e4110ef) | `li-ion` |
-| `li-metal` | [LithiumElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_55775b50_b9d9_4d68_8cb5_38fcd7b9b54d) | [LithiumMetalBattery](https://w3id.org/emmo/domain/battery#battery_ada13509_4eed_4e40_a7b1_4cc488144154) | `li-metal` |
-| `zinc` | [ZincElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_424bf750_7df5_49b5_ba73_ba74397a166b) |  |  |
+| Label | Synonyms | Electrode class | Battery class | Chemistry |
+|---|---|---|---|---|
+| `graphite` |  | [GraphiteElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_c831d963_629a_41ab_850f_97fb6841b739) | [LithiumIonGraphiteBattery](https://w3id.org/emmo/domain/battery#battery_2018e0da_4c25_46e9_83db_38431fc81ce0) | `li-ion` |
+| `silicon-graphite` |  | [SiliconGraphiteElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_e8c39ecc_29d1_4172_996e_d5b05dc88015) |  |  |
+| `silicon` |  | [SiliconBasedElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_79e12290_d1e5_4c41_916c_18f1e4d7fb51) |  |  |
+| `si` |  | [SiliconBasedElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_79e12290_d1e5_4c41_916c_18f1e4d7fb51) |  |  |
+| `hard-carbon` |  | [HardCarbonElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_6235cc7c_2eee_432a_93af_47d7e05db007) |  |  |
+| `lithium` | `li` | [LithiumElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_55775b50_b9d9_4d68_8cb5_38fcd7b9b54d) | [LithiumMetalBattery](https://w3id.org/emmo/domain/battery#battery_ada13509_4eed_4e40_a7b1_4cc488144154) | `li-metal` |
+| `lithium-metal` |  | [LithiumElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_55775b50_b9d9_4d68_8cb5_38fcd7b9b54d) | [LithiumMetalBattery](https://w3id.org/emmo/domain/battery#battery_ada13509_4eed_4e40_a7b1_4cc488144154) | `li-metal` |
+| `lto` | `li4ti5o12` | [LithiumTitanateElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_6d0fe07e_a629_479c_ab24_2846f209bb0b) | [LithiumIonTitanateBattery](https://w3id.org/emmo/domain/battery#battery_fd811dc3_8c37_4741_a099_78e26e4110ef) | `li-ion` |
+| `li-metal` |  | [LithiumElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_55775b50_b9d9_4d68_8cb5_38fcd7b9b54d) | [LithiumMetalBattery](https://w3id.org/emmo/domain/battery#battery_ada13509_4eed_4e40_a7b1_4cc488144154) | `li-metal` |
+| `zinc` |  | [ZincElectrode](https://w3id.org/emmo/domain/electrochemistry#electrochemistry_424bf750_7df5_49b5_ba73_ba74397a166b) |  |  |
 
 Unknown keys and symbols are refused, not guessed — see the
 [validation contract](../guarantees.md#validation-contract) for how mapping gaps

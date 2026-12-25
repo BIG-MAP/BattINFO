@@ -1,5 +1,5 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "status": "curated",
   "source_ontology": "https://w3id.org/emmo/domain/battery/inferred",
   "notes": [
@@ -10,7 +10,8 @@
     "0.4.0: added the cell_configuration section. A battery half-cell types as the DEVICE classes BatteryHalfCell (domain-battery, a BatteryCell) and HalfCellDevice (domain-electrochemistry) - never as ElectrochemicalHalfCell, which upstream annotates with an explicit warning against that conflation (it is one electrode plus one electrolyte, not an experimental setup).",
     "0.4.1: cell_configuration gained the three-electrode-cell key, the normalized form of the cell-spec schema's three_electrode_cell enum value; three-electrode stays as the tolerant-import spelling.",
     "0.6.0: chemistry became a two-level vocabulary of electrochemical couples. An entry may name a 'broader' value (li-mno2 is a li-metal system; leclanche is a zinc-carbon system, which is a zn-mno2 system); a record stating the narrower value is also a member of the broader one. Rechargeability stays in the cell-spec 'rechargeable' field and electrode pairing in the electrode basis fields. Entries with 'alias_of' are older spellings that keep resolving but are never recommended. Corrections: zn-mno2 mapped to the alkaline class, which is one of its three variants, and now maps to ZincBattery because domain-battery 0.20.2 has no neutral zinc manganese dioxide class (ZincCarbonBattery is published as the parent of the alkaline class); zinc-carbon mapped to AlkalineCell and now maps to ZincCarbonBattery.",
-    "0.7.0: the declared chemistry decides the battery classes. An electrode basis entry names in 'battery_types_chemistry' the chemistry label its battery_types belong to, and adds them only when the cell's chemistry is that label, one broader than it or one narrower than it: graphite, LTO and the lithium-ion positives add their classes to li-ion cells, a lithium negative adds LithiumMetalBattery to li-metal and the couples under it, and MnO2 adds LithiumManganeseDioxideBattery to li-mno2 and li-metal. A chemistry outside the vocabulary declares no class, so the electrode bases add none. Before 0.7.0 every basis added its classes whatever the chemistry, so a zinc cell with an MnO2 positive was typed as a lithium battery. A chemistry entry may name the 'negative_electrode_basis' its couple always has (lithium for li-metal, zinc for the zinc couples); narrower labels inherit it. Validation reports a negative electrode basis that contradicts it, and a lithium or zinc negative electrode under a chemistry that does not name it, unless the cell is a half cell or a three-electrode cell. Name one only for a negative electrode no other couple uses. 'former_node_types' lists electrode classes an entry used to emit, so deposits written with them import to the same basis."
+    "0.7.0: the declared chemistry decides the battery classes. An electrode basis entry names in 'battery_types_chemistry' the chemistry label its battery_types belong to, and adds them only when the cell's chemistry is that label, one broader than it or one narrower than it: graphite, LTO and the lithium-ion positives add their classes to li-ion cells, a lithium negative adds LithiumMetalBattery to li-metal and the couples under it, and MnO2 adds LithiumManganeseDioxideBattery to li-mno2 and li-metal. A chemistry outside the vocabulary declares no class, so the electrode bases add none. Before 0.7.0 every basis added its classes whatever the chemistry, so a zinc cell with an MnO2 positive was typed as a lithium battery. A chemistry entry may name the 'negative_electrode_basis' its couple always has (lithium for li-metal, zinc for the zinc couples); narrower labels inherit it. Validation reports a negative electrode basis that contradicts it, and a lithium or zinc negative electrode under a chemistry that does not name it, unless the cell is a half cell or a three-electrode cell. Name one only for a negative electrode no other couple uses. 'former_node_types' lists electrode classes an entry used to emit, so deposits written with them import to the same basis.",
+    "0.8.0: entries with 'synonym_of' are synonyms, other spellings of the label they name that mean exactly that label (lithium-ion for li-ion, LiFePO4 for lfp, NCM811 for nmc811). A synonym carries a copy of its label's payload, so a reader that does not know the marker types it as the label, and validation accepts it without the superseded warning. A synonym is never a label in its own right. Label lists, the class a JSON-LD import reads back and the broader chain go to the label it names. NCM names the metals in the order nickel, cobalt, manganese and NMC in the order nickel, manganese, cobalt, so ncm523 is nmc532. A chemistry synonym is not in the cell-spec seed table frozen with battinfo 0.8.0 (entities.CHEMISTRY_SEED_KEYS), so a cell spec written with one is seeded from the value as written, and validation warns semantic.seeds_as_written."
   ],
   "mappings": {
     "format": {
@@ -274,6 +275,30 @@
         ],
         "alias_of": "zn-mno2",
         "note": "Spelling variant. Write zn-mno2."
+      },
+      "lithium-ion": {
+        "battery_types": [
+          "LithiumIonBattery"
+        ],
+        "synonym_of": "li-ion"
+      },
+      "sodium-ion": {
+        "battery_types": [
+          "SodiumIonBattery"
+        ],
+        "synonym_of": "na-ion"
+      },
+      "nimh": {
+        "battery_types": [
+          "NickelMetalHydrideBattery"
+        ],
+        "synonym_of": "ni-mh"
+      },
+      "nicd": {
+        "battery_types": [
+          "NickelCadmiumBattery"
+        ],
+        "synonym_of": "ni-cd"
       }
     },
     "iec_code": {
@@ -441,6 +466,97 @@
         "former_node_types": [
           "LithiumNickelManganeseOxideElectrode"
         ]
+      },
+      "licoo2": {
+        "relation": "hasPositiveElectrode",
+        "node_type": "LithiumCobaltOxideElectrode",
+        "battery_types": [
+          "LithiumIonCobaltOxideBattery"
+        ],
+        "battery_types_chemistry": "li-ion",
+        "synonym_of": "lco"
+      },
+      "lithiumcobaltoxide": {
+        "relation": "hasPositiveElectrode",
+        "node_type": "LithiumCobaltOxideElectrode",
+        "battery_types": [
+          "LithiumIonCobaltOxideBattery"
+        ],
+        "battery_types_chemistry": "li-ion",
+        "synonym_of": "lco"
+      },
+      "lifepo4": {
+        "relation": "hasPositiveElectrode",
+        "node_type": "LithiumIronPhosphateElectrode",
+        "battery_types": [
+          "LithiumIonIronPhosphateBattery"
+        ],
+        "battery_types_chemistry": "li-ion",
+        "synonym_of": "lfp"
+      },
+      "limn2o4": {
+        "relation": "hasPositiveElectrode",
+        "node_type": "LithiumManganeseOxideElectrode",
+        "battery_types": [
+          "LithiumIonManganeseOxideBattery"
+        ],
+        "battery_types_chemistry": "li-ion",
+        "synonym_of": "lmo"
+      },
+      "ncm": {
+        "relation": "hasPositiveElectrode",
+        "node_type": "LithiumNickelManganeseCobaltOxideElectrode",
+        "battery_types": [
+          "LithiumIonNickelManganeseCobaltOxideBattery"
+        ],
+        "battery_types_chemistry": "li-ion",
+        "synonym_of": "nmc"
+      },
+      "ncm111": {
+        "relation": "hasPositiveElectrode",
+        "node_type": "LithiumNickelManganeseCobaltOxideElectrode",
+        "battery_types": [
+          "LithiumIonNickelManganeseCobaltOxideBattery"
+        ],
+        "battery_types_chemistry": "li-ion",
+        "synonym_of": "nmc111"
+      },
+      "ncm523": {
+        "relation": "hasPositiveElectrode",
+        "node_type": "LithiumNickelManganeseCobaltOxideElectrode",
+        "battery_types": [
+          "LithiumIonNickelManganeseCobaltOxideBattery"
+        ],
+        "battery_types_chemistry": "li-ion",
+        "synonym_of": "nmc532",
+        "note": "NCM names the metals in the order nickel, cobalt, manganese and NMC in the order nickel, manganese, cobalt, so NCM523 (LiNi0.5Co0.2Mn0.3O2) is nmc532."
+      },
+      "ncm622": {
+        "relation": "hasPositiveElectrode",
+        "node_type": "LithiumNickelManganeseCobaltOxideElectrode",
+        "battery_types": [
+          "LithiumIonNickelManganeseCobaltOxideBattery"
+        ],
+        "battery_types_chemistry": "li-ion",
+        "synonym_of": "nmc622"
+      },
+      "ncm811": {
+        "relation": "hasPositiveElectrode",
+        "node_type": "LithiumNickelManganeseCobaltOxideElectrode",
+        "battery_types": [
+          "LithiumIonNickelManganeseCobaltOxideBattery"
+        ],
+        "battery_types_chemistry": "li-ion",
+        "synonym_of": "nmc811"
+      },
+      "ncma": {
+        "relation": "hasPositiveElectrode",
+        "node_type": "LithiumNickelManganeseCobaltOxideElectrode",
+        "battery_types": [
+          "LithiumIonNickelManganeseCobaltOxideBattery"
+        ],
+        "battery_types_chemistry": "li-ion",
+        "synonym_of": "nmca"
       }
     },
     "negative_electrode_basis": {
@@ -508,6 +624,24 @@
         "relation": "hasNegativeElectrode",
         "node_type": "ZincElectrode",
         "battery_types": []
+      },
+      "li4ti5o12": {
+        "relation": "hasNegativeElectrode",
+        "node_type": "LithiumTitanateElectrode",
+        "battery_types": [
+          "LithiumIonTitanateBattery"
+        ],
+        "battery_types_chemistry": "li-ion",
+        "synonym_of": "lto"
+      },
+      "li": {
+        "relation": "hasNegativeElectrode",
+        "node_type": "LithiumElectrode",
+        "battery_types": [
+          "LithiumMetalBattery"
+        ],
+        "battery_types_chemistry": "li-metal",
+        "synonym_of": "lithium"
       }
     }
   }
