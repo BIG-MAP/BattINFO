@@ -4611,7 +4611,8 @@ def values(
     for index, (name, section) in enumerate(listing.items()):
         if index:
             typer.echo("")
-        counted = sum(1 for item in section["labels"] if item["label"] != "unknown")  # unknown states nothing
+        # An appended "unknown" states nothing; the format vocabulary has "unknown" as a label of its own.
+        counted = sum(1 for item in section["labels"] if not (name in _UNKNOWN_ACCEPTED and item["label"] == "unknown"))
         typer.echo(f"{name} ({section['path']}), {counted} labels")
         rows = [
             {
