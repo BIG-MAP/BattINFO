@@ -32,7 +32,7 @@ and resolvable through persistent `https://w3id.org/battinfo/` identifiers.
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.6304782.svg)](https://doi.org/10.5281/zenodo.6304782)
 
 [**Quickstart**](https://github.com/BIG-MAP/BattINFO/blob/main/QUICKSTART.md) ·
-[**Documentation**](https://github.com/BIG-MAP/BattINFO/blob/main/docs/index.md) ·
+[**Documentation**](https://big-map.github.io/BattINFO/stable/) ·
 [**How-to guides**](https://github.com/BIG-MAP/BattINFO/blob/main/docs/pages/howto.md) ·
 [**Tutorials**](#tutorials) ·
 [**Contributing**](#contributing) ·
@@ -148,7 +148,7 @@ ws.quickstart()   # prints a copy-pasteable end-to-end example
 [capability table](https://github.com/BIG-MAP/BattINFO/blob/main/docs/workspace-authoring.md#what-each-surface-can-author-today)
 shows which surface (workspace, `battinfo.api`, CLI) authors which record types today.
 
-**→ Read the [full quickstart](https://github.com/BIG-MAP/BattINFO/blob/main/QUICKSTART.md) and the [documentation index](https://github.com/BIG-MAP/BattINFO/blob/main/docs/index.md).**
+**→ Read the [full quickstart](https://github.com/BIG-MAP/BattINFO/blob/main/QUICKSTART.md) and the [documentation](https://big-map.github.io/BattINFO/stable/).**
 
 ## Tutorials
 
