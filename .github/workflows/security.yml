@@ -33,7 +33,19 @@ jobs:
       - name: Export locked dependency graph
         run: uv export --no-emit-project --all-extras --format requirements-txt > requirements-audit.txt
       - name: Audit dependencies (OSV / PyPI advisories)
-        run: uvx pip-audit -r requirements-audit.txt
+        # Ignored advisories, each with the condition for removing it:
+        # - CVE-2026-144963, CVE-2026-144966 (docutils LaTeX and HTML writers
+        #   given untrusted reST). Fixed in docutils 0.23.1, which Sphinx allows
+        #   only from 9.2 (Python >= 3.13); only the docs and dev extras pull
+        #   docutils. Remove when uv.lock holds no docutils below 0.23.1.
+        # - CVE-2026-137940 (pillow ImageMath crash on a crafted image, through
+        #   matplotlib in the processing extra; battinfo does not import PIL).
+        #   No fixed release. Remove when one is locked.
+        run: >-
+          uvx pip-audit -r requirements-audit.txt
+          --ignore-vuln CVE-2026-144963
+          --ignore-vuln CVE-2026-144966
+          --ignore-vuln CVE-2026-137940
 
   codeql:
     name: CodeQL
