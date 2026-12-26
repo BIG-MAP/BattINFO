@@ -76,14 +76,19 @@ def component_spec_from_holder(
 
 def _first_active_material_kind(holder: Mapping[str, Any]) -> str | None:
     """The electrode kind of the coating's first active material, when the vocabulary resolves it."""
-    from battinfo.electrodes import resolve_electrode_kind
+    from battinfo.materials import resolve_material_kind_from_name, warn_material_kind_older_spelling
 
     coating = holder.get("coating")
     component = coating.get("component") if isinstance(coating, Mapping) else None
     active = component.get("active_material") if isinstance(component, Mapping) else None
     first = active[0] if isinstance(active, list) and active else active
     name = first.get("name") if isinstance(first, Mapping) else None
-    return resolve_electrode_kind(name) if isinstance(name, str) else None
+    if not isinstance(name, str):
+        return None
+    kind = resolve_material_kind_from_name(name)
+    if kind is not None:
+        warn_material_kind_older_spelling(name, source="active material name")
+    return kind
 
 
 def _electrode_spec_from_holder(

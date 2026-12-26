@@ -10,10 +10,12 @@ referenced from many cells (dedup), without rewiring the cell-spec fleet.
 from __future__ import annotations
 
 import json
+import sys
 import warnings
 from functools import lru_cache
 from importlib import resources
 from pathlib import Path
+from types import FrameType
 from typing import Any, Mapping
 
 from battinfo.entities import stable_uid
@@ -47,8 +49,13 @@ def _material_kinds_data() -> dict[str, Any]:
 
 
 @lru_cache(maxsize=1)
-def _material_kind_alias_index() -> dict[str, str]:
-    """Map every lowercased key/label/alias to its canonical kind key."""
+def _material_kind_name_index() -> dict[str, str]:
+    """Map every lowercased key/label/alias to its canonical kind key.
+
+    This is the index a spec's name or product is read through when it has no
+    kind. It holds no synonym, so adding one never gives a spec without a kind
+    a kind, and with it a new IRI.
+    """
     index: dict[str, str] = {}
     kinds = _material_kinds_data().get("kinds", {})
     for key, entry in kinds.items():
@@ -62,12 +69,83 @@ def _material_kind_alias_index() -> dict[str, str]:
     return index
 
 
+@lru_cache(maxsize=1)
+def _material_kind_alias_index() -> dict[str, str]:
+    """The name index plus each kind's ``synonyms``: the index an explicit kind is read through."""
+    index = dict(_material_kind_name_index())
+    for key, entry in _material_kinds_data().get("kinds", {}).items():
+        for synonym in entry.get("synonyms", []) or []:
+            if isinstance(synonym, str) and synonym.strip():
+                index.setdefault(synonym.strip().lower(), key)
+    return index
+
+
+@lru_cache(maxsize=1)
+def _material_kind_older_spellings() -> dict[str, tuple[str, str]]:
+    """Map each lowercased older spelling to (its kind key, why it is not written any more)."""
+    out: dict[str, tuple[str, str]] = {}
+    for key, entry in _material_kinds_data().get("kinds", {}).items():
+        for spelling, why in (entry.get("older_spellings") or {}).items():
+            if isinstance(spelling, str) and spelling.strip():
+                out[spelling.strip().lower()] = (key, str(why))
+    return out
+
+
+def material_kind_older_spelling(value: Any) -> tuple[str, str] | None:
+    """``(kind key, reason)`` when *value* is an older spelling of a kind, else ``None``.
+
+    An older spelling still resolves to its kind, so the records and IRIs earlier
+    releases made with it stay as they are; authoring and validation warn.
+    """
+    if not isinstance(value, str) or not value.strip():
+        return None
+    return _material_kind_older_spellings().get(value.strip().lower())
+
+
+def _caller_stacklevel() -> int:
+    """The ``stacklevel`` that points a warning at the first frame outside battinfo."""
+    package = Path(__file__).resolve().parent
+    frame: FrameType | None = sys._getframe(1)
+    level = 1
+    while frame is not None:
+        try:
+            Path(frame.f_code.co_filename).resolve().relative_to(package)
+        except (OSError, ValueError):
+            break
+        frame = frame.f_back
+        level += 1
+    return level
+
+
+def warn_material_kind_older_spelling(value: Any, *, source: str = "kind") -> None:
+    """Warn when *value*, the spelling that decided a kind, is an older spelling.
+
+    ``source`` names where the spelling came from: ``"kind"`` for an explicit
+    kind, else the field of a spec without a kind that it was read from
+    (``"name"``, ``"product"``). The warning points at the caller's code.
+    """
+    hit = material_kind_older_spelling(value)
+    if hit is None:
+        return
+    key, why = hit
+    if source == "kind":
+        lead = f"Material kind {value!r} is read as '{key}', as earlier releases read it."
+    else:
+        lead = (
+            f"This spec has no kind, and its {source} {value!r} is read as kind '{key}', as earlier "
+            f"releases read it. Set its kind to '{key}' if that is the material; the IRI stays the same."
+        )
+    warnings.warn(f"{lead} {why}", UserWarning, stacklevel=_caller_stacklevel())
+
+
 def material_kinds() -> dict[str, Any]:
     """Return the curated MaterialKind vocabulary (Level 1), as a deep copy.
 
     Shape: ``{"version", "roles": [...], "kinds": {"<key>": {"label",
     "roles": [...], "formula"?, "chemsub"?, "emmo"?, "aliases": [...],
-    "reference_properties"?}}}``. ``chemsub`` is the material's canonical
+    "synonyms"?: [...], "older_spellings"?: {spelling: reason},
+    "reference_properties"?}}}``. Synonyms resolve an explicit kind only;
+    older spellings are aliases that warn. ``chemsub`` is the material's canonical
     semantic identity — its chemical-substance domain-ontology class IRI.
     """
     import copy
@@ -81,15 +159,29 @@ def material_kind_keys() -> list[str]:
 
 
 def resolve_material_kind(value: Any) -> str | None:
-    """Resolve a kind key / label / alias to its canonical key, or ``None``.
+    """Resolve a kind key / label / alias / synonym to its canonical key, or ``None``.
 
     Case-insensitive; tolerant of the aliases in the vocabulary ("NMC 811",
-    "LiNi0.8Mn0.1Co0.1O2", "Si/Gr"). Returns ``None`` for an unknown value so
-    callers can raise a helpful save-time error.
+    "LiNi0.8Mn0.1Co0.1O2", "Si/Gr") and of the synonyms ("NCM523"). Returns
+    ``None`` for an unknown value so callers can raise a helpful save-time error.
+    Use it for a value given as a kind; a spec's name or product goes through
+    :func:`resolve_material_kind_from_name`.
     """
     if not isinstance(value, str) or not value.strip():
         return None
     return _material_kind_alias_index().get(value.strip().lower())
+
+
+def resolve_material_kind_from_name(value: Any) -> str | None:
+    """Resolve a material's name or product to a kind key, or ``None``.
+
+    Like :func:`resolve_material_kind` without the synonyms. A spec with no kind
+    takes its kind from its name, and the kind enters its IRI, so a synonym added
+    to the vocabulary must not change which names resolve.
+    """
+    if not isinstance(value, str) or not value.strip():
+        return None
+    return _material_kind_name_index().get(value.strip().lower())
 
 
 def material_kind(value: Any) -> dict[str, Any] | None:
