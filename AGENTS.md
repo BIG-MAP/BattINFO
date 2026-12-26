@@ -163,9 +163,10 @@ Edit the source, then regenerate. A CI step or a test fails when a generated cop
 | records context, LinkML schema | `assets/vocab/battinfo-records.ttl` | `uv run python scripts/gen_battinfo_vocab.py` |
 | mapping tables, emitter terms | `assets/vocab/emmo-labels.ttl` | `uv run python scripts/gen_emmo_labels.py` |
 | examples, emitters | `web/lib/showcase.generated.ts`, `web/lib/jsonld.generated.ts` | `scripts/gen_web_examples.py`, `scripts/gen_web_jsonld.py` |
+| `ENTITY_KINDS` (a kind's `schema_file`), the schemas' `$ref`s | `src/battinfo/data/schema-index.json` | `uv run python scripts/gen_schema_index.py`; `tests/test_schema_index.py` runs its `--check` |
 | schemas, examples, records context | the other `web/lib/*.generated.ts` files | `npm run sync:schemas`, `sync:examples`, `sync:context` in `web/` |
 | `CITATION.cff` (title, abstract, authors, keywords, licence) | `.zenodo.json`, which Zenodo reads instead, with the grants added | by hand; `tests/test_packaging_metadata.py` fails when they disagree |
-| the version (`__version__` in `src/battinfo/__init__.py`) | `battinfo.ttl`, `CITATION.cff`, `SECURITY.md`, the `Changelog` URL in `pyproject.toml`, `docs/records/*.md`, `web/lib/showcase.generated.ts` | `uv run python scripts/set_version.py X.Y.Z`; `tests/test_set_version.py` runs its `--check` |
+| the version (`__version__` in `src/battinfo/__init__.py`) | `battinfo.ttl`, `CITATION.cff`, `SECURITY.md`, the `Changelog` URL in `pyproject.toml`, `docs/records/*.md`, `web/lib/showcase.generated.ts`, `src/battinfo/data/schema-index.json` | `uv run python scripts/set_version.py X.Y.Z`; `tests/test_set_version.py` runs its `--check` |
 | EMMO pins in `battinfo.ttl` | `src/battinfo/data/context/domain-battery.context.json`, `tests/fixtures/emmo/closure-terms.json` | set `PINNED_VERSION` in `.tools/quality/refresh_emmo_context.py`, run it, then run `.tools/quality/emmo_closure_terms.py` (both read the release tags online) |
 
 The record-type pages under `docs/records/` run each authoring snippet against the current library and validate the result under the strict policy. A change to a schema, the API or an emitter that alters a reference record must regenerate that chapter in the same commit.
