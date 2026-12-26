@@ -1218,6 +1218,51 @@ def _validate_material_kind(
     _flag_material_kind_older_spelling(kind, "material_spec.kind", issues, resource_type)
 
 
+def _validate_parameter_set_kind(
+    doc: dict[str, Any],
+    issues: list[ValidationIssue],
+    resource_type: str | None,
+) -> None:
+    """Warnings on a parameter set's material kinds as written; nothing here is an error.
+
+    A ``material_kind`` target or part written as an older spelling warns as on
+    a material spec. A target written as a synonym seeds the IRI of a record
+    saved without an id as written, since releases before the synonyms saved
+    such records, so it warns ``semantic.seeds_as_written``.
+    """
+    body = doc.get("parameter_set")
+    if not isinstance(body, Mapping):
+        return
+    from battinfo.materials import resolve_material_kind, resolve_material_kind_from_name
+
+    kind = body.get("material_kind")
+    if isinstance(kind, str) and kind.strip():
+        _flag_material_kind_older_spelling(kind, "parameter_set.material_kind", issues, resource_type)
+        label = resolve_material_kind(kind)
+        if label is not None and resolve_material_kind_from_name(kind) is None:
+            _append_issue(
+                issues,
+                code="semantic.seeds_as_written",
+                severity="warning",
+                path="parameter_set.material_kind",
+                message=(
+                    f"material kind '{kind.strip()}' is a synonym of '{label}' and reads as it in the JSON-LD and "
+                    f"in queries, but a parameter set saved without an id is seeded from its target as written, "
+                    f"so this one does not share an identity with the same set written '{label}'. "
+                    f"create_parameter_set and ws.add store '{label}'."
+                ),
+                resource_type=resource_type,
+            )
+    parts = body.get("parts")
+    if isinstance(parts, list):
+        for index, part in enumerate(parts):
+            part_kind = part.get("material_kind") if isinstance(part, Mapping) else None
+            if isinstance(part_kind, str) and part_kind.strip():
+                _flag_material_kind_older_spelling(
+                    part_kind, f"parameter_set.parts[{index}].material_kind", issues, resource_type
+                )
+
+
 def _flag_material_kind_older_spelling(
     kind: str, path: str, issues: list[ValidationIssue], resource_type: str | None
 ) -> None:
@@ -2377,6 +2422,7 @@ def validate_semantic_report(
     _validate_electrode_role_coherence(doc, issues, resource_type)
     _validate_material_kind(doc, issues, resource_type, hard_issue_severity)
     _validate_electrode_kind(doc, issues, resource_type, hard_issue_severity)
+    _validate_parameter_set_kind(doc, issues, resource_type)
     _validate_size_code(doc, issues, resource_type, hard_issue_severity)
     _validate_substance_resolution(doc, issues, resource_type)
     # Non-finite numerics are invalid anywhere in the record (RFC 8259); walk the

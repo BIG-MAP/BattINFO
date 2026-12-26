@@ -10,7 +10,9 @@ authoring and validation warn. The IRIs below are the ones 0.8.4 minted.
 from __future__ import annotations
 
 import copy
+import json
 import warnings
+from pathlib import Path
 
 import pytest
 
@@ -140,3 +142,82 @@ def test_a_synonym_never_changes_how_a_name_resolves() -> None:
             assert resolve_material_kind_from_name(synonym) is None
     for spelling, key in names.items():
         assert resolve_material_kind(spelling) == key == resolve_material_kind_from_name(spelling)
+
+
+# ── Parameter sets saved as written, queries, the workspace and the JSON-LD ──
+
+
+def _stored_as(kind: str) -> dict:
+    """A parameter set whose target is written *kind*, as a hand-written record may store it."""
+    record = create_parameter_set(name="A - NMC532", material_kind="nmc532", claims=[DENSITY_CLAIM])
+    record = copy.deepcopy(record)
+    record["parameter_set"]["material_kind"] = kind
+    return record
+
+
+def test_a_parameter_set_stored_as_a_synonym_answers_both_spellings(tmp_path) -> None:
+    from battinfo.api import query_parameter_sets, save_parameter_set
+    from battinfo.parameters import collate_claims
+
+    record = _stored_as("ncm523")
+    for spelling in ("ncm523", "nmc532", "NCM 523"):
+        assert collate_claims([record], material_kind=spelling).get("density"), spelling
+    save_parameter_set(record, source_root=tmp_path)
+    for spelling in ("ncm523", "nmc532"):
+        assert len(query_parameter_sets(source_root=tmp_path, material_kind=spelling)) == 1, spelling
+
+
+def test_validation_tells_a_parameter_set_target_stored_as_a_synonym_or_older_spelling() -> None:
+    synonym = _codes(_stored_as("ncm523"))
+    assert synonym.get("semantic.seeds_as_written") == "warning"
+    assert "semantic.material_kind_older_spelling" not in synonym
+    older = _codes(_stored_as("ncm532"))
+    assert older.get("semantic.material_kind_older_spelling") == "warning"
+    assert "semantic.seeds_as_written" not in older
+    assert not {"semantic.seeds_as_written", "semantic.material_kind_older_spelling"} & set(
+        _codes(_stored_as("nmc532"))
+    )
+
+
+def test_ws_add_reads_a_synonym_as_material_and_warns_on_an_older_spelling(tmp_path) -> None:
+    import battinfo
+
+    ws = battinfo.workspace(tmp_path / "lab", registry_url=None)
+    built, caught = _quiet(
+        lambda: ws.add("parameter_set", name="A - NMC532", material="NCM523", claims=[DENSITY_CLAIM])
+    )
+    assert built[0]["parameter_set"]["material_kind"] == "nmc532"
+    assert not caught
+    _, caught = _quiet(lambda: ws.add("parameter_set", name="B - NMC532", material="ncm532", claims=[DENSITY_CLAIM]))
+    assert len(caught) == 1 and "LiNi0.5Co0.3Mn0.2O2" in caught[0]
+
+
+def test_a_session_spec_named_like_a_synonym_still_wins_over_the_kind(tmp_path) -> None:
+    import battinfo
+
+    ws = battinfo.workspace(tmp_path / "lab", registry_url=None)
+    spec = ws.add("material_spec", name="NCM523", kind="nmc532", manufacturer=MAKER)[0]
+    built = ws.add("parameter_set", name="A - NCM523", material="NCM523", claims=[DENSITY_CLAIM])
+    assert built[0]["parameter_set"].get("material_spec_id") == spec["material_spec"]["id"]
+    assert "material_kind" not in built[0]["parameter_set"]
+
+
+def test_a_stored_electrode_kind_spelled_another_way_gets_the_electrode_class() -> None:
+    from battinfo.jsonld import record_to_jsonld
+
+    record = create_electrode_spec(name="Probe electrode", active_material_kind="nmc532", manufacturer=MAKER)
+    for spelling in ("ncm523", "NCM 523", "LiNi0.5Co0.2Mn0.3O2", "nmc 532"):
+        stored = copy.deepcopy(record)
+        stored["electrode_spec"]["active_material_kind"] = spelling
+        graph = record_to_jsonld(stored, "electrode-spec")
+        types = json.dumps(graph)
+        assert "LithiumNickelManganeseCobaltOxideElectrode" in types, spelling
+
+
+def test_the_warning_points_at_the_callers_code_and_names_the_field() -> None:
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        create_material_spec(name="Probe powder", product_id="NCM532", manufacturer=MAKER)
+    [warning] = [w for w in caught if issubclass(w.category, UserWarning)]
+    assert Path(warning.filename).resolve() == Path(__file__).resolve()
+    assert "its product 'NCM532'" in str(warning.message)

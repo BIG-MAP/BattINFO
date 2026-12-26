@@ -13306,7 +13306,11 @@ class AuthoringWorkspace:
         source file. Re-adding a record with the same IRI replaces it.
         """
         from battinfo.api import create_parameter_set  # noqa: PLC0415
-        from battinfo.materials import resolve_material_kind_from_name  # noqa: PLC0415
+        from battinfo.materials import (  # noqa: PLC0415
+            resolve_material_kind,
+            resolve_material_kind_from_name,
+            warn_material_kind_older_spelling,
+        )
 
         if record is not None:
             if name is not None or material is not None or kwargs:
@@ -13337,13 +13341,21 @@ class AuthoringWorkspace:
                     "pass either material=... or an explicit target "
                     "(material_kind/material_spec_id/cell_spec_id), not both."
                 )
-            # material= is a kind or a material spec, so it is read like a name:
-            # a synonym would retarget a name that finds a spec today.
+            # material= is a kind or a material spec. A kind alias wins, then a
+            # spec of the session, then a kind synonym, so a name that found a
+            # spec before the synonyms still finds it.
             kind = resolve_material_kind_from_name(material) if isinstance(material, str) else None
             if kind is not None:
+                warn_material_kind_older_spelling(material)
                 kwargs["material_kind"] = kind
             else:
-                kwargs["material_spec_id"] = self._resolve_material_spec_arg(material)
+                try:
+                    kwargs["material_spec_id"] = self._resolve_material_spec_arg(material)
+                except ValueError:
+                    synonym = resolve_material_kind(material) if isinstance(material, str) else None
+                    if synonym is None:
+                        raise
+                    kwargs["material_kind"] = synonym
         built = create_parameter_set(validate=False, name=name, base=self._record_base, **kwargs)
         if kwargs.get("id") is None:
             built = self._with_saved_iri(built)

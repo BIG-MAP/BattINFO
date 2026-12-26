@@ -229,6 +229,10 @@ def _org_value(value: str | dict[str, Any] | None) -> dict[str, Any] | None:
     return None
 
 
+# What the fallback names of the kind resolvers are, in the order callers pass them.
+_FALLBACK_SOURCES = ("name", "product")
+
+
 def _resolve_kind_or_raise(explicit: str | None, *fallback_names: str | None) -> str | None:
     """Resolve a material ``kind`` to its canonical key.
 
@@ -254,13 +258,14 @@ def _resolve_kind_or_raise(explicit: str | None, *fallback_names: str | None) ->
                 f"{', '.join(material_kind_keys())}. "
                 "See battinfo.materials.material_kind_keys() / battinfo.material_kinds()."
             )
-        warn_material_kind_older_spelling(explicit, stacklevel=4)
+        warn_material_kind_older_spelling(explicit)
         return resolved
-    for candidate in fallback_names:
+    for index, candidate in enumerate(fallback_names):
+        source = _FALLBACK_SOURCES[index] if index < len(_FALLBACK_SOURCES) else "name"
         # A name never resolves through a synonym: the kind enters the IRI.
         resolved = resolve_material_kind_from_name(candidate)
         if resolved is not None:
-            warn_material_kind_older_spelling(candidate, source="name", stacklevel=4)
+            warn_material_kind_older_spelling(candidate, source=source)
             return resolved
     return None
 
@@ -563,13 +568,14 @@ def _resolve_electrode_kind_or_raise(explicit: str | None, *fallback_names: str 
                 f"{', '.join(electrode_kind_keys())}. "
                 "See battinfo.electrodes.electrode_kind_keys()."
             )
-        warn_material_kind_older_spelling(explicit, stacklevel=4)
+        warn_material_kind_older_spelling(explicit)
         return resolved
-    for candidate in fallback_names:
+    for index, candidate in enumerate(fallback_names):
+        source = _FALLBACK_SOURCES[index] if index < len(_FALLBACK_SOURCES) else "name"
         # A name never resolves through a synonym: the kind enters the IRI.
         resolved = resolve_material_kind_from_name(candidate)
         if resolved is not None:
-            warn_material_kind_older_spelling(candidate, source="name", stacklevel=4)
+            warn_material_kind_older_spelling(candidate, source=source)
             return resolved
     return None
 

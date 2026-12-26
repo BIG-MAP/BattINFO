@@ -187,7 +187,7 @@ def _resolved_target(
         resolved = resolve_material_kind(value)
         if resolved is None:
             raise ValueError(f"unknown material kind {value!r}. Valid kinds: {', '.join(material_kind_keys())}.")
-        warn_material_kind_older_spelling(value, stacklevel=4)
+        warn_material_kind_older_spelling(value)
         return field, resolved
     if field == "material_spec_id":
         if not MATERIAL_SPEC_REF_IRI_RE.fullmatch(str(value)):
@@ -388,7 +388,7 @@ def _checked_parts(parts: Any, default_provenance_class: str | None) -> list[dic
                         f"parts[{index}] ({name}): unknown material kind {kind!r}. Valid kinds: "
                         f"{', '.join(material_kind_keys())}."
                     )
-                warn_material_kind_older_spelling(kind, stacklevel=4)
+                warn_material_kind_older_spelling(kind)
                 out["material_kind"] = resolved
             else:
                 if not MATERIAL_SPEC_REF_IRI_RE.fullmatch(str(spec)):
@@ -1329,7 +1329,11 @@ def query_parameter_sets(
             continue
         if not _str_eq(rec.get("name"), name):
             continue
-        if kind_filter is not None and kind_filter not in rec["material_kinds"]:
+        if kind_filter is not None and kind_filter not in {
+            resolve_material_kind(kind) or kind for kind in rec["material_kinds"]
+        }:
+            # A stored kind is read through the synonyms too, so a record saved
+            # with "ncm523" answers both spellings, as it answered "ncm523" before.
             continue
         if material_spec_id is not None and material_spec_id not in rec["material_spec_ids"]:
             continue

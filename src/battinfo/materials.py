@@ -10,10 +10,12 @@ referenced from many cells (dedup), without rewiring the cell-spec fleet.
 from __future__ import annotations
 
 import json
+import sys
 import warnings
 from functools import lru_cache
 from importlib import resources
 from pathlib import Path
+from types import FrameType
 from typing import Any, Mapping
 
 from battinfo.entities import stable_uid
@@ -100,11 +102,27 @@ def material_kind_older_spelling(value: Any) -> tuple[str, str] | None:
     return _material_kind_older_spellings().get(value.strip().lower())
 
 
-def warn_material_kind_older_spelling(value: Any, *, source: str = "kind", stacklevel: int = 3) -> None:
+def _caller_stacklevel() -> int:
+    """The ``stacklevel`` that points a warning at the first frame outside battinfo."""
+    package = Path(__file__).resolve().parent
+    frame: FrameType | None = sys._getframe(1)
+    level = 1
+    while frame is not None:
+        try:
+            Path(frame.f_code.co_filename).resolve().relative_to(package)
+        except (OSError, ValueError):
+            break
+        frame = frame.f_back
+        level += 1
+    return level
+
+
+def warn_material_kind_older_spelling(value: Any, *, source: str = "kind") -> None:
     """Warn when *value*, the spelling that decided a kind, is an older spelling.
 
     ``source`` names where the spelling came from: ``"kind"`` for an explicit
-    kind, ``"name"`` for the name or product of a spec that has none.
+    kind, else the field of a spec without a kind that it was read from
+    (``"name"``, ``"product"``). The warning points at the caller's code.
     """
     hit = material_kind_older_spelling(value)
     if hit is None:
@@ -117,7 +135,7 @@ def warn_material_kind_older_spelling(value: Any, *, source: str = "kind", stack
             f"This spec has no kind, and its {source} {value!r} is read as kind '{key}', as earlier "
             f"releases read it. Set its kind to '{key}' if that is the material; the IRI stays the same."
         )
-    warnings.warn(f"{lead} {why}", UserWarning, stacklevel=stacklevel)
+    warnings.warn(f"{lead} {why}", UserWarning, stacklevel=_caller_stacklevel())
 
 
 def material_kinds() -> dict[str, Any]:
