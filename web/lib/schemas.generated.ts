@@ -333,7 +333,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "provenance": {
           "$ref": "#/$defs/Provenance",
@@ -1055,7 +1055,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "cell_instance": {
           "type": "object",
@@ -1682,7 +1682,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "cell_spec": {
           "type": "object",
@@ -2624,7 +2624,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "current_collector_spec": {
           "type": "object",
@@ -2859,7 +2859,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "current_collector": {
           "type": "object",
@@ -3137,7 +3137,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "dataset": {
           "type": "object",
@@ -4224,7 +4224,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "electrode_spec": {
           "type": "object",
@@ -4638,7 +4638,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "electrode": {
           "type": "object",
@@ -5065,7 +5065,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "electrolyte_spec": {
           "type": "object",
@@ -5301,7 +5301,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "electrolyte": {
           "type": "object",
@@ -5955,7 +5955,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "housing_spec": {
           "type": "object",
@@ -6335,7 +6335,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "housing": {
           "type": "object",
@@ -6746,7 +6746,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "material_spec": {
           "type": "object",
@@ -7240,7 +7240,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "material": {
           "type": "object",
@@ -9177,7 +9177,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "organization": {
           "type": "object",
@@ -10726,7 +10726,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "separator_spec": {
           "type": "object",
@@ -10965,7 +10965,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "separator": {
           "type": "object",
@@ -11243,7 +11243,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "test_spec": {
           "type": "object",
@@ -11977,7 +11977,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "test": {
           "type": "object",
@@ -12599,7 +12599,7 @@ export const schemaFiles: { path: string; schema: Record<string, unknown> }[] = 
         "schema_version": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-          "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+          "description": "The generation of the record's key names (0.1.0, 1.0.0 or the current 0.2.0), stamped by battinfo on save. It is not raised for additive changes and does not identify a revision of the schemas."
         },
         "dataset": {
           "type": "object",
