@@ -13306,7 +13306,7 @@ class AuthoringWorkspace:
         source file. Re-adding a record with the same IRI replaces it.
         """
         from battinfo.api import create_parameter_set  # noqa: PLC0415
-        from battinfo.materials import resolve_material_kind  # noqa: PLC0415
+        from battinfo.materials import resolve_material_kind_from_name  # noqa: PLC0415
 
         if record is not None:
             if name is not None or material is not None or kwargs:
@@ -13337,7 +13337,9 @@ class AuthoringWorkspace:
                     "pass either material=... or an explicit target "
                     "(material_kind/material_spec_id/cell_spec_id), not both."
                 )
-            kind = resolve_material_kind(material) if isinstance(material, str) else None
+            # material= is a kind or a material spec, so it is read like a name:
+            # a synonym would retarget a name that finds a spec today.
+            kind = resolve_material_kind_from_name(material) if isinstance(material, str) else None
             if kind is not None:
                 kwargs["material_kind"] = kind
             else:

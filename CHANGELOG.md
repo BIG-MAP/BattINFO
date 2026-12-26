@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A material spec's `kind`, an electrode spec's `active_material_kind`, a parameter set's `material_kind` and the `material_kind` of a parameter file part accept `ncm523`, `NCM 523` and `LiNi0.5Co0.2Mn0.3O2`, which name NMC532 in NCM order (nickel, cobalt, manganese). They resolve to `nmc532`, so the record gets the kind and the IRI `nmc532` gives it, where earlier releases refused them. They are `synonyms` of the kind in `material_kinds.json`: a spec without a kind never takes one from its name or product through a synonym, so a spec named `NCM523` without a kind keeps the IRI it had and still has no kind. `battinfo.materials.resolve_material_kind_from_name` resolves a name that way.
+
+### Changed
+
+- `ncm532` is an older spelling of `nmc532` (`older_spellings` in `material_kinds.json`), because in NCM order it names LiNi0.5Co0.3Mn0.2O2, not NMC532. It still resolves to `nmc532` wherever it did, so the records and IRIs earlier releases made with it stay as they are. Authoring warns with a `UserWarning` when it decides a kind, written as the kind or as the name or product of a spec without one, and validation warns `semantic.material_kind_older_spelling` on a record that stores it. Setting the kind to `nmc532` silences the warning and keeps the IRI.
+
 ## [0.8.4] - 2026-12-25
 
 0.8.4 reads synonyms in the controlled vocabularies. A chemistry or electrode basis written as a synonym of a label, such as `lithium-ion` for `li-ion` or `LiFePO4` for `lfp`, validates with no warning about its spelling and types the JSON-LD like the label, and `battinfo values` lists the labels of each vocabulary that validation checks, with their synonyms. A cell spec whose chemistry is a synonym keeps the IRI 0.8.3 gave it, and validation warns `semantic.seeds_as_written`. `semantic.chemistry_electrode_conflict` also judges cell specs written with a synonym, as a warning, so a record 0.8.3 saved still loads and saves. In the JSON-LD, an electrode spec whose `active_material_kind` is an electrode basis synonym gets the electrode class of its label, and the material name `NCM523` maps to `LithiumNickelManganeseCobaltOxide532`. No schema, context term, seed or IRI changes.

@@ -1214,6 +1214,28 @@ def _validate_material_kind(
             message=(f"unknown material kind '{kind}'. Valid kinds: {', '.join(material_kind_keys())}."),
             resource_type=resource_type,
         )
+        return
+    _flag_material_kind_older_spelling(kind, "material_spec.kind", issues, resource_type)
+
+
+def _flag_material_kind_older_spelling(
+    kind: str, path: str, issues: list[ValidationIssue], resource_type: str | None
+) -> None:
+    """Warn on a kind written as an older spelling, which still resolves (``older_spellings``)."""
+    from battinfo.materials import material_kind_older_spelling
+
+    hit = material_kind_older_spelling(kind)
+    if hit is None:
+        return
+    key, why = hit
+    _append_issue(
+        issues,
+        code="semantic.material_kind_older_spelling",
+        severity="warning",
+        path=path,
+        message=f"material kind '{kind}' is read as '{key}', as earlier releases read it. {why}",
+        resource_type=resource_type,
+    )
 
 
 def _validate_electrode_kind(
@@ -1267,6 +1289,7 @@ def _validate_electrode_kind(
             resource_type=resource_type,
         )
         return
+    _flag_material_kind_older_spelling(kind, "electrode_spec.active_material_kind", issues, resource_type)
     if not is_active_kind(kind):
         _append_issue(
             issues,

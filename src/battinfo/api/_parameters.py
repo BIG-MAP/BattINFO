@@ -178,11 +178,16 @@ def _resolved_target(
         )
     field, value = given[0]
     if field == "material_kind":
-        from battinfo.materials import material_kind_keys, resolve_material_kind  # noqa: PLC0415
+        from battinfo.materials import (  # noqa: PLC0415
+            material_kind_keys,
+            resolve_material_kind,
+            warn_material_kind_older_spelling,
+        )
 
         resolved = resolve_material_kind(value)
         if resolved is None:
             raise ValueError(f"unknown material kind {value!r}. Valid kinds: {', '.join(material_kind_keys())}.")
+        warn_material_kind_older_spelling(value, stacklevel=4)
         return field, resolved
     if field == "material_spec_id":
         if not MATERIAL_SPEC_REF_IRI_RE.fullmatch(str(value)):
@@ -295,9 +300,11 @@ def _seeded_parameter_set_uid(body: Mapping[str, Any], *, legacy: bool) -> str |
         return None
     target_field, target_value = target
     if target_field == "material_kind":
-        from battinfo.materials import resolve_material_kind  # noqa: PLC0415
+        # The seed reads a stored value through the aliases only, as releases
+        # before the synonyms did, so a synonym never moves a saved IRI.
+        from battinfo.materials import resolve_material_kind_from_name  # noqa: PLC0415
 
-        target_value = resolve_material_kind(target_value) or target_value
+        target_value = resolve_material_kind_from_name(target_value) or target_value
     scope = body.get("scope")
     polarity = body.get("electrode_polarity")
     return _seeded_claim_batch_uid(
@@ -326,7 +333,11 @@ def _part_label(part: Mapping[str, Any]) -> str:
 
 def _checked_parts(parts: Any, default_provenance_class: str | None) -> list[dict[str, Any]]:
     """Validate a parameter file's parts; return them in canonical part order."""
-    from battinfo.materials import material_kind_keys, resolve_material_kind  # noqa: PLC0415
+    from battinfo.materials import (  # noqa: PLC0415
+        material_kind_keys,
+        resolve_material_kind,
+        warn_material_kind_older_spelling,
+    )
     from battinfo.parameters import MATERIAL_PARTS, PARAMETER_FILE_PARTS  # noqa: PLC0415
 
     if not isinstance(parts, list) or not parts:
@@ -377,6 +388,7 @@ def _checked_parts(parts: Any, default_provenance_class: str | None) -> list[dic
                         f"parts[{index}] ({name}): unknown material kind {kind!r}. Valid kinds: "
                         f"{', '.join(material_kind_keys())}."
                     )
+                warn_material_kind_older_spelling(kind, stacklevel=4)
                 out["material_kind"] = resolved
             else:
                 if not MATERIAL_SPEC_REF_IRI_RE.fullmatch(str(spec)):
