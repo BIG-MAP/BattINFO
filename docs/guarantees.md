@@ -103,6 +103,8 @@ three places, each with a CI gate against drift:
 
 The same record gets the same structural verdict in all three.
 
+Which schema a release checks each kind of record against is listed in `src/battinfo/data/schema-index.json`, keyed by the record's top-level key (`cell_spec`, `dataset` and so on). Each entry gives the schema's path under `assets/schemas/` (in the package, `battinfo/data/schemas/`), its `$id`, and in `requires` every schema file it refers to, directly or through another file, so the schema and its `requires` are all a validator needs. A tool that bundles BattINFO's schemas reads this file at the release tag it pins, so it picks up a kind that moves to a `v2/` schema without a code change. The file ships from the first release after 0.8.4; at earlier tags it does not exist, and a tool needs its own list for them. Its `battinfo_version` names a release only at that release's tag. Between tags it carries whatever `__version__` `main` has, and the content may already differ from that release.
+
 ### Bulk operations are safe to automate
 
 - `bulk_save_session` ingests ~400 records/s; a 10k-record ingest takes under

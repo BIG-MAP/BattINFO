@@ -12,9 +12,10 @@ This script writes it, then the stamps that follow from it:
 - the Changelog URL in pyproject.toml, which names the release's tag,
 - a version pin in tests/installed_smoke.py, should one come back,
 
-and reruns the generators whose output embeds the version in record provenance:
+and reruns the generators whose output embeds the version: in record provenance,
 scripts/gen_reference_records.py (docs/records/) and scripts/gen_web_examples.py
-(web/lib/showcase.generated.ts).
+(web/lib/showcase.generated.ts), and scripts/gen_schema_index.py
+(src/battinfo/data/schema-index.json).
 
 The stamps outside ``__version__`` take the base version, X.Y.Z without its
 pre-release, post-release or development part. On a tree at 0.8.0, setting a
@@ -67,8 +68,8 @@ SECURITY = "SECURITY.md"
 PYPROJECT = "pyproject.toml"
 SMOKE = "tests/installed_smoke.py"
 CHANGELOG = "CHANGELOG.md"
-GENERATORS = ("scripts/gen_reference_records.py", "scripts/gen_web_examples.py")
-GENERATED = ("docs/records/*.md", "web/lib/showcase.generated.ts")
+GENERATORS = ("scripts/gen_reference_records.py", "scripts/gen_web_examples.py", "scripts/gen_schema_index.py")
+GENERATED = ("docs/records/*.md", "web/lib/showcase.generated.ts", "src/battinfo/data/schema-index.json")
 
 _N = r"(?:0|[1-9]\d*)"
 # PEP 440 in normal form, with three release numbers and no local part (an index
@@ -259,7 +260,7 @@ def check(root: Path = ROOT) -> list[str]:
             )
             if stale:
                 problems.append(
-                    f"{path.relative_to(root).as_posix()}: records carry battinfo_version {', '.join(stale)}, "
+                    f"{path.relative_to(root).as_posix()}: battinfo_version is {', '.join(stale)}, "
                     f"expected {version.text}; rerun {' and '.join(GENERATORS)}"
                 )
     return problems
