@@ -13,7 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- The record schemas, `CONTRIBUTING.md`, `docs/guarantees.md`, `docs/scope.md`, section 11.1 of `IDENTIFIER_POLICY.md` (v1.7) and the comment on `SCHEMA_VERSION` now describe `schema_version` as the generation of key names a record was first written in (`0.1.0`, `1.0.0`, `0.2.0`). It is kept when a record is saved again, is not raised for additive changes and does not identify a revision of the schemas, and the value stays `0.2.0`. The schemas a record was checked against are named by the release that checked it, through its `schema-index.json`. In the schemas only the `schema_version` descriptions change, which the 0.8.0 freeze allows in place; the five schemas that had none (`channel`, `equipment-spec`, `equipment` and both parameter-set schemas) gain it.
+- The record schemas, `CONTRIBUTING.md`, `docs/guarantees.md`, `docs/scope.md`, section 11.1 of `IDENTIFIER_POLICY.md` (v1.7) and the comment on `SCHEMA_VERSION` now describe `schema_version` as the generation of key names a record was first written in (`0.1.0`, `1.0.0`, `0.2.0`). It is kept when a record is saved again, is not raised for additive changes and does not identify a revision of the schemas, and the value stays `0.2.0`. The schemas a record was checked against are named by the release that checked it, in its `schema-index.json` from the first release after 0.8.4 and in `ENTITY_KINDS` before that. In the schemas only the `schema_version` descriptions change, which the 0.8.0 freeze allows in place; the five schemas that had none (`channel`, `equipment-spec`, `equipment` and both parameter-set schemas) gain it.
 
 ## [0.8.4] - 2026-12-25
 
