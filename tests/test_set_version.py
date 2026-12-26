@@ -43,6 +43,7 @@ STAMPED = ["src/battinfo/__init__.py", "battinfo.ttl", "CITATION.cff", "SECURITY
 GENERATED = [
     *(page.relative_to(ROOT).as_posix() for page in sorted((ROOT / "docs" / "records").glob("*.md"))),
     "web/lib/showcase.generated.ts",
+    "src/battinfo/data/schema-index.json",
 ]
 
 
