@@ -48,7 +48,15 @@ def _refs(node: Any) -> list[str]:
 
 
 def _load(path: str) -> dict[str, Any]:
-    return json.loads((SCHEMAS / path).read_text(encoding="utf-8"))
+    """A schema file, refused when its ``$id`` is not the base plus its path.
+
+    Refs are followed by file path here and by ``$id`` in a validator, so the
+    two have to name the same file.
+    """
+    schema = json.loads((SCHEMAS / path).read_text(encoding="utf-8"))
+    if schema.get("$id") != SCHEMA_BASE + path:
+        raise ValueError(f"{path}: $id is {schema.get('$id')!r}, expected {SCHEMA_BASE + path!r}")
+    return schema
 
 
 def required_files(schema: str) -> list[str]:
@@ -82,9 +90,7 @@ def build() -> dict[str, Any]:
 
     kinds: dict[str, Any] = {}
     for kind in ENTITY_KINDS:
-        schema_id = _load(kind.schema_file).get("$id")
-        if schema_id != SCHEMA_BASE + kind.schema_file:
-            raise ValueError(f"{kind.schema_file}: $id is {schema_id!r}, expected {SCHEMA_BASE + kind.schema_file!r}")
+        schema_id = _load(kind.schema_file)["$id"]
         kinds[kind.record_key] = {
             "entity_type": kind.entity_type,
             "schema": kind.schema_file,

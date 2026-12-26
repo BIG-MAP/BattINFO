@@ -72,11 +72,9 @@ def test_requires_follows_refs_through_other_files() -> None:
 def test_the_validator_profiles_agree_with_the_index() -> None:
     by_name = {kind.entity_type: kind for kind in ENTITY_KINDS} | {kind.subdir: kind for kind in ENTITY_KINDS}
     index = _index()["kinds"]
-    checked = 0
     for profile, schema in PROFILE_TO_SCHEMA.items():
         kind = by_name.get(profile)
         if kind is None:
-            continue  # "base" names no record kind
+            assert profile == "base", f"profile {profile!r} names no record kind"
+            continue
         assert index[kind.record_key]["schema"] == schema, profile
-        checked += 1
-    assert checked == len(PROFILE_TO_SCHEMA) - 1

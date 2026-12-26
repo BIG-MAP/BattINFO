@@ -9,7 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `src/battinfo/data/schema-index.json` lists, for each record kind, the JSON Schema this release validates it against: its path, its `$id` and the schema files it refers to, keyed by the record's top-level key, with the battinfo version it belongs to. It is generated from `battinfo.entities.ENTITY_KINDS` by `scripts/gen_schema_index.py`, `scripts/set_version.py` regenerates it, and `tests/test_schema_index.py` holds it and the validator's `PROFILE_TO_SCHEMA` to the kinds. A tool that pins BattINFO at a tag can read it there to find, for example, that datasets use `v2/dataset.schema.json`.
+- `src/battinfo/data/schema-index.json` lists, for each record kind keyed by the record's top-level key, the path and `$id` of the JSON Schema this release validates it against and every schema file that schema refers to, directly or through another file. The file also names the battinfo version it belongs to. It is generated from `battinfo.entities.ENTITY_KINDS` by `scripts/gen_schema_index.py`, `scripts/set_version.py` regenerates it, and `tests/test_schema_index.py` holds it and the validator's `PROFILE_TO_SCHEMA` to the kinds. A tool that pins BattINFO at a tag can read it there to find, for example, that datasets use `v2/dataset.schema.json`.
 
 ## [0.8.4] - 2026-12-25
 

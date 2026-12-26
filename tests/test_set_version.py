@@ -186,6 +186,7 @@ def test_check_mode_exits_zero_on_this_checkout(capsys: pytest.CaptureFixture[st
         ),
         ("docs/records/cells.md", r'"battinfo_version": "[^"]*"', '"battinfo_version": "0.0.9"'),
         ("web/lib/showcase.generated.ts", r'"battinfo_version": "[^"]*"', '"battinfo_version": "0.0.9"'),
+        ("src/battinfo/data/schema-index.json", r'"battinfo_version": "[^"]*"', '"battinfo_version": "0.0.9"'),
     ],
 )
 def test_check_mode_names_a_stamp_that_disagrees(
