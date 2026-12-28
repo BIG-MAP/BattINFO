@@ -1,0 +1,25 @@
+# Battery twin definitions, release 0.1.0
+#
+# Publisher: SINTEF, prefix 1004 in src/battinfo/data/namespace/prefixes.json.
+# A released folder is never edited; a change is a new release in a new folder.
+#
+# This release defines no terms. It gives https://w3id.org/battinfo/def/1004 something to
+# answer with until the first terms are released here.
+#
+# Licence of this file: CC BY 4.0, whatever the licence of the repository that holds it.
+
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf:    <http://xmlns.com/foaf/0.1/> .
+
+<https://w3id.org/battinfo/def/1004> a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/battinfo/def/1004/0.1.0> ;
+    owl:versionInfo "0.1.0" ;
+    dcterms:issued "2026-12-28"^^xsd:date ;
+    dcterms:title "Battery twin definitions"@en ;
+    dcterms:description "Terms for documents of the Battery Twin Envelope format under prefix 1004. Release 0.1.0 defines none yet."@en ;
+    dcterms:publisher [ a foaf:Organization ;
+        foaf:name "SINTEF" ;
+        foaf:homepage <https://www.sintef.no/> ] ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
