@@ -5,7 +5,14 @@ A publisher defines terms under https://w3id.org/battinfo/def/{prefix}/, where
 release of its vocabulary is one Turtle file, ``def/{prefix}/{X.Y.Z}/vocab.ttl``,
 which ``scripts/build_def_site.py`` lays out for GitHub Pages. A release may
 also hold a JSON-LD context, ``context.jsonld``, and JSON Schemas,
-``{name}.schema.json``. For every release this checks:
+``{name}.schema.json``. ``def/{prefix}/README.md`` names the holder of the
+prefix and its maintainers. For every prefix folder this checks:
+
+* that it holds that README.md, whose "Holder:" line gives the holder in the
+  register, and whose "Maintainers" section lists one or more people, each as
+  a name linked to a GitHub account.
+
+For every release this checks:
 
 * that the prefix is allocated in the register, and that the release folder is
   named X.Y.Z or a pre-release such as 1.3.0-beta.1 and holds vocab.ttl and,
@@ -126,6 +133,14 @@ TERM_TYPES = {
     _SKOS + "Concept": "concept",
     _SKOS + "ConceptScheme": "concept scheme",
 }
+#: The file in each prefix folder that names the prefix's holder and maintainers.
+README_FILE = "README.md"
+_HOLDER_RE = re.compile(r"^Holder: (.+?)[ \t]*$", re.M)
+_MAINTAINERS_RE = re.compile(r"^## Maintainers[ \t]*\n(.*?)(?=^#{1,2} |\Z)", re.M | re.S)
+# A GitHub username: letters, digits and single hyphens inside, at most 39.
+_MAINTAINER_RE = re.compile(
+    r"- \[[^\]]*[^\]\s][^\]]*\]\(https://github\.com/((?=.{1,39}\))[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\)(?:[ ,.(].*)?"
+)
 _FIX = "a release never changes once merged, so make the change in a new release"
 
 
@@ -234,6 +249,38 @@ def is_release_file(name: str) -> bool:
     return name in (VOCABULARY_FILE, CONTEXT_FILE) or SCHEMA_FILE_RE.fullmatch(name) is not None
 
 
+def listed_maintainers(text: str) -> tuple[list[str], list[str]]:
+    """The GitHub usernames under "Maintainers" in the prefix README *text*, and the list items there that give none."""
+    section = _MAINTAINERS_RE.search(text)
+    names: list[str] = []
+    unread: list[str] = []
+    for line in section[1].splitlines() if section else []:
+        if entry := _MAINTAINER_RE.fullmatch(line.rstrip()):
+            names.append(entry[1])
+        elif line.lstrip().startswith(("-", "*", "+")):
+            unread.append(line.strip())
+    return names, unread
+
+
+def _check_readme(prefix_dir: Path, def_dir: Path, holder: str) -> list[str]:
+    """Every way the README of the prefix folder *prefix_dir*, held by *holder*, breaks the rules."""
+    path = prefix_dir / README_FILE
+    if not path.is_file():
+        return [f"{_shown(prefix_dir, def_dir)}: has no {README_FILE}, which names its holder and maintainers"]
+    where = _shown(path, def_dir)
+    text = path.read_text(encoding="utf-8")
+    problems = []
+    if _HOLDER_RE.findall(text) != [holder]:
+        problems.append(f"{where}: has no one line 'Holder: {holder}', the holder in the register")
+    names, unread = listed_maintainers(text)
+    problems += [
+        f"{where}: the maintainer {item!r} is not written '- [Name](https://github.com/username)'" for item in unread
+    ]
+    if not names and not unread:
+        problems.append(f"{where}: lists nobody under '## Maintainers'")
+    return problems
+
+
 def _shown(path: Path, def_dir: Path) -> str:
     return path.relative_to(def_dir.parent).as_posix()
 
@@ -252,6 +299,8 @@ def _walk(def_dir: Path) -> tuple[list[Release], list[str]]:
             continue
         in_prefix = []
         for release_dir in sorted(prefix_dir.iterdir()):
+            if release_dir.name == README_FILE and release_dir.is_file():
+                continue
             where = _shown(release_dir, def_dir)
             if not release_dir.is_dir() or not VERSION_RE.fullmatch(release_dir.name):
                 problems.append(
@@ -739,12 +788,14 @@ def check(def_dir: Path = DEF_DIR) -> list[str]:
     for release in found:
         by_prefix.setdefault(release.prefix, []).append(release)
     for prefix, in_prefix in by_prefix.items():
-        if not PREFIX_RE.fullmatch(prefix) or publisher_prefix(prefix) is None:
+        entry = publisher_prefix(prefix) if PREFIX_RE.fullmatch(prefix) else None
+        if entry is None:
             problems.append(
                 f"{_shown(def_dir / prefix, def_dir)}: {prefix} is not a prefix allocated in "
                 "src/battinfo/data/namespace/prefixes.json"
             )
             continue
+        problems += _check_readme(def_dir / prefix, def_dir, entry.holder)
         space = f"{DEF_BASE}{prefix}/"
         versions = {release.version for release in in_prefix}
         first_seen: dict[str, str] = {}  # each local name, and the first release that has it
