@@ -32,6 +32,14 @@
       "records_rdf": null,
       "records_page": null,
       "allocated": "2026-12-28"
+    },
+    {
+      "prefix": "1004",
+      "holder": "SINTEF",
+      "records": false,
+      "records_rdf": null,
+      "records_page": null,
+      "allocated": "2026-12-28"
     }
   ]
 }

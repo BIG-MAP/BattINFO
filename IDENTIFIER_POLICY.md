@@ -290,7 +290,7 @@ A prefix says who answers for an address, not who did the work. The people who m
 
 - The register is `src/battinfo/data/namespace/prefixes.json`. It lists each prefix with its holder, whether records are minted under it and the date it was allocated.
 - The maintainers of the battinfo entry on w3id.org give out prefixes, in sequence from 1000. A holder asks for one by pull request to this repository. A number is never reused or passed to another holder.
-- 1000 is BattINFO's own and holds definitions only: no record is minted under `id/1000/`. 1001 is the Battery Genome registry, 1002 is Battery Data Commons, and 1003 is BPX, which holds definitions only.
+- 1000 is BattINFO's own and holds definitions only: no record is minted under `id/1000/`. 1001 is the Battery Genome registry, 1002 is Battery Data Commons, 1003 is BPX, and 1004 is SINTEF, for the Battery Twin Envelope format. 1003 and 1004 hold definitions only.
 - Each prefix lists its maintainers, the people who act for its holder, by GitHub username in `def/{prefix}/README.md`. A change to that folder or to the prefix's entry in the register is opened or approved by one of them, as listed on `main`, before a BattINFO maintainer merges it. The maintainers of 1000 answer for a prefix that is being added. `def/README.md` says how maintainers change and what happens when none can be reached.
 - The prefix of an IRI never changes once the IRI is minted.
 - If a holder closes, its prefix is pointed at an archived copy of what it published, so its IRIs keep resolving.

@@ -71,6 +71,7 @@ def test_the_register_ships_with_the_package_and_loads() -> None:
         "1001": PublisherPrefix("1001", "Battery Genome registry", True, None, None, date(2026, 10, 22)),
         "1002": PublisherPrefix("1002", "Battery Data Commons", True, None, None, date(2026, 10, 25)),
         "1003": PublisherPrefix("1003", "BPX", False, None, None, date(2026, 12, 28)),
+        "1004": PublisherPrefix("1004", "SINTEF", False, None, None, date(2026, 12, 28)),
     }
 
 
@@ -158,12 +159,12 @@ def test_the_battery_genome_prefix_has_no_record_patterns(field: str) -> None:
 # ── Definitions only ────────────────────────────────────────────────────────
 
 
-def test_1000_and_1003_hold_definitions_only() -> None:
+def test_the_prefixes_that_hold_definitions_only() -> None:
     assert publisher_prefix("1000") is not None and publisher_prefix("1000").records is False
     assert namespace._DEFINITIONS_ONLY_PREFIXES == {
         prefix for prefix, entry in PUBLISHER_PREFIXES.items() if not entry.records
     }
-    assert namespace._DEFINITIONS_ONLY_PREFIXES == {"1000", "1003"}
+    assert namespace._DEFINITIONS_ONLY_PREFIXES == {"1000", "1003", "1004"}
 
 
 def test_no_record_is_minted_under_a_prefix_with_records_false() -> None:
