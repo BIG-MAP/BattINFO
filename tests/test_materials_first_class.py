@@ -262,6 +262,8 @@ def test_anchor_fields_stay_inside_the_declared_set() -> None:
         "chemsub",
         "emmo",
         "aliases",
+        "synonyms",
+        "older_spellings",
         "reference_properties",
         *EXTERNAL_ID_FIELDS,
     }

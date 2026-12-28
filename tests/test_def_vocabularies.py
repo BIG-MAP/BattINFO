@@ -70,6 +70,8 @@ ex:massFraction a owl:DatatypeProperty ;
 def _copy(tmp_path: Path, versions: tuple[str, ...] = ("1.0.0", "1.1.0-beta.1", "1.1.0")) -> Path:
     """A def/ folder in *tmp_path* holding the fixture releases *versions* of prefix 1000."""
     def_dir = tmp_path / "def"
+    (def_dir / "1000").mkdir(parents=True)
+    shutil.copy(FIXTURE / "1000" / "README.md", def_dir / "1000" / "README.md")
     for version in versions:
         shutil.copytree(FIXTURE / "1000" / version, def_dir / "1000" / version)
     return def_dir

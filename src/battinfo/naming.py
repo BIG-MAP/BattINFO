@@ -235,9 +235,9 @@ def _group_slug(group: object) -> str:
 
 def _subject_key(subject: object) -> str | None:
     """The canonical material-kind key for *subject*, or ``None`` if it is not one."""
-    from battinfo.materials import resolve_material_kind  # noqa: PLC0415
+    from battinfo.materials import resolve_material_kind_from_name  # noqa: PLC0415
 
-    return resolve_material_kind(_text(subject, "subject"))
+    return resolve_material_kind_from_name(_text(subject, "subject"))
 
 
 def _subject_slug(subject: object) -> str:
@@ -283,12 +283,12 @@ def _variant_tokens(variant: object, subject: object | None) -> list[str]:
     key = _subject_key(subject) if subject is not None else None
     if key is None:
         return tokens
-    from battinfo.materials import resolve_material_kind  # noqa: PLC0415
+    from battinfo.materials import resolve_material_kind_from_name  # noqa: PLC0415
 
     for count in range(min(len(tokens), _MAX_PREFIX_TOKENS), 0, -1):
         head = tokens[:count]
         spellings = {"-".join(head), " ".join(head), "/".join(head), "".join(head)}
-        if any(resolve_material_kind(spelling) == key for spelling in spellings):
+        if any(resolve_material_kind_from_name(spelling) == key for spelling in spellings):
             return tokens[count:]
     return tokens
 

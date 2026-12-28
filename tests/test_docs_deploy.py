@@ -598,6 +598,7 @@ def _vocabularies(site: tuple[Path, Path, dict[str, str]], *versions: str, first
     def_dir = tmp_path / f"def-{len(list(tmp_path.glob('def-*')))}" / "def"
     for version in versions:
         shutil.copytree(FIXTURE_DEF / "1000" / version, def_dir / "1000" / version)
+    shutil.copy(FIXTURE_DEF / "1000" / "README.md", def_dir / "1000" / "README.md")
     if first_beta:
         beta = def_dir / "1000" / "1.1.0-beta.1" / "vocab.ttl"
         beta.write_text(beta.read_text(encoding="utf-8").replace(PRIOR_OF_THE_BETA, ""), encoding="utf-8")

@@ -74,8 +74,7 @@ Public API removals go through one release of deprecation, never straight to
    warning. Removal is a `CHANGELOG` "Removed" entry; the release notes link
    the migration.
 
-Records on disk are never invalidated by an API deprecation: canonical record
-compatibility is governed by `schema_version`, not by the Python surface.
+Records on disk are never invalidated by an API deprecation. A record that is schema-valid under one release stays schema-valid under every later release from 0.8.0, and battinfo keeps loading it. `schema_version` does not govern this. It names the generation of key names a record was first written in and is not raised for additive changes.
 
 ## Pull request checklist
 

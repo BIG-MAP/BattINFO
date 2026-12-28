@@ -405,10 +405,10 @@ def collate_claims(
     """
     records = list(records)
     superseded = set() if include_superseded else superseded_parameter_set_ids(records)
+    from battinfo.materials import resolve_material_kind  # noqa: PLC0415
+
     kind_filter: str | None = None
     if material_kind is not None:
-        from battinfo.materials import resolve_material_kind  # noqa: PLC0415
-
         kind_filter = resolve_material_kind(material_kind) or material_kind
     collated: dict[str, list[dict[str, Any]]] = {}
     for record in records:
@@ -428,7 +428,8 @@ def collate_claims(
             if provenance.get(citation_field):
                 record_source[citation_field] = provenance[citation_field]
         for context, claims in parameter_set_claim_groups(body):
-            if kind_filter is not None and context.get("material_kind") != kind_filter:
+            stored_kind = context.get("material_kind")
+            if kind_filter is not None and (resolve_material_kind(stored_kind) or stored_kind) != kind_filter:
                 continue
             if material_spec_id is not None and context.get("material_spec_id") != material_spec_id:
                 continue

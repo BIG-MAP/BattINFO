@@ -229,6 +229,10 @@ def _org_value(value: str | dict[str, Any] | None) -> dict[str, Any] | None:
     return None
 
 
+# What the fallback names of the kind resolvers are, in the order callers pass them.
+_FALLBACK_SOURCES = ("name", "product")
+
+
 def _resolve_kind_or_raise(explicit: str | None, *fallback_names: str | None) -> str | None:
     """Resolve a material ``kind`` to its canonical key.
 
@@ -239,7 +243,12 @@ def _resolve_kind_or_raise(explicit: str | None, *fallback_names: str | None) ->
     Returns ``None`` when nothing resolves, so the required-field schema check
     reports the missing kind with the standard message.
     """
-    from battinfo.materials import material_kind_keys, resolve_material_kind
+    from battinfo.materials import (
+        material_kind_keys,
+        resolve_material_kind,
+        resolve_material_kind_from_name,
+        warn_material_kind_older_spelling,
+    )
 
     if explicit is not None and str(explicit).strip():
         resolved = resolve_material_kind(explicit)
@@ -249,10 +258,14 @@ def _resolve_kind_or_raise(explicit: str | None, *fallback_names: str | None) ->
                 f"{', '.join(material_kind_keys())}. "
                 "See battinfo.materials.material_kind_keys() / battinfo.material_kinds()."
             )
+        warn_material_kind_older_spelling(explicit)
         return resolved
-    for candidate in fallback_names:
-        resolved = resolve_material_kind(candidate)
+    for index, candidate in enumerate(fallback_names):
+        source = _FALLBACK_SOURCES[index] if index < len(_FALLBACK_SOURCES) else "name"
+        # A name never resolves through a synonym: the kind enters the IRI.
+        resolved = resolve_material_kind_from_name(candidate)
         if resolved is not None:
+            warn_material_kind_older_spelling(candidate, source=source)
             return resolved
     return None
 
@@ -545,6 +558,7 @@ def _resolve_electrode_kind_or_raise(explicit: str | None, *fallback_names: str 
     that mean something for an electrode.
     """
     from battinfo.electrodes import electrode_kind_keys, resolve_electrode_kind
+    from battinfo.materials import resolve_material_kind_from_name, warn_material_kind_older_spelling
 
     if explicit is not None and str(explicit).strip():
         resolved = resolve_electrode_kind(explicit)
@@ -554,10 +568,14 @@ def _resolve_electrode_kind_or_raise(explicit: str | None, *fallback_names: str 
                 f"{', '.join(electrode_kind_keys())}. "
                 "See battinfo.electrodes.electrode_kind_keys()."
             )
+        warn_material_kind_older_spelling(explicit)
         return resolved
-    for candidate in fallback_names:
-        resolved = resolve_electrode_kind(candidate)
+    for index, candidate in enumerate(fallback_names):
+        source = _FALLBACK_SOURCES[index] if index < len(_FALLBACK_SOURCES) else "name"
+        # A name never resolves through a synonym: the kind enters the IRI.
+        resolved = resolve_material_kind_from_name(candidate)
         if resolved is not None:
+            warn_material_kind_older_spelling(candidate, source=source)
             return resolved
     return None
 

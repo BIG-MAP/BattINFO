@@ -2209,10 +2209,11 @@ def _v0_layout_in_v1_file(document: Mapping[str, Any]) -> tuple[Any, list[str]] 
 
 def _material_target(value: Any, side: str) -> dict[str, str]:
     """A materials[...] value as a part's material target."""
-    from battinfo.materials import resolve_material_kind  # noqa: PLC0415
+    from battinfo.materials import resolve_material_kind, warn_material_kind_older_spelling  # noqa: PLC0415
 
     kind = resolve_material_kind(value) if isinstance(value, str) else None
     if kind is not None:
+        warn_material_kind_older_spelling(value)
         return {"material_kind": kind}
     if isinstance(value, str) and (parse_record_iri(value) is not None or parse_thing_iri(value) is not None):
         return {"material_spec_id": value}

@@ -3636,11 +3636,21 @@ def _electrode_kind_node_type(kind: Any, polarity: Any) -> str | None:
     fields = ("positive_electrode_basis", "negative_electrode_basis")
     if polarity == "negative":
         fields = fields[::-1]
-    for field in fields:
-        mapping = _entity_mapping(field, kind)
-        node_type = (mapping or {}).get("node_type")
-        if isinstance(node_type, str) and node_type:
-            return node_type
+    from battinfo.materials import resolve_material_kind  # noqa: PLC0415
+
+    # The kind as written first, then the material kind it resolves to, so a
+    # stored alias or synonym the electrode-basis map does not list ("NCM 523")
+    # gets the class of its kind.
+    spellings = [kind]
+    resolved = resolve_material_kind(kind)
+    if resolved is not None and resolved != kind:
+        spellings.append(resolved)
+    for spelling in spellings:
+        for field in fields:
+            mapping = _entity_mapping(field, spelling)
+            node_type = (mapping or {}).get("node_type")
+            if isinstance(node_type, str) and node_type:
+                return node_type
     return None
 
 

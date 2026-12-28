@@ -15,7 +15,7 @@
     "schema_version": {
       "type": "string",
       "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?$",
-      "description": "Version of the record schema this document conforms to (semantic versioning); stamped by the library on save."
+      "description": "The generation of key names the record was first written in (0.1.0, 1.0.0 or the current 0.2.0). battinfo stamps it when it first writes a record and keeps it when it saves the record again. It is not raised for additive changes and does not identify a revision of the schemas."
     },
     "test_spec": {
       "type": "object",

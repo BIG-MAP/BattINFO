@@ -39,9 +39,11 @@ PathLike = str | Path
 # Single source of truth for the ``schema_version`` stamped into every record this
 # library emits (cell spec, cell instance, test, test spec, dataset, material, component).
 # History: records originally said "0.1.0"; the 2026-07 input-model consolidation
-# accidentally forked dataset records to "1.0.0". "0.2.0" deliberately supersedes both —
-# bump it here (and CHANGELOG the record-shape change) whenever the emitted record shape
-# changes.
+# accidentally forked dataset records to "1.0.0". "0.2.0" deliberately supersedes both.
+# It names the generation of key names a record was first written in (a re-save keeps
+# the stored value), not a revision of the schemas: a new optional field or a schema
+# moved to v2/ leaves it as it is. Raise it only for a renaming generation like 0.1.0
+# to 0.2.0, with a CHANGELOG entry.
 SCHEMA_VERSION = "0.2.0"
 # The versions earlier releases stamped, which this release still reads. Validation warns
 # on these (semantic.schema_version_superseded) and on any other version but
