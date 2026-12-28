@@ -4,7 +4,7 @@ This folder holds the vocabularies that publishers define under `https://w3id.or
 
 ## Adding a vocabulary or a release
 
-Open a pull request that adds `def/{prefix}/{X.Y.Z}/vocab.ttl` for a prefix you hold. A first release starts the vocabulary; each later release goes in a folder of its own beside the earlier ones. Before you push, check the files against the rules below:
+Open a pull request that adds `def/{prefix}/{X.Y.Z}/vocab.ttl` for a prefix you maintain ([Maintainers](#maintainers)). A first release starts the vocabulary; each later release goes in a folder of its own beside the earlier ones. Before you push, check the files against the rules below:
 
 ```bash
 uv run python scripts/check_def_vocabularies.py
@@ -44,7 +44,25 @@ Each vocabulary states its own licence with at least one `dcterms:license` that 
 
 ## Maintainers
 
-A change to a publisher's folder is approved in the pull request by one of the publisher's maintainers before a BattINFO maintainer merges it.
+Each prefix folder has a `README.md` that names the holder of the prefix, as in the register, and at least one maintainer, better two, who act for the holder:
+
+```markdown
+# Prefix 1234
+
+Holder: Example Publisher
+
+## Maintainers
+
+- [Firstname Lastname](https://github.com/username)
+```
+
+- Anyone may open a pull request that changes a prefix, which means its folder here or its entry in the register. One of its listed maintainers opens the pull request or approves its newest commit, and a BattINFO maintainer merges it.
+- The list that counts is the one on `main`, not the one in the pull request.
+- A new prefix has no list on `main` yet, so a maintainer of 1000 opens or approves the pull request that adds it. That pull request adds the README too.
+- When maintainers change, one of the present maintainers opens or approves the pull request, and each new one comments on it to accept.
+- If no listed maintainer can be reached, BattINFO may keep the addresses of the prefix working. It does not add or change terms, and does not give the prefix to anyone else.
+
+CI checks the README with the other rules, and the `Prefix maintainers` check compares the author and approvals of a pull request with the lists. If that check still shows a failure from before an approval, run it again.
 
 ## The release page
 
