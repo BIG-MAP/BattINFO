@@ -26,6 +26,7 @@ from battinfo.entities import ENTITY_BY_RECORD_KEY, ENTITY_BY_TYPE
 from battinfo.namespace import DEFAULT_RECORD_BASE
 from battinfo.validate.core import DEFAULT_POLICY, ValidationPolicy
 from battinfo.validate.record import validate_record
+from battinfo.validate.semantic import validate_semantic_report
 
 
 def _validate_record_report(record, *, policy):  # noqa: ANN001, ANN202
@@ -814,6 +815,18 @@ def build_curated_cell_spec_submission(
     validation = validate_record(record, policy=validation_policy)
     if not validation.ok:
         raise ValueError(f"curated cell-spec validation failed: {'; '.join(validation.errors)}")
+    # The registry checks the JSON Schema only, so a misspelled controlled value
+    # it would take as free text is refused under the publisher policy, whatever
+    # validation_policy says.
+    near_misses = [
+        issue.message
+        for issue in validate_semantic_report(record, policy="publisher").issues
+        if issue.code == "semantic.controlled_value_near_miss"
+    ]
+    if near_misses:
+        raise ValueError(
+            f"curated cell-spec submission refused (semantic.controlled_value_near_miss): {' '.join(near_misses)}"
+        )
 
     resolved_title = title or _curated_cell_spec_title(record)
     workspace: dict[str, Any] | None = None
